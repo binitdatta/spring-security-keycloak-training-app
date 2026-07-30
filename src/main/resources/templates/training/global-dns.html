@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Global DNS Resolution | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="dns-hero">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-8">
+
+                <span class="module-number">
+                    Module 10
+                </span>
+
+                <span class="dns-hero-eyebrow">
+                    Internet Foundations
+                </span>
+
+                <h1 class="display-5 fw-bold mt-3">
+                    How the Globally Distributed Domain Name System Works
+                </h1>
+
+                <p class="lead mb-0">
+                    Follow a browser request from a human-readable domain
+                    name such as
+                    <strong>www.example.com</strong>
+                    through browser caches, recursive resolvers, root
+                    servers, top-level-domain servers and authoritative
+                    name servers until the browser obtains an IP address.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="dns-hero-question">
+
+                    <span class="dns-question-label">
+                        The Browser's Problem
+                    </span>
+
+                    <h2>
+                        Where is www.example.com?
+                    </h2>
+
+                    <div class="dns-question-flow">
+
+                        <span>
+                            Domain Name
+                        </span>
+
+                        <b>
+                            →
+                        </b>
+
+                        <span>
+                            DNS Resolution
+                        </span>
+
+                        <b>
+                            →
+                        </b>
+
+                        <span>
+                            IP Address
+                        </span>
+
+                    </div>
+
+                    <div class="dns-question-answer">
+                        93.184.216.34
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- CENTRAL CONCEPT                                               -->
+    <!-- ============================================================= -->
+
+    <section class="dns-central-concept mt-5">
+
+        <div class="dns-central-icon">
+            DNS
+        </div>
+
+        <div>
+
+            <span class="section-kicker">
+                Central Concept
+            </span>
+
+            <h2 class="h3 fw-bold mt-2">
+                DNS is the Internet's distributed naming and delegation
+                system
+            </h2>
+
+            <p class="mb-0">
+                People prefer names such as
+                <code>training.example.com</code>, while network
+                connections ultimately require an IP address.
+
+                DNS translates names into records and distributes
+                responsibility across thousands of independently
+                operated servers rather than depending on one global
+                database or one central server.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- IMAGE                                                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="dns-diagram-title">
+
+        <div class="dns-image-section">
+
+            <div class="text-center mb-4">
+
+                <span class="section-kicker">
+                    Architecture Visualization
+                </span>
+
+                <h2 id="dns-diagram-title"
+                    class="fw-bold mt-2">
+                    Hierarchical DNS Resolution from Browser to Web Server
+                </h2>
+
+                <p class="text-secondary mx-auto dns-image-description">
+                    The diagram shows the complete resolution path:
+                    local cache checks, recursive resolver processing,
+                    referrals from the root and top-level-domain layers,
+                    the authoritative answer, caching and the final
+                    browser connection.
+                </p>
+
+            </div>
+
+            <div class="card border-0 shadow-lg overflow-hidden">
+
+                <div class="card-header dns-image-card-header">
+
+                    <div>
+
+                        <strong>
+                            Global DNS Resolution and Hierarchy
+                        </strong>
+
+                        <div class="small opacity-75">
+                            Select the image to open a full-screen view
+                        </div>
+
+                    </div>
+
+                    <span class="badge rounded-pill text-bg-light text-primary">
+                        Browser → DNS → IP Address
+                    </span>
+
+                </div>
+
+                <div class="card-body bg-white p-2 p-lg-3 text-center">
+
+                    <img th:src="@{/images/dns.png}"
+                         src="/images/dns.png"
+                         class="img-fluid dns-training-image"
+                         alt="Global hierarchical DNS resolution showing browser cache, recursive resolver, root DNS server, top-level-domain server, authoritative name server, DNS records and final web server connection"
+                         role="button"
+                         tabindex="0"
+                         data-bs-toggle="modal"
+                         data-bs-target="#dnsImageModal">
+
+                </div>
+
+                <div class="card-footer border-0 bg-light p-3">
+
+                    <div class="row g-3 text-center">
+
+                        <div class="col-md-4">
+
+                            <div class="dns-image-outcome">
+
+                                <strong>
+                                    Hierarchical
+                                </strong>
+
+                                <span>
+                                    Each level delegates responsibility
+                                    to a more specific level.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="dns-image-outcome">
+
+                                <strong>
+                                    Distributed
+                                </strong>
+
+                                <span>
+                                    No single organization operates the
+                                    entire DNS namespace.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="dns-image-outcome">
+
+                                <strong>
+                                    Cached
+                                </strong>
+
+                                <span>
+                                    Previously resolved records can be
+                                    reused until their TTL expires.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- LEARNING OUTCOMES                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="dns-outcomes-title">
+
+        <span class="section-kicker">
+            Learning Outcomes
+        </span>
+
+        <h2 id="dns-outcomes-title"
+            class="fw-bold mt-2">
+            What this module explains
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="dns-outcome-card h-100">
+
+                    <span class="dns-outcome-number">
+                        1
+                    </span>
+
+                    <h3>
+                        Resolution
+                    </h3>
+
+                    <p>
+                        How a browser obtains an IPv4 or IPv6 address
+                        from a domain name.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="dns-outcome-card h-100">
+
+                    <span class="dns-outcome-number">
+                        2
+                    </span>
+
+                    <h3>
+                        Hierarchy
+                    </h3>
+
+                    <p>
+                        How root, TLD and authoritative name servers
+                        divide responsibility.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="dns-outcome-card h-100">
+
+                    <span class="dns-outcome-number">
+                        3
+                    </span>
+
+                    <h3>
+                        Caching
+                    </h3>
+
+                    <p>
+                        How TTL-based caching reduces latency and avoids
+                        unnecessary global queries.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="dns-outcome-card h-100">
+
+                    <span class="dns-outcome-number">
+                        4
+                    </span>
+
+                    <h3>
+                        Resilience
+                    </h3>
+
+                    <p>
+                        How anycast, replication and multiple name
+                        servers keep DNS globally available.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TABS                                                          -->
+    <!-- ============================================================= -->
+
+    <ul class="nav nav-pills dns-tabs mt-5"
+        id="dnsTrainingTabs"
+        role="tablist">
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link active"
+                    id="dns-foundations-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#dns-foundations-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="dns-foundations-panel"
+                    aria-selected="true">
+
+                1. DNS Foundations
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="dns-resolution-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#dns-resolution-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="dns-resolution-panel"
+                    aria-selected="false">
+
+                2. Resolution Sequence
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="dns-hierarchy-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#dns-hierarchy-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="dns-hierarchy-panel"
+                    aria-selected="false">
+
+                3. Hierarchy and Delegation
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="dns-records-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#dns-records-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="dns-records-panel"
+                    aria-selected="false">
+
+                4. Records and Caching
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="dns-global-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#dns-global-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="dns-global-panel"
+                    aria-selected="false">
+
+                5. Global Availability and Security
+            </button>
+
+        </li>
+
+    </ul>
+
+    <div class="tab-content mt-4">
+
+        <!-- ========================================================= -->
+        <!-- DNS FOUNDATIONS                                           -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade show active"
+                 id="dns-foundations-panel"
+                 role="tabpanel"
+                 aria-labelledby="dns-foundations-tab"
+                 tabindex="0">
+
+            <div class="dns-intro-card">
+
+                <span class="section-kicker">
+                    Human Names and Network Addresses
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    DNS separates the name users remember from the
+                    location computers use
+                </h2>
+
+                <p class="mb-0">
+                    A domain name is a logical identifier.
+
+                    An IP address identifies a network destination.
+
+                    DNS lets an application keep the same recognizable
+                    name while the underlying servers, networks, cloud
+                    providers or IP addresses change.
+                </p>
+
+            </div>
+
+            <!-- Name to IP -->
+
+            <div class="dns-name-resolution mt-4">
+
+                <article class="dns-name-box">
+
+                    <span class="dns-name-box-label">
+                        HUMAN-FRIENDLY NAME
+                    </span>
+
+                    <strong>
+                        www.example.com
+                    </strong>
+
+                    <p>
+                        Easy for people and applications to remember.
+                    </p>
+
+                </article>
+
+                <div class="dns-name-arrow">
+
+                    <span>
+                        DNS
+                    </span>
+
+                    <b>
+                        →
+                    </b>
+
+                </div>
+
+                <article class="dns-address-box">
+
+                    <span class="dns-name-box-label">
+                        NETWORK ADDRESS
+                    </span>
+
+                    <strong>
+                        93.184.216.34
+                    </strong>
+
+                    <p>
+                        Used by the networking stack to reach a server.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <!-- Real-life analogy -->
+
+            <div class="dns-analogy-panel mt-4">
+
+                <div class="dns-analogy-icon">
+                    A
+                </div>
+
+                <div>
+
+                    <span class="section-kicker">
+                        Real-Life Analogy
+                    </span>
+
+                    <h3 class="h5 fw-bold mt-2">
+                        DNS resembles a globally distributed directory
+                    </h3>
+
+                    <p class="mb-0">
+                        A person knows a company's name but may not know
+                        its street address.
+
+                        A directory helps translate the recognizable
+                        name into a location.
+
+                        DNS performs a similar function for Internet
+                        names, but it distributes the directory across
+                        hierarchical administrative layers.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Participants -->
+
+            <section class="mt-5"
+                     aria-labelledby="dns-participants-title">
+
+                <span class="section-kicker">
+                    Main Participants
+                </span>
+
+                <h2 id="dns-participants-title"
+                    class="h3 fw-bold mt-2">
+                    Systems involved in a DNS lookup
+                </h2>
+
+                <div class="dns-participant-grid mt-4">
+
+                    <article class="dns-participant-card">
+
+                        <span class="dns-participant-code">
+                            B
+                        </span>
+
+                        <h3>
+                            Browser
+                        </h3>
+
+                        <p>
+                            Requests a URL and may maintain a DNS cache
+                            of recently resolved names.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-participant-card">
+
+                        <span class="dns-participant-code">
+                            OS
+                        </span>
+
+                        <h3>
+                            Operating System Resolver
+                        </h3>
+
+                        <p>
+                            Provides name-resolution services to local
+                            applications and checks local configuration.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-participant-card">
+
+                        <span class="dns-participant-code">
+                            RR
+                        </span>
+
+                        <h3>
+                            Recursive Resolver
+                        </h3>
+
+                        <p>
+                            Performs the global lookup on behalf of the
+                            browser and caches the answer.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-participant-card">
+
+                        <span class="dns-participant-code">
+                            .
+                        </span>
+
+                        <h3>
+                            Root Name Server
+                        </h3>
+
+                        <p>
+                            Directs the resolver toward the correct
+                            top-level-domain name servers.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-participant-card">
+
+                        <span class="dns-participant-code">
+                            TLD
+                        </span>
+
+                        <h3>
+                            TLD Name Server
+                        </h3>
+
+                        <p>
+                            Directs the resolver toward the authoritative
+                            name servers for a registered domain.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-participant-card">
+
+                        <span class="dns-participant-code">
+                            NS
+                        </span>
+
+                        <h3>
+                            Authoritative Name Server
+                        </h3>
+
+                        <p>
+                            Returns the final DNS record for the requested
+                            hostname.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- Recursive vs iterative -->
+
+            <section class="mt-5"
+                     aria-labelledby="recursive-iterative-title">
+
+                <span class="section-kicker">
+                    Query Behavior
+                </span>
+
+                <h2 id="recursive-iterative-title"
+                    class="h3 fw-bold mt-2">
+                    Recursive request versus iterative lookup
+                </h2>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-lg-6">
+
+                        <article class="dns-query-type-card recursive-query-card h-100">
+
+                            <span class="dns-query-type-label">
+                                BROWSER → RESOLVER
+                            </span>
+
+                            <h3>
+                                Recursive Query
+                            </h3>
+
+                            <blockquote>
+                                “Please return the final answer or an
+                                error.”
+                            </blockquote>
+
+                            <p>
+                                The browser normally asks a recursive
+                                resolver to complete the work on its
+                                behalf.
+                            </p>
+
+                            <code>
+                                www.example.com A?
+                            </code>
+
+                        </article>
+
+                    </div>
+
+                    <div class="col-lg-6">
+
+                        <article class="dns-query-type-card iterative-query-card h-100">
+
+                            <span class="dns-query-type-label">
+                                RESOLVER → DNS HIERARCHY
+                            </span>
+
+                            <h3>
+                                Iterative Queries
+                            </h3>
+
+                            <blockquote>
+                                “Tell me the answer, or refer me to a
+                                server that knows more.”
+                            </blockquote>
+
+                            <p>
+                                The resolver follows referrals from the
+                                root to the TLD and then to the
+                                authoritative server.
+                            </p>
+
+                            <code>
+                                Root → .com → example.com
+                            </code>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- RESOLUTION SEQUENCE                                       -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="dns-resolution-panel"
+                 role="tabpanel"
+                 aria-labelledby="dns-resolution-tab"
+                 tabindex="0">
+
+            <div class="dns-intro-card">
+
+                <span class="section-kicker">
+                    Example Resolution
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    Browser resolves www.example.com
+                </h2>
+
+                <div class="dns-request-example mt-3">
+
+                    <code>
+                        https://www.example.com/training
+                    </code>
+
+                    <span>
+                        Browser needs an address before it can begin the
+                        TCP and TLS connection.
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="dns-resolution-sequence mt-4">
+
+                <!-- Step 1 -->
+
+                <article class="dns-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        1
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction local-direction">
+                            Inside the Browser
+                        </span>
+
+                        <h3>
+                            Check the browser's DNS cache
+                        </h3>
+
+                        <p>
+                            The browser first checks whether it recently
+                            resolved
+                            <code>www.example.com</code>
+                            and still has an unexpired cached answer.
+                        </p>
+
+                        <div class="dns-step-result">
+
+                            <strong>
+                                Cache hit
+                            </strong>
+
+                            <span>
+                                Use the cached address and stop DNS
+                                resolution.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 2 -->
+
+                <article class="dns-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        2
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction local-direction">
+                            Browser → Operating System
+                        </span>
+
+                        <h3>
+                            Ask the operating-system resolver
+                        </h3>
+
+                        <p>
+                            The browser delegates name resolution to the
+                            operating system when it does not have a
+                            usable local answer.
+                        </p>
+
+                        <ul class="dns-step-checks">
+
+                            <li>
+                                Operating-system DNS cache
+                            </li>
+
+                            <li>
+                                Local hosts file
+                            </li>
+
+                            <li>
+                                Configured DNS resolver addresses
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 3 -->
+
+                <article class="dns-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        3
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction resolver-direction">
+                            Device → Recursive Resolver
+                        </span>
+
+                        <h3>
+                            Send a recursive DNS query
+                        </h3>
+
+                        <p>
+                            The operating system sends the query to a
+                            configured recursive resolver operated by an
+                            enterprise, ISP, cloud service or public DNS
+                            provider.
+                        </p>
+
+                        <div class="dns-packet-example">
+
+                            <span>
+                                Question
+                            </span>
+
+                            <code>
+                                Name: www.example.com
+                                Type: A
+                                Class: IN
+                            </code>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 4 -->
+
+                <article class="dns-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        4
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction resolver-direction">
+                            Inside the Recursive Resolver
+                        </span>
+
+                        <h3>
+                            Check the resolver cache
+                        </h3>
+
+                        <p>
+                            The resolver may already have the answer from
+                            an earlier lookup performed for another
+                            client.
+                        </p>
+
+                        <div class="dns-step-result">
+
+                            <strong>
+                                Resolver cache miss
+                            </strong>
+
+                            <span>
+                                Begin an iterative lookup through the DNS
+                                hierarchy.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 5 -->
+
+                <article class="dns-resolution-step root-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        5
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction hierarchy-direction">
+                            Resolver → Root Name Server
+                        </span>
+
+                        <h3>
+                            Ask the DNS root
+                        </h3>
+
+                        <p>
+                            The root server does not normally return the
+                            final IP address. It returns a referral to the
+                            name servers responsible for the
+                            <code>.com</code>
+                            top-level domain.
+                        </p>
+
+                        <div class="dns-referral-box">
+
+                            <span>
+                                Referral
+                            </span>
+
+                            <code>
+                                .com NS a.gtld-servers.net
+                                .com NS b.gtld-servers.net
+                            </code>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 6 -->
+
+                <article class="dns-resolution-step tld-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        6
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction hierarchy-direction">
+                            Resolver → .com TLD Server
+                        </span>
+
+                        <h3>
+                            Ask the top-level-domain server
+                        </h3>
+
+                        <p>
+                            The
+                            <code>.com</code>
+                            server identifies the authoritative name
+                            servers delegated to serve the
+                            <code>example.com</code>
+                            zone.
+                        </p>
+
+                        <div class="dns-referral-box">
+
+                            <span>
+                                Delegation
+                            </span>
+
+                            <code>
+                                example.com NS ns1.example-dns.net
+                                example.com NS ns2.example-dns.net
+                            </code>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 7 -->
+
+                <article class="dns-resolution-step authoritative-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        7
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction authority-direction">
+                            Resolver → Authoritative Server
+                        </span>
+
+                        <h3>
+                            Ask for the final hostname record
+                        </h3>
+
+                        <p>
+                            The resolver sends the query to an
+                            authoritative name server for
+                            <code>example.com</code>.
+                        </p>
+
+                        <div class="dns-packet-example">
+
+                            <span>
+                                Question
+                            </span>
+
+                            <code>
+                                www.example.com A?
+                            </code>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 8 -->
+
+                <article class="dns-resolution-step authoritative-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        8
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction authority-direction">
+                            Authoritative Server → Resolver
+                        </span>
+
+                        <h3>
+                            Return the authoritative answer
+                        </h3>
+
+                        <p>
+                            The authoritative server returns the record
+                            and its TTL.
+                        </p>
+
+                        <div class="dns-authoritative-answer">
+
+                            <span>
+                                Answer
+                            </span>
+
+                            <code>
+                                www.example.com. 300 IN A 93.184.216.34
+                            </code>
+
+                            <small>
+                                TTL 300 means the record may be cached
+                                for up to 300 seconds.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 9 -->
+
+                <article class="dns-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        9
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction resolver-direction">
+                            Resolver → Browser
+                        </span>
+
+                        <h3>
+                            Cache and return the answer
+                        </h3>
+
+                        <p>
+                            The recursive resolver caches the result and
+                            returns the IP address to the requesting
+                            device.
+                        </p>
+
+                        <div class="dns-step-result success-result">
+
+                            <strong>
+                                Resolution complete
+                            </strong>
+
+                            <span>
+                                www.example.com → 93.184.216.34
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- Step 10 -->
+
+                <article class="dns-resolution-step connection-resolution-step">
+
+                    <div class="dns-resolution-number">
+                        10
+                    </div>
+
+                    <div class="dns-resolution-content">
+
+                        <span class="dns-step-direction connection-direction">
+                            Browser → Web Server
+                        </span>
+
+                        <h3>
+                            Begin the network connection
+                        </h3>
+
+                        <p>
+                            DNS has completed its responsibility. The
+                            browser can now establish a network connection
+                            to the returned IP address and begin the TLS
+                            handshake for HTTPS.
+                        </p>
+
+                        <div class="dns-final-connection">
+
+                            <div>
+                                Browser
+                            </div>
+
+                            <b>
+                                →
+                            </b>
+
+                            <div>
+                                93.184.216.34:443
+                            </div>
+
+                            <b>
+                                →
+                            </b>
+
+                            <div>
+                                TLS Handshake
+                            </div>
+
+                            <b>
+                                →
+                            </b>
+
+                            <div>
+                                HTTP Request
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- Query legend -->
+
+            <div class="dns-query-legend mt-4">
+
+                <div class="dns-legend-item">
+
+                    <span class="dns-legend-line query-line"></span>
+
+                    <div>
+                        <strong>
+                            Query
+                        </strong>
+
+                        <small>
+                            Request for DNS information
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="dns-legend-item">
+
+                    <span class="dns-legend-line referral-line"></span>
+
+                    <div>
+                        <strong>
+                            Referral
+                        </strong>
+
+                        <small>
+                            Pointer to a more specific name server
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="dns-legend-item">
+
+                    <span class="dns-legend-line answer-line"></span>
+
+                    <div>
+                        <strong>
+                            Answer
+                        </strong>
+
+                        <small>
+                            Requested record or authoritative response
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HIERARCHY AND DELEGATION                                  -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="dns-hierarchy-panel"
+                 role="tabpanel"
+                 aria-labelledby="dns-hierarchy-tab"
+                 tabindex="0">
+
+            <div class="dns-intro-card">
+
+                <span class="section-kicker">
+                    Hierarchical Namespace
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    DNS reads a fully qualified domain name from right
+                    to left
+                </h2>
+
+                <p class="mb-0">
+                    In
+                    <code>www.training.example.com.</code>,
+                    the rightmost dot represents the DNS root.
+
+                    Each label to the left identifies a more specific
+                    part of the namespace.
+                </p>
+
+            </div>
+
+            <div class="dns-name-breakdown mt-4">
+
+                <div class="dns-label-part hostname-part">
+
+                    <span>
+                        Hostname
+                    </span>
+
+                    <strong>
+                        www
+                    </strong>
+
+                </div>
+
+                <div class="dns-name-dot">
+                    .
+                </div>
+
+                <div class="dns-label-part subdomain-part">
+
+                    <span>
+                        Subdomain
+                    </span>
+
+                    <strong>
+                        training
+                    </strong>
+
+                </div>
+
+                <div class="dns-name-dot">
+                    .
+                </div>
+
+                <div class="dns-label-part domain-part">
+
+                    <span>
+                        Registered Domain
+                    </span>
+
+                    <strong>
+                        example
+                    </strong>
+
+                </div>
+
+                <div class="dns-name-dot">
+                    .
+                </div>
+
+                <div class="dns-label-part tld-part">
+
+                    <span>
+                        Top-Level Domain
+                    </span>
+
+                    <strong>
+                        com
+                    </strong>
+
+                </div>
+
+                <div class="dns-name-dot">
+                    .
+                </div>
+
+                <div class="dns-label-part root-part">
+
+                    <span>
+                        Root
+                    </span>
+
+                    <strong>
+                        .
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <!-- Hierarchy tree -->
+
+            <section class="mt-5"
+                     aria-labelledby="dns-tree-title">
+
+                <span class="section-kicker">
+                    Delegation Tree
+                </span>
+
+                <h2 id="dns-tree-title"
+                    class="h3 fw-bold mt-2">
+                    Responsibility becomes more specific at each level
+                </h2>
+
+                <div class="dns-hierarchy-tree mt-4">
+
+                    <article class="dns-tree-node root-tree-node">
+
+                        <span class="dns-tree-node-type">
+                            ROOT
+                        </span>
+
+                        <h3>
+                            .
+                        </h3>
+
+                        <p>
+                            Knows which name servers operate each
+                            top-level domain.
+                        </p>
+
+                    </article>
+
+                    <div class="dns-tree-arrow">
+
+                        delegates
+                        <span>↓</span>
+
+                    </div>
+
+                    <article class="dns-tree-node tld-tree-node">
+
+                        <span class="dns-tree-node-type">
+                            TOP-LEVEL DOMAIN
+                        </span>
+
+                        <h3>
+                            .com
+                        </h3>
+
+                        <p>
+                            Knows which authoritative servers are
+                            responsible for registered
+                            <code>.com</code>
+                            domains.
+                        </p>
+
+                    </article>
+
+                    <div class="dns-tree-arrow">
+
+                        delegates
+                        <span>↓</span>
+
+                    </div>
+
+                    <article class="dns-tree-node domain-tree-node">
+
+                        <span class="dns-tree-node-type">
+                            AUTHORITATIVE ZONE
+                        </span>
+
+                        <h3>
+                            example.com
+                        </h3>
+
+                        <p>
+                            Stores records and delegates optional
+                            subdomains.
+                        </p>
+
+                    </article>
+
+                    <div class="dns-tree-arrow">
+
+                        contains
+                        <span>↓</span>
+
+                    </div>
+
+                    <article class="dns-tree-node host-tree-node">
+
+                        <span class="dns-tree-node-type">
+                            HOST RECORD
+                        </span>
+
+                        <h3>
+                            www.example.com
+                        </h3>
+
+                        <p>
+                            Resolves to an A record, AAAA record, CNAME
+                            or another configured answer.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- Delegation -->
+
+            <section class="mt-5"
+                     aria-labelledby="delegation-title">
+
+                <span class="section-kicker">
+                    Delegation
+                </span>
+
+                <h2 id="delegation-title"
+                    class="h3 fw-bold mt-2">
+                    Higher levels delegate authority instead of storing
+                    every final record
+                </h2>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-lg-7">
+
+                        <article class="dns-delegation-card h-100">
+
+                            <h3>
+                                Example delegation for example.com
+                            </h3>
+
+                            <pre><code>example.com.  172800  IN  NS  ns1.example-dns.net.
+example.com.  172800  IN  NS  ns2.example-dns.net.</code></pre>
+
+                            <p>
+                                These NS records tell recursive resolvers
+                                which servers are authoritative for the
+                                zone.
+                            </p>
+
+                            <div class="dns-delegation-flow">
+
+                                <span>
+                                    .com Registry
+                                </span>
+
+                                <b>
+                                    →
+                                </b>
+
+                                <span>
+                                    NS Records
+                                </span>
+
+                                <b>
+                                    →
+                                </b>
+
+                                <span>
+                                    Authoritative Provider
+                                </span>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <div class="col-lg-5">
+
+                        <article class="dns-glue-card h-100">
+
+                            <span class="section-kicker">
+                                Glue Records
+                            </span>
+
+                            <h3 class="h5 fw-bold mt-2">
+                                Breaking a circular dependency
+                            </h3>
+
+                            <p>
+                                A parent zone may need to provide the IP
+                                address of a delegated name server when
+                                resolving the name server's hostname
+                                would otherwise require entering the
+                                child zone first.
+                            </p>
+
+                            <div class="dns-glue-example">
+
+                                <code>
+                                    ns1.example.com A 192.0.2.53
+                                </code>
+
+                            </div>
+
+                            <p class="mb-0">
+                                This parent-provided address is called a
+                                glue record.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Domain vs zone -->
+
+            <section class="mt-5"
+                     aria-labelledby="domain-zone-title">
+
+                <span class="section-kicker">
+                    Important Distinction
+                </span>
+
+                <h2 id="domain-zone-title"
+                    class="h3 fw-bold mt-2">
+                    Domain versus DNS zone
+                </h2>
+
+                <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+                    <table class="table table-hover align-middle mb-0 bg-white">
+
+                        <thead class="table-primary">
+
+                        <tr>
+                            <th>Concept</th>
+                            <th>Meaning</th>
+                            <th>Example</th>
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr>
+                            <td>
+                                <strong>
+                                    Domain
+                                </strong>
+                            </td>
+
+                            <td>
+                                A branch of the DNS namespace.
+                            </td>
+
+                            <td>
+                                <code>example.com</code>
+                                and everything beneath it
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <strong>
+                                    Zone
+                                </strong>
+                            </td>
+
+                            <td>
+                                The portion of the namespace managed by
+                                a particular authoritative
+                                administration.
+                            </td>
+
+                            <td>
+                                The
+                                <code>example.com</code>
+                                zone file or managed DNS zone
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <strong>
+                                    Delegated child zone
+                                </strong>
+                            </td>
+
+                            <td>
+                                A subdomain whose authority is assigned
+                                to different name servers.
+                            </td>
+
+                            <td>
+                                <code>training.example.com</code>
+                                delegated to another DNS team
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- RECORDS AND CACHING                                       -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="dns-records-panel"
+                 role="tabpanel"
+                 aria-labelledby="dns-records-tab"
+                 tabindex="0">
+
+            <div class="dns-intro-card">
+
+                <span class="section-kicker">
+                    Resource Records
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    DNS stores more than IP addresses
+                </h2>
+
+                <p class="mb-0">
+                    Each DNS resource record has a name, type, value,
+                    class and TTL. Different record types support web
+                    routing, email delivery, aliases, delegation,
+                    verification and security.
+                </p>
+
+            </div>
+
+            <!-- Record types -->
+
+            <section class="mt-5"
+                     aria-labelledby="record-types-title">
+
+                <span class="section-kicker">
+                    Common Record Types
+                </span>
+
+                <h2 id="record-types-title"
+                    class="h3 fw-bold mt-2">
+                    Records commonly encountered in enterprise systems
+                </h2>
+
+                <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+                    <table class="table table-hover align-middle mb-0 bg-white">
+
+                        <thead class="table-primary">
+
+                        <tr>
+                            <th>Type</th>
+                            <th>Purpose</th>
+                            <th>Illustrative example</th>
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    A
+                                </span>
+                            </td>
+
+                            <td>
+                                Maps a hostname to an IPv4 address.
+                            </td>
+
+                            <td>
+                                <code>
+                                    www.example.com → 93.184.216.34
+                                </code>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    AAAA
+                                </span>
+                            </td>
+
+                            <td>
+                                Maps a hostname to an IPv6 address.
+                            </td>
+
+                            <td>
+                                <code>
+                                    www.example.com → 2001:db8::34
+                                </code>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    CNAME
+                                </span>
+                            </td>
+
+                            <td>
+                                Makes one hostname an alias of another
+                                canonical hostname.
+                            </td>
+
+                            <td>
+                                <code>
+                                    shop.example.com → app.vendor.net
+                                </code>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    NS
+                                </span>
+                            </td>
+
+                            <td>
+                                Identifies authoritative name servers for
+                                a zone or delegated child zone.
+                            </td>
+
+                            <td>
+                                <code>
+                                    example.com → ns1.example-dns.net
+                                </code>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    MX
+                                </span>
+                            </td>
+
+                            <td>
+                                Identifies mail servers for a domain.
+                            </td>
+
+                            <td>
+                                <code>
+                                    example.com → mail.example.com
+                                </code>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    TXT
+                                </span>
+                            </td>
+
+                            <td>
+                                Stores text used for domain verification,
+                                email security and other policies.
+                            </td>
+
+                            <td>
+                                <code>
+                                    v=spf1 include:mail.example.net
+                                </code>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    SRV
+                                </span>
+                            </td>
+
+                            <td>
+                                Identifies the hostname and port of a
+                                service.
+                            </td>
+
+                            <td>
+                                <code>
+                                    _ldap._tcp.example.com
+                                </code>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    SOA
+                                </span>
+                            </td>
+
+                            <td>
+                                Describes authoritative zone metadata,
+                                serial numbers and timing parameters.
+                            </td>
+
+                            <td>
+                                Primary server, administrator and serial
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="dns-record-badge">
+                                    CAA
+                                </span>
+                            </td>
+
+                            <td>
+                                Indicates which certificate authorities
+                                may issue certificates for the domain.
+                            </td>
+
+                            <td>
+                                <code>
+                                    example.com CAA 0 issue "ca.example"
+                                </code>
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- Caching -->
+
+            <section class="mt-5"
+                     aria-labelledby="dns-cache-title">
+
+                <span class="section-kicker">
+                    Multi-Layer Caching
+                </span>
+
+                <h2 id="dns-cache-title"
+                    class="h3 fw-bold mt-2">
+                    A DNS answer may be cached at several layers
+                </h2>
+
+                <div class="dns-cache-flow mt-4">
+
+                    <article class="dns-cache-node">
+
+                        <span>
+                            1
+                        </span>
+
+                        <strong>
+                            Browser Cache
+                        </strong>
+
+                        <small>
+                            Application-level result
+                        </small>
+
+                    </article>
+
+                    <div class="dns-cache-arrow">
+                        →
+                    </div>
+
+                    <article class="dns-cache-node">
+
+                        <span>
+                            2
+                        </span>
+
+                        <strong>
+                            Operating-System Cache
+                        </strong>
+
+                        <small>
+                            Shared by local applications
+                        </small>
+
+                    </article>
+
+                    <div class="dns-cache-arrow">
+                        →
+                    </div>
+
+                    <article class="dns-cache-node">
+
+                        <span>
+                            3
+                        </span>
+
+                        <strong>
+                            Enterprise or Router Cache
+                        </strong>
+
+                        <small>
+                            Shared inside a network
+                        </small>
+
+                    </article>
+
+                    <div class="dns-cache-arrow">
+                        →
+                    </div>
+
+                    <article class="dns-cache-node">
+
+                        <span>
+                            4
+                        </span>
+
+                        <strong>
+                            Recursive Resolver Cache
+                        </strong>
+
+                        <small>
+                            Shared across many clients
+                        </small>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- TTL -->
+
+            <section class="mt-5"
+                     aria-labelledby="ttl-title">
+
+                <span class="section-kicker">
+                    Time to Live
+                </span>
+
+                <h2 id="ttl-title"
+                    class="h3 fw-bold mt-2">
+                    TTL determines how long a cached record may be reused
+                </h2>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-lg-7">
+
+                        <article class="dns-ttl-card h-100">
+
+                            <pre><code>www.example.com. 300 IN A 93.184.216.34</code></pre>
+
+                            <div class="dns-ttl-breakdown">
+
+                                <div>
+
+                                    <span>
+                                        Name
+                                    </span>
+
+                                    <strong>
+                                        www.example.com
+                                    </strong>
+
+                                </div>
+
+                                <div>
+
+                                    <span>
+                                        TTL
+                                    </span>
+
+                                    <strong>
+                                        300 seconds
+                                    </strong>
+
+                                </div>
+
+                                <div>
+
+                                    <span>
+                                        Type
+                                    </span>
+
+                                    <strong>
+                                        A
+                                    </strong>
+
+                                </div>
+
+                                <div>
+
+                                    <span>
+                                        Value
+                                    </span>
+
+                                    <strong>
+                                        93.184.216.34
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <p class="mb-0">
+                                After 300 seconds, a resolver should no
+                                longer treat the cached answer as fresh
+                                and must resolve it again.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                    <div class="col-lg-5">
+
+                        <article class="dns-ttl-tradeoff h-100">
+
+                            <h3>
+                                TTL tradeoff
+                            </h3>
+
+                            <div class="dns-ttl-choice low-ttl">
+
+                                <strong>
+                                    Lower TTL
+                                </strong>
+
+                                <span>
+                                    Faster propagation of changes, but
+                                    more DNS queries.
+                                </span>
+
+                            </div>
+
+                            <div class="dns-ttl-choice high-ttl">
+
+                                <strong>
+                                    Higher TTL
+                                </strong>
+
+                                <span>
+                                    Fewer DNS queries and more caching,
+                                    but slower change propagation.
+                                </span>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Negative caching -->
+
+            <div class="alert alert-warning border-0 shadow-sm mt-5 mb-0">
+
+                <strong>
+                    Negative caching:
+                </strong>
+
+                Resolvers may also cache negative results such as
+                <code>NXDOMAIN</code>, which means the requested name
+                does not exist.
+
+                This prevents repeated global lookups for the same
+                nonexistent hostname.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- GLOBAL AVAILABILITY AND SECURITY                          -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="dns-global-panel"
+                 role="tabpanel"
+                 aria-labelledby="dns-global-tab"
+                 tabindex="0">
+
+            <div class="dns-intro-card">
+
+                <span class="section-kicker">
+                    Global Infrastructure
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    DNS is globally distributed for scale and resilience
+                </h2>
+
+                <p class="mb-0">
+                    Root, TLD, recursive and authoritative services are
+                    deployed across many physical locations and
+                    networks. Multiple servers can answer for the same
+                    logical service, reducing latency and avoiding a
+                    single point of failure.
+                </p>
+
+            </div>
+
+            <!-- Resilience patterns -->
+
+            <section class="mt-5"
+                     aria-labelledby="resilience-title">
+
+                <span class="section-kicker">
+                    Resilience Patterns
+                </span>
+
+                <h2 id="resilience-title"
+                    class="h3 fw-bold mt-2">
+                    How DNS remains available globally
+                </h2>
+
+                <div class="dns-resilience-grid mt-4">
+
+                    <article class="dns-resilience-card">
+
+                        <span class="dns-resilience-code">
+                            A
+                        </span>
+
+                        <h3>
+                            Anycast Routing
+                        </h3>
+
+                        <p>
+                            Multiple physical servers advertise the same
+                            IP address from different locations.
+
+                            Internet routing directs a client toward an
+                            available nearby instance.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-resilience-card">
+
+                        <span class="dns-resilience-code">
+                            NS
+                        </span>
+
+                        <h3>
+                            Multiple Name Servers
+                        </h3>
+
+                        <p>
+                            A production zone normally has multiple
+                            authoritative name servers so another server
+                            can answer if one fails.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-resilience-card">
+
+                        <span class="dns-resilience-code">
+                            G
+                        </span>
+
+                        <h3>
+                            Geographic Distribution
+                        </h3>
+
+                        <p>
+                            Providers deploy DNS infrastructure across
+                            continents, regions and network providers to
+                            improve response time and fault tolerance.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-resilience-card">
+
+                        <span class="dns-resilience-code">
+                            C
+                        </span>
+
+                        <h3>
+                            Distributed Caching
+                        </h3>
+
+                        <p>
+                            Cached answers reduce repeated dependency on
+                            authoritative infrastructure and absorb
+                            significant query volume.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-resilience-card">
+
+                        <span class="dns-resilience-code">
+                            R
+                        </span>
+
+                        <h3>
+                            Replicated Zone Data
+                        </h3>
+
+                        <p>
+                            Managed DNS providers distribute the same zone
+                            data to multiple authoritative serving
+                            locations.
+                        </p>
+
+                    </article>
+
+                    <article class="dns-resilience-card">
+
+                        <span class="dns-resilience-code">
+                            M
+                        </span>
+
+                        <h3>
+                            Monitoring and Health Checks
+                        </h3>
+
+                        <p>
+                            DNS providers monitor serving endpoints,
+                            query success, latency, replication and
+                            configuration health.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- Global flow -->
+
+            <section class="mt-5"
+                     aria-labelledby="anycast-title">
+
+                <span class="section-kicker">
+                    Anycast Example
+                </span>
+
+                <h2 id="anycast-title"
+                    class="h3 fw-bold mt-2">
+                    One logical DNS address, many physical locations
+                </h2>
+
+                <div class="dns-anycast-diagram mt-4">
+
+                    <article class="dns-anycast-client">
+
+                        <span>
+                            Client
+                        </span>
+
+                        <strong>
+                            Chicago
+                        </strong>
+
+                    </article>
+
+                    <div class="dns-anycast-routing">
+
+                        <span>
+                            Same Anycast IP
+                        </span>
+
+                        <code>
+                            192.0.2.53
+                        </code>
+
+                    </div>
+
+                    <div class="dns-anycast-destinations">
+
+                        <article>
+
+                            <span>
+                                North America
+                            </span>
+
+                            <strong>
+                                DNS Instance
+                            </strong>
+
+                        </article>
+
+                        <article>
+
+                            <span>
+                                Europe
+                            </span>
+
+                            <strong>
+                                DNS Instance
+                            </strong>
+
+                        </article>
+
+                        <article>
+
+                            <span>
+                                Asia
+                            </span>
+
+                            <strong>
+                                DNS Instance
+                            </strong>
+
+                        </article>
+
+                    </div>
+
+                    <div class="dns-anycast-result">
+
+                        Internet routing normally directs the client to
+                        an available, topologically close instance.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- DNS security -->
+
+            <section class="mt-5"
+                     aria-labelledby="dns-security-title">
+
+                <span class="section-kicker">
+                    DNS Security
+                </span>
+
+                <h2 id="dns-security-title"
+                    class="h3 fw-bold mt-2">
+                    DNS availability and answer integrity both matter
+                </h2>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-lg-6">
+
+                        <article class="dns-security-card threat-card h-100">
+
+                            <span class="dns-security-label">
+                                COMMON RISKS
+                            </span>
+
+                            <h3>
+                                Threats against DNS
+                            </h3>
+
+                            <ul class="dns-risk-list">
+
+                                <li>
+                                    Cache poisoning
+                                </li>
+
+                                <li>
+                                    DNS spoofing
+                                </li>
+
+                                <li>
+                                    Domain hijacking
+                                </li>
+
+                                <li>
+                                    Unauthorized record changes
+                                </li>
+
+                                <li>
+                                    DDoS attacks
+                                </li>
+
+                                <li>
+                                    Misconfigured delegation
+                                </li>
+
+                                <li>
+                                    Expired domain registration
+                                </li>
+
+                            </ul>
+
+                        </article>
+
+                    </div>
+
+                    <div class="col-lg-6">
+
+                        <article class="dns-security-card protection-card h-100">
+
+                            <span class="dns-security-label">
+                                PROTECTIONS
+                            </span>
+
+                            <h3>
+                                Enterprise controls
+                            </h3>
+
+                            <ul class="dns-protection-list">
+
+                                <li>
+                                    Registrar account MFA
+                                </li>
+
+                                <li>
+                                    Registry or registrar locking
+                                </li>
+
+                                <li>
+                                    Role-based DNS administration
+                                </li>
+
+                                <li>
+                                    Change approval and audit logging
+                                </li>
+
+                                <li>
+                                    Multiple authoritative name servers
+                                </li>
+
+                                <li>
+                                    DNSSEC where appropriate
+                                </li>
+
+                                <li>
+                                    DNS monitoring and expiration alerts
+                                </li>
+
+                            </ul>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- DNSSEC -->
+
+            <section class="mt-5"
+                     aria-labelledby="dnssec-title">
+
+                <span class="section-kicker">
+                    DNSSEC
+                </span>
+
+                <h2 id="dnssec-title"
+                    class="h3 fw-bold mt-2">
+                    Cryptographic validation of DNS data
+                </h2>
+
+                <div class="dnssec-flow mt-4">
+
+                    <article class="dnssec-node">
+
+                        <span>
+                            Root
+                        </span>
+
+                        <strong>
+                            Trust Anchor
+                        </strong>
+
+                    </article>
+
+                    <div class="dnssec-arrow">
+                        validates
+                        <b>→</b>
+                    </div>
+
+                    <article class="dnssec-node">
+
+                        <span>
+                            TLD
+                        </span>
+
+                        <strong>
+                            .com Keys
+                        </strong>
+
+                    </article>
+
+                    <div class="dnssec-arrow">
+                        validates
+                        <b>→</b>
+                    </div>
+
+                    <article class="dnssec-node">
+
+                        <span>
+                            Domain
+                        </span>
+
+                        <strong>
+                            example.com Keys
+                        </strong>
+
+                    </article>
+
+                    <div class="dnssec-arrow">
+                        verifies
+                        <b>→</b>
+                    </div>
+
+                    <article class="dnssec-node">
+
+                        <span>
+                            Record
+                        </span>
+
+                        <strong>
+                            Signed DNS Answer
+                        </strong>
+
+                    </article>
+
+                </div>
+
+                <div class="alert alert-info border-0 mt-4 mb-0">
+
+                    <strong>
+                        Important distinction:
+                    </strong>
+
+                    DNSSEC helps a validating resolver determine whether
+                    DNS data is authentic and unchanged.
+
+                    DNSSEC does not encrypt ordinary DNS queries or hide
+                    which domain name was requested.
+                </div>
+
+            </section>
+
+            <!-- DNS and HTTPS -->
+
+            <div class="dns-https-relationship mt-5">
+
+                <span class="section-kicker">
+                    DNS and TLS Work Together
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    DNS locates the server; TLS authenticates and
+                    protects the connection
+                </h2>
+
+                <div class="dns-https-flow mt-4">
+
+                    <div>
+
+                        <span>
+                            1
+                        </span>
+
+                        <strong>
+                            DNS
+                        </strong>
+
+                        <small>
+                            Resolve hostname to address
+                        </small>
+
+                    </div>
+
+                    <b>
+                        →
+                    </b>
+
+                    <div>
+
+                        <span>
+                            2
+                        </span>
+
+                        <strong>
+                            TCP or QUIC
+                        </strong>
+
+                        <small>
+                            Establish transport connection
+                        </small>
+
+                    </div>
+
+                    <b>
+                        →
+                    </b>
+
+                    <div>
+
+                        <span>
+                            3
+                        </span>
+
+                        <strong>
+                            TLS
+                        </strong>
+
+                        <small>
+                            Authenticate and encrypt
+                        </small>
+
+                    </div>
+
+                    <b>
+                        →
+                    </b>
+
+                    <div>
+
+                        <span>
+                            4
+                        </span>
+
+                        <strong>
+                            HTTP
+                        </strong>
+
+                        <small>
+                            Exchange application requests
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- COMMAND-LINE LAB                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="dns-lab-title">
+
+        <span class="section-kicker">
+            Practical Lab
+        </span>
+
+        <h2 id="dns-lab-title"
+            class="fw-bold mt-2">
+            Inspect DNS from macOS, Linux or Windows
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-6">
+
+                <article class="dns-command-card h-100">
+
+                    <div class="dns-command-header">
+
+                        <div>
+
+                            <span>
+                                macOS or Linux
+                            </span>
+
+                            <h3>
+                                dig commands
+                            </h3>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-sm btn-light"
+                                onclick="copyDnsCode(
+                                    'dnsDigCommands',
+                                    this)">
+                            Copy
+                        </button>
+
+                    </div>
+
+                    <pre id="dnsDigCommands"><code># Request an IPv4 address
+dig www.example.com A
+
+# Request an IPv6 address
+dig www.example.com AAAA
+
+# Show authoritative name servers
+dig example.com NS
+
+# Follow the hierarchy from the root
+dig +trace www.example.com
+
+# Ask a specific recursive resolver
+dig @8.8.8.8 www.example.com
+
+# Display a shorter answer
+dig +short www.example.com</code></pre>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="dns-command-card h-100">
+
+                    <div class="dns-command-header windows-command-header">
+
+                        <div>
+
+                            <span>
+                                Windows
+                            </span>
+
+                            <h3>
+                                nslookup and PowerShell
+                            </h3>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-sm btn-light"
+                                onclick="copyDnsCode(
+                                    'dnsWindowsCommands',
+                                    this)">
+                            Copy
+                        </button>
+
+                    </div>
+
+                    <pre id="dnsWindowsCommands"><code># Standard lookup
+nslookup www.example.com
+
+# Request the authoritative name servers
+nslookup -type=NS example.com
+
+# Request mail-exchange records
+nslookup -type=MX example.com
+
+# PowerShell DNS query
+Resolve-DnsName www.example.com
+
+# Request a specific record type
+Resolve-DnsName example.com -Type NS</code></pre>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <div class="dns-lab-observations mt-4">
+
+            <h3>
+                What to observe
+            </h3>
+
+            <div class="row g-3">
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div>
+                        <strong>
+                            Record type
+                        </strong>
+
+                        <span>
+                            A, AAAA, CNAME, NS or another response
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div>
+                        <strong>
+                            TTL
+                        </strong>
+
+                        <span>
+                            Remaining cache lifetime
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div>
+                        <strong>
+                            Authoritative status
+                        </strong>
+
+                        <span>
+                            Whether the responding server owns the zone
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div>
+                        <strong>
+                            Query time
+                        </strong>
+
+                        <span>
+                            Time required to obtain the answer
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- COMMON MISCONCEPTIONS                                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="dns-misconceptions-title">
+
+        <span class="section-kicker">
+            Knowledge Check
+        </span>
+
+        <h2 id="dns-misconceptions-title"
+            class="fw-bold mt-2">
+            Common DNS misconceptions
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-3"
+             id="dnsMisconceptionsAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#dnsMisconceptionOne"
+                            aria-expanded="true"
+                            aria-controls="dnsMisconceptionOne">
+
+                        Does the browser normally query a root DNS server
+                        directly?
+                    </button>
+
+                </h3>
+
+                <div id="dnsMisconceptionOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#dnsMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No. The browser normally sends a recursive query
+                        through the operating system to a configured
+                        recursive resolver.
+
+                        The recursive resolver communicates with root,
+                        TLD and authoritative servers when a cached answer
+                        is unavailable.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#dnsMisconceptionTwo"
+                            aria-expanded="false"
+                            aria-controls="dnsMisconceptionTwo">
+
+                        Does a root server know every website IP address?
+                    </button>
+
+                </h3>
+
+                <div id="dnsMisconceptionTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#dnsMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No. Root servers know how to direct resolvers to
+                        the name servers for top-level domains.
+
+                        They provide delegation information rather than
+                        maintaining every final hostname record.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#dnsMisconceptionThree"
+                            aria-expanded="false"
+                            aria-controls="dnsMisconceptionThree">
+
+                        Does one hostname always resolve to one server?
+                    </button>
+
+                </h3>
+
+                <div id="dnsMisconceptionThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#dnsMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No. A hostname can return multiple addresses,
+                        different answers by geography, a load-balancer
+                        address, a CDN edge, an alias or an address chosen
+                        by health and traffic policies.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#dnsMisconceptionFour"
+                            aria-expanded="false"
+                            aria-controls="dnsMisconceptionFour">
+
+                        Do DNS changes become visible everywhere
+                        immediately?
+                    </button>
+
+                </h3>
+
+                <div id="dnsMisconceptionFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#dnsMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        Not necessarily. Previously cached answers may
+                        continue to be used until their TTL expires.
+
+                        Delegation, resolver behavior, negative caching
+                        and local caches can also influence when a change
+                        becomes visible.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#dnsMisconceptionFive"
+                            aria-expanded="false"
+                            aria-controls="dnsMisconceptionFive">
+
+                        Does DNS prove that the web server is trustworthy?
+                    </button>
+
+                </h3>
+
+                <div id="dnsMisconceptionFive"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#dnsMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        DNS helps locate a destination.
+
+                        HTTPS and TLS perform server authentication using
+                        certificates and protect application traffic.
+
+                        DNSSEC can validate signed DNS data, but it does
+                        not replace TLS server authentication.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL SUMMARY                                                 -->
+    <!-- ============================================================= -->
+
+    <section class="dns-final-summary mt-5">
+
+        <span class="section-kicker text-white-50">
+            Final Mental Model
+        </span>
+
+        <h2 class="display-6 fw-bold mt-2">
+            Ask locally, resolve hierarchically, cache the answer and
+            connect securely
+        </h2>
+
+        <div class="dns-summary-flow mt-4">
+
+            <div>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Check Local Caches
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Ask Recursive Resolver
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Follow Root and TLD Referrals
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Obtain Authoritative Answer
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Cache and Connect
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p class="lead mt-4 mb-0">
+            DNS is not one server and not one database. It is a globally
+            coordinated system of delegation, authoritative ownership,
+            recursive resolution, distributed infrastructure and
+            caching.
+        </p>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FULL-SCREEN IMAGE MODAL                                       -->
+    <!-- ============================================================= -->
+
+    <div class="modal fade"
+         id="dnsImageModal"
+         tabindex="-1"
+         aria-labelledby="dnsImageModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-fullscreen">
+
+            <div class="modal-content bg-dark">
+
+                <div class="modal-header border-secondary text-white">
+
+                    <div>
+
+                        <h2 class="modal-title fs-5"
+                            id="dnsImageModalLabel">
+                            Global Hierarchical DNS Resolution
+                        </h2>
+
+                        <div class="small text-white-50">
+                            Scroll horizontally or use browser zoom to
+                            inspect the detailed diagram.
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-0 p-md-3 dns-image-modal-body">
+
+                    <img th:src="@{/images/dns.png}"
+                         src="/images/dns.png"
+                         class="dns-modal-image"
+                         alt="Expanded global DNS hierarchy and resolution diagram">
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            data-bs-dismiss="modal">
+                        Close Diagram
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    function copyDnsCode(elementId, button) {
+        const source = document.getElementById(elementId);
+
+        if (!source) {
+            return;
+        }
+
+        const originalLabel = button.textContent;
+
+        navigator.clipboard.writeText(source.innerText)
+            .then(() => {
+                button.textContent = "Copied";
+
+                window.setTimeout(() => {
+                    button.textContent = originalLabel;
+                }, 1400);
+            })
+            .catch(() => {
+                button.textContent = "Copy failed";
+
+                window.setTimeout(() => {
+                    button.textContent = originalLabel;
+                }, 1400);
+            });
+    }
+</script>
+
+</body>
+</html>

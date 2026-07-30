@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Security Filter Chains | Training</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container py-5 flex-grow-1">
+    <div class="module-header"><span class="module-number">Module 2</span><h1>Spring Security Filter Chains</h1><p>The first matching SecurityFilterChain handles the request. Ordering and request matchers determine which security model applies.</p></div>
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6"><div class="chain-card api-chain h-100"><div class="chain-title">@Order(1) — REST API Chain</div>
+            <div class="flow-step">Request matches <code>/api/**</code></div><div class="flow-step">CSRF disabled</div><div class="flow-step">Session policy: STATELESS</div><div class="flow-step">BearerTokenAuthenticationFilter reads JWT</div><div class="flow-step">JwtDecoder validates signature and issuer</div><div class="flow-step">Authorization checks mapped roles</div>
+        </div></div>
+        <div class="col-lg-6"><div class="chain-card web-chain h-100"><div class="chain-title">@Order(2) — Web UI Chain</div>
+            <div class="flow-step">Handles browser pages not matched earlier</div><div class="flow-step">CSRF protection remains enabled</div><div class="flow-step">Unauthenticated access triggers OIDC login</div><div class="flow-step">AuthorizationRequest generates PKCE values</div><div class="flow-step">Authenticated principal stored in HTTP session</div><div class="flow-step">OIDC logout redirects through Keycloak</div>
+        </div></div>
+    </div>
+    <div class="card border-0 shadow-sm mt-4"><div class="card-body p-4">
+        <h2 class="h4 fw-bold mb-3">Why two chains?</h2>
+        <div class="accordion" id="chainAccordion">
+            <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#c1">Different authentication mechanisms</button></h2><div id="c1" class="accordion-collapse collapse show" data-bs-parent="#chainAccordion"><div class="accordion-body">The browser uses OAuth2 Login and a server-side session. The REST API expects every request to present a bearer access token.</div></div></div>
+            <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#c2">Different CSRF requirements</button></h2><div id="c2" class="accordion-collapse collapse" data-bs-parent="#chainAccordion"><div class="accordion-body">Session-cookie web requests need CSRF protection. A stateless API that does not authenticate with cookies generally does not use browser CSRF tokens.</div></div></div>
+            <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#c3">Deterministic authorization</button></h2><div id="c3" class="accordion-collapse collapse" data-bs-parent="#chainAccordion"><div class="accordion-body">Explicit matchers and orders make the security boundary visible and easier to explain, test, and audit.</div></div></div>
+        </div>
+    </div></div>
+    <div class="code-card mt-4"><div class="code-title">SecurityConfig.java — central pattern</div><pre><code>@Bean
+@Order(1)
+SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) {
+    http.securityMatcher("/api/**")
+        .sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS))
+        .oauth2ResourceServer(o -&gt; o.jwt(...));
+}
+
+@Bean
+@Order(2)
+SecurityFilterChain webSecurityFilterChain(HttpSecurity http) {
+    http.oauth2Login(...)
+        .oauth2Client(...)
+        .logout(...);
+}</code></pre></div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

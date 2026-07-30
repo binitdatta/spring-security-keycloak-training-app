@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OAuth2, OIDC & PKCE | Training</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container py-5 flex-grow-1">
+    <div class="module-header"><span class="module-number">Module 4</span><h1>OAuth2, OpenID Connect, and PKCE</h1><p>OAuth2 delegates authorization. OIDC adds an identity layer. PKCE binds the authorization request to the client that later redeems the code.</p></div>
+    <div class="protocol-flow mt-4">
+        <div class="protocol-step"><span>1</span><div><strong>Login initiation</strong><p>Browser requests <code>/oauth2/authorization/keycloak</code>.</p></div></div>
+        <div class="protocol-step"><span>2</span><div><strong>PKCE generation</strong><p>Spring creates a random <code>code_verifier</code> and sends its S256 <code>code_challenge</code>.</p></div></div>
+        <div class="protocol-step"><span>3</span><div><strong>User authentication</strong><p>Keycloak authenticates the user and asks for any required consent.</p></div></div>
+        <div class="protocol-step"><span>4</span><div><strong>Authorization code callback</strong><p>Keycloak redirects to <code>/login/oauth2/code/keycloak</code> with a short-lived code and state.</p></div></div>
+        <div class="protocol-step"><span>5</span><div><strong>Back-channel token request</strong><p>Spring sends the code plus the original <code>code_verifier</code> to the token endpoint.</p></div></div>
+        <div class="protocol-step"><span>6</span><div><strong>Token validation and session</strong><p>Spring validates the ID token, maps roles, and stores the authenticated principal in the HTTP session.</p></div></div>
+    </div>
+    <div class="row g-4 mt-2">
+        <div class="col-lg-4"><div class="token-card h-100"><h2>ID Token</h2><p>Describes the authentication event and user identity. Consumed by the OIDC client application.</p><span class="badge text-bg-primary">Audience: web client</span></div></div>
+        <div class="col-lg-4"><div class="token-card h-100"><h2>Access Token</h2><p>Authorizes calls to protected resources. Presented as a bearer token to the REST API.</p><span class="badge text-bg-success">Contains roles/scopes</span></div></div>
+        <div class="col-lg-4"><div class="token-card h-100"><h2>Refresh Token</h2><p>Allows the OAuth client to obtain replacement tokens without re-authenticating the user.</p><span class="badge text-bg-secondary">Server-side storage</span></div></div>
+    </div>
+    <div class="alert alert-primary mt-4"><strong>PKCE is not encryption.</strong> It prevents a stolen authorization code from being redeemed by an attacker that does not possess the original verifier.</div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

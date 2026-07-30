@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Spring Security Configuration Internals | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="security-code-hero">
+
+        <span class="module-number">
+            Module 9
+        </span>
+
+        <span class="security-code-eyebrow">
+            Java Configuration Deep Dive
+        </span>
+
+        <h1 class="display-5 fw-bold mt-3">
+            Understanding the Spring Security Configuration Classes
+        </h1>
+
+        <p class="lead mb-0">
+            Follow an incoming request through filter-chain selection,
+            JWT validation, Keycloak role conversion, browser login,
+            OIDC logout, client-credentials token acquisition and
+            Thymeleaf model enrichment.
+        </p>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- THREE CLASSES                                                 -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="three-classes-title">
+
+        <span class="section-kicker">
+            Architecture Overview
+        </span>
+
+        <h2 id="three-classes-title"
+            class="fw-bold mt-2">
+            Three classes with three different responsibilities
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-4">
+
+                <article class="security-class-card primary-security-card h-100">
+
+                    <div class="security-class-icon">
+                        SC
+                    </div>
+
+                    <span class="security-class-type">
+                        Security Policy
+                    </span>
+
+                    <h3>
+                        SecurityConfig
+                    </h3>
+
+                    <p>
+                        Determines which security filter chain handles
+                        each request and defines authentication,
+                        authorization, role mapping and logout behavior.
+                    </p>
+
+                    <ul class="security-class-list">
+
+                        <li>
+                            Stateless REST API protection
+                        </li>
+
+                        <li>
+                            OIDC browser login
+                        </li>
+
+                        <li>
+                            URL authorization rules
+                        </li>
+
+                        <li>
+                            Keycloak role conversion
+                        </li>
+
+                        <li>
+                            Coordinated OIDC logout
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <article class="security-class-card oauth-client-card h-100">
+
+                    <div class="security-class-icon">
+                        OC
+                    </div>
+
+                    <span class="security-class-type">
+                        Machine-to-Machine OAuth2
+                    </span>
+
+                    <h3>
+                        OAuth2ClientConfiguration
+                    </h3>
+
+                    <p>
+                        Creates the infrastructure needed for the
+                        application to obtain a client-credentials token
+                        and call a protected API as a service account.
+                    </p>
+
+                    <ul class="security-class-list">
+
+                        <li>
+                            Client registration lookup
+                        </li>
+
+                        <li>
+                            Client Credentials Grant
+                        </li>
+
+                        <li>
+                            Access-token management
+                        </li>
+
+                        <li>
+                            Authorized-client persistence
+                        </li>
+
+                        <li>
+                            REST client creation
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <article class="security-class-card model-advice-card h-100">
+
+                    <div class="security-class-icon">
+                        GM
+                    </div>
+
+                    <span class="security-class-type">
+                        Thymeleaf Model Support
+                    </span>
+
+                    <h3>
+                        GlobalModelAdvice
+                    </h3>
+
+                    <p>
+                        Adds the username and current Spring Security
+                        roles to the MVC model so shared Thymeleaf
+                        fragments can display authentication information.
+                    </p>
+
+                    <ul class="security-class-list">
+
+                        <li>
+                            Detect anonymous users
+                        </li>
+
+                        <li>
+                            Read the OIDC username
+                        </li>
+
+                        <li>
+                            Extract Spring authorities
+                        </li>
+
+                        <li>
+                            Expose reusable model attributes
+                        </li>
+
+                        <li>
+                            Support the global navbar
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- RUNTIME ARCHITECTURE                                          -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="runtime-architecture-title">
+
+        <span class="section-kicker">
+            Runtime Architecture
+        </span>
+
+        <h2 id="runtime-architecture-title"
+            class="fw-bold mt-2">
+            How the three classes cooperate
+        </h2>
+
+        <div class="security-runtime-flow mt-4">
+
+            <article class="runtime-flow-node">
+
+                <span class="runtime-node-number">
+                    1
+                </span>
+
+                <strong>
+                    HTTP Request Arrives
+                </strong>
+
+                <small>
+                    Browser or REST client
+                </small>
+
+            </article>
+
+            <div class="runtime-flow-arrow">
+                →
+            </div>
+
+            <article class="runtime-flow-node emphasized-runtime-node">
+
+                <span class="runtime-node-number">
+                    2
+                </span>
+
+                <strong>
+                    SecurityConfig
+                </strong>
+
+                <small>
+                    Select filter chain and authorize
+                </small>
+
+            </article>
+
+            <div class="runtime-flow-arrow">
+                →
+            </div>
+
+            <article class="runtime-flow-node">
+
+                <span class="runtime-node-number">
+                    3
+                </span>
+
+                <strong>
+                    Controller or Service
+                </strong>
+
+                <small>
+                    Execute permitted business logic
+                </small>
+
+            </article>
+
+            <div class="runtime-flow-arrow">
+                →
+            </div>
+
+            <article class="runtime-flow-node">
+
+                <span class="runtime-node-number">
+                    4
+                </span>
+
+                <strong>
+                    GlobalModelAdvice
+                </strong>
+
+                <small>
+                    Add username and roles for MVC views
+                </small>
+
+            </article>
+
+            <div class="runtime-flow-arrow">
+                →
+            </div>
+
+            <article class="runtime-flow-node">
+
+                <span class="runtime-node-number">
+                    5
+                </span>
+
+                <strong>
+                    Thymeleaf Response
+                </strong>
+
+                <small>
+                    Render role-aware Bootstrap UI
+                </small>
+
+            </article>
+
+        </div>
+
+        <div class="alert alert-info border-0 shadow-sm mt-4 mb-0">
+
+            <strong>
+                Separate service-client path:
+            </strong>
+
+            When the application itself must call an OAuth2-protected API,
+            <code>OAuth2ClientConfiguration</code> supplies the
+            <code>OAuth2AuthorizedClientManager</code> that obtains and
+            manages a client-credentials access token.
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- NAVIGATION TABS                                               -->
+    <!-- ============================================================= -->
+
+    <ul class="nav nav-pills security-code-tabs mt-5"
+        id="securityCodeTabs"
+        role="tablist">
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link active"
+                    id="chain-selection-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#chain-selection-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="chain-selection-panel"
+                    aria-selected="true">
+
+                1. Filter-Chain Selection
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="api-chain-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#api-chain-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="api-chain-panel"
+                    aria-selected="false">
+
+                2. REST API Chain
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="web-chain-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#web-chain-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="web-chain-panel"
+                    aria-selected="false">
+
+                3. Browser Chain
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="role-mapping-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#role-mapping-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="role-mapping-panel"
+                    aria-selected="false">
+
+                4. Role Conversion
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="client-credentials-code-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#client-credentials-code-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="client-credentials-code-panel"
+                    aria-selected="false">
+
+                5. Client Credentials
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="global-model-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#global-model-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="global-model-panel"
+                    aria-selected="false">
+
+                6. Global Model Advice
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="review-notes-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#review-notes-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="review-notes-panel"
+                    aria-selected="false">
+
+                7. Design Review
+            </button>
+
+        </li>
+
+    </ul>
+
+    <div class="tab-content mt-4">
+
+        <!-- ========================================================= -->
+        <!-- FILTER CHAIN SELECTION                                    -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade show active"
+                 id="chain-selection-panel"
+                 role="tabpanel"
+                 aria-labelledby="chain-selection-tab"
+                 tabindex="0">
+
+            <div class="security-explanation-card">
+
+                <span class="section-kicker">
+                    FilterChainProxy
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    Spring chooses one SecurityFilterChain for each request
+                </h2>
+
+                <p>
+                    The two beans do not both secure the same request.
+                    Spring examines the ordered chains and uses the first
+                    chain whose security matcher accepts the request.
+                </p>
+
+            </div>
+
+            <div class="chain-decision-diagram mt-4">
+
+                <article class="chain-request-card">
+
+                    <span class="chain-request-label">
+                        Incoming Request
+                    </span>
+
+                    <code>
+                        GET /api/customers
+                    </code>
+
+                </article>
+
+                <div class="chain-decision-arrow">
+                    ↓
+                </div>
+
+                <article class="chain-decision-card">
+
+                    <span>
+                        Question
+                    </span>
+
+                    <h3>
+                        Does the request match
+                        <code>/api/**</code>?
+                    </h3>
+
+                </article>
+
+                <div class="chain-branch-grid">
+
+                    <div class="chain-branch">
+
+                        <span class="branch-answer yes-answer">
+                            YES
+                        </span>
+
+                        <div class="chain-branch-arrow">
+                            ↓
+                        </div>
+
+                        <article class="selected-chain api-selected-chain">
+
+                            <strong>
+                                @Order(1)
+                            </strong>
+
+                            <h3>
+                                API Security Chain
+                            </h3>
+
+                            <p>
+                                Stateless JWT bearer-token processing
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                    <div class="chain-branch">
+
+                        <span class="branch-answer no-answer">
+                            NO
+                        </span>
+
+                        <div class="chain-branch-arrow">
+                            ↓
+                        </div>
+
+                        <article class="selected-chain web-selected-chain">
+
+                            <strong>
+                                @Order(2)
+                            </strong>
+
+                            <h3>
+                                Web Security Chain
+                            </h3>
+
+                            <p>
+                                Session-based OIDC browser processing
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="code-explanation-panel mt-4">
+
+                <div class="code-explanation-header">
+
+                    <div>
+                        <span class="code-file-name">
+                            SecurityConfig.java
+                        </span>
+
+                        <h3>
+                            Ordered filter-chain declarations
+                        </h3>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            onclick="copySecurityCode(
+                                'orderedChainsCode',
+                                this)">
+                        Copy
+                    </button>
+
+                </div>
+
+                <pre id="orderedChainsCode"><code>@Bean
+@Order(1)
+SecurityFilterChain apiSecurityFilterChain(HttpSecurity http)
+        throws Exception {
+
+    http.securityMatcher("/api/**");
+    // API-specific configuration...
+
+    return http.build();
+}
+
+@Bean
+@Order(2)
+SecurityFilterChain webSecurityFilterChain(HttpSecurity http, ...)
+        throws Exception {
+
+    // No chain-level securityMatcher.
+    // This becomes the fallback for other requests.
+
+    return http.build();
+}</code></pre>
+
+            </div>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-md-6">
+
+                    <div class="security-concept-card h-100">
+
+                        <h3>
+                            securityMatcher
+                        </h3>
+
+                        <p>
+                            Selects whether the entire filter chain
+                            applies to the request.
+                        </p>
+
+                        <code>
+                            http.securityMatcher("/api/**")
+                        </code>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="security-concept-card h-100">
+
+                        <h3>
+                            requestMatchers
+                        </h3>
+
+                        <p>
+                            Defines authorization rules inside the
+                            already-selected filter chain.
+                        </p>
+
+                        <code>
+                            .requestMatchers(GET, "/api/customers/**")
+                        </code>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- API CHAIN                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="api-chain-panel"
+                 role="tabpanel"
+                 aria-labelledby="api-chain-tab"
+                 tabindex="0">
+
+            <div class="security-explanation-card api-explanation-card">
+
+                <span class="section-kicker">
+                    SecurityFilterChain @Order(1)
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    Stateless OAuth2 Resource Server
+                </h2>
+
+                <p>
+                    This chain protects only
+                    <code>/api/**</code> requests. The caller must send
+                    a valid Keycloak access token in the HTTP
+                    Authorization header.
+                </p>
+
+            </div>
+
+            <div class="api-request-flow mt-4">
+
+                <article class="api-flow-node">
+
+                    <span>
+                        1
+                    </span>
+
+                    <strong>
+                        REST Client
+                    </strong>
+
+                    <code>
+                        Authorization: Bearer eyJ...
+                    </code>
+
+                </article>
+
+                <div class="api-flow-arrow">
+                    →
+                </div>
+
+                <article class="api-flow-node">
+
+                    <span>
+                        2
+                    </span>
+
+                    <strong>
+                        Bearer Token Filter
+                    </strong>
+
+                    <small>
+                        Extract access token
+                    </small>
+
+                </article>
+
+                <div class="api-flow-arrow">
+                    →
+                </div>
+
+                <article class="api-flow-node">
+
+                    <span>
+                        3
+                    </span>
+
+                    <strong>
+                        JwtDecoder
+                    </strong>
+
+                    <small>
+                        Verify signature and claims
+                    </small>
+
+                </article>
+
+                <div class="api-flow-arrow">
+                    →
+                </div>
+
+                <article class="api-flow-node">
+
+                    <span>
+                        4
+                    </span>
+
+                    <strong>
+                        Role Converter
+                    </strong>
+
+                    <small>
+                        Create Spring authorities
+                    </small>
+
+                </article>
+
+                <div class="api-flow-arrow">
+                    →
+                </div>
+
+                <article class="api-flow-node">
+
+                    <span>
+                        5
+                    </span>
+
+                    <strong>
+                        Authorization Rule
+                    </strong>
+
+                    <small>
+                        Permit or deny API call
+                    </small>
+
+                </article>
+
+            </div>
+
+            <div class="code-explanation-panel mt-4">
+
+                <div class="code-explanation-header">
+
+                    <div>
+                        <span class="code-file-name">
+                            SecurityConfig.java
+                        </span>
+
+                        <h3>
+                            API filter chain
+                        </h3>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            onclick="copySecurityCode(
+                                'apiChainCode',
+                                this)">
+                        Copy
+                    </button>
+
+                </div>
+
+                <pre id="apiChainCode"><code>http
+    .securityMatcher("/api/**")
+
+    .csrf(csrf -> csrf.disable())
+
+    .sessionManagement(session ->
+        session.sessionCreationPolicy(
+            SessionCreationPolicy.STATELESS))
+
+    .authorizeHttpRequests(authorize -> authorize
+        .requestMatchers(
+            HttpMethod.GET,
+            "/api/customers/**")
+        .hasAnyRole("USER", "ADMIN", "API_CLIENT")
+
+        .requestMatchers(
+            HttpMethod.POST,
+            "/api/customers/**")
+        .hasRole("ADMIN")
+
+        .requestMatchers(
+            HttpMethod.PUT,
+            "/api/customers/**")
+        .hasRole("ADMIN")
+
+        .requestMatchers(
+            HttpMethod.DELETE,
+            "/api/customers/**")
+        .hasRole("ADMIN")
+
+        .anyRequest()
+        .authenticated())
+
+    .oauth2ResourceServer(resourceServer ->
+        resourceServer.jwt(jwt ->
+            jwt.jwtAuthenticationConverter(
+                jwtAuthenticationConverter())));</code></pre>
+
+            </div>
+
+            <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+                <table class="table table-hover align-middle mb-0 bg-white">
+
+                    <thead class="table-primary">
+
+                    <tr>
+                        <th>Configuration</th>
+                        <th>Meaning</th>
+                        <th>Runtime effect</th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>
+                            <code>securityMatcher("/api/**")</code>
+                        </td>
+
+                        <td>
+                            Restricts this chain to API URLs.
+                        </td>
+
+                        <td>
+                            Browser pages are not processed by this
+                            chain.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>csrf.disable()</code>
+                        </td>
+
+                        <td>
+                            Disables CSRF processing for this chain.
+                        </td>
+
+                        <td>
+                            Appropriate for a stateless bearer-token API
+                            that does not authenticate through cookies.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>STATELESS</code>
+                        </td>
+
+                        <td>
+                            Prevents the API from using an HTTP session
+                            as the authentication store.
+                        </td>
+
+                        <td>
+                            Every request must provide its bearer token.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>oauth2ResourceServer().jwt()</code>
+                        </td>
+
+                        <td>
+                            Enables JWT bearer-token authentication.
+                        </td>
+
+                        <td>
+                            Spring verifies the Keycloak-issued token.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>hasAnyRole(...)</code>
+                        </td>
+
+                        <td>
+                            Tests the caller's mapped authorities.
+                        </td>
+
+                        <td>
+                            GET supports users, administrators and
+                            service clients.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>hasRole("ADMIN")</code>
+                        </td>
+
+                        <td>
+                            Requires <code>ROLE_ADMIN</code>.
+                        </td>
+
+                        <td>
+                            Only administrators may change customer
+                            records.
+                        </td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="authorization-matrix mt-4">
+
+                <div class="authorization-matrix-heading">
+
+                    <span class="section-kicker">
+                        Authorization Matrix
+                    </span>
+
+                    <h3 class="h5 fw-bold mt-2 mb-0">
+                        Customer REST API permissions
+                    </h3>
+
+                </div>
+
+                <div class="table-responsive mt-3">
+
+                    <table class="table align-middle mb-0">
+
+                        <thead>
+
+                        <tr>
+                            <th>Operation</th>
+                            <th>USER</th>
+                            <th>ADMIN</th>
+                            <th>API_CLIENT</th>
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr>
+                            <td>
+                                GET customers
+                            </td>
+
+                            <td>
+                                <span class="permission-allowed">✓</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-allowed">✓</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-allowed">✓</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                POST customer
+                            </td>
+
+                            <td>
+                                <span class="permission-denied">✕</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-allowed">✓</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-denied">✕</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                PUT customer
+                            </td>
+
+                            <td>
+                                <span class="permission-denied">✕</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-allowed">✓</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-denied">✕</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                DELETE customer
+                            </td>
+
+                            <td>
+                                <span class="permission-denied">✕</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-allowed">✓</span>
+                            </td>
+
+                            <td>
+                                <span class="permission-denied">✕</span>
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- WEB CHAIN                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="web-chain-panel"
+                 role="tabpanel"
+                 aria-labelledby="web-chain-tab"
+                 tabindex="0">
+
+            <div class="security-explanation-card web-explanation-card">
+
+                <span class="section-kicker">
+                    SecurityFilterChain @Order(2)
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    Session-Based OAuth2/OIDC Web Application
+                </h2>
+
+                <p>
+                    This chain handles the browser application. It allows
+                    public content, starts OIDC login, stores the
+                    authenticated SecurityContext in the session and
+                    performs coordinated logout with Keycloak.
+                </p>
+
+            </div>
+
+            <div class="web-security-capabilities mt-4">
+
+                <article class="web-capability-card">
+
+                    <span class="web-capability-number">
+                        1
+                    </span>
+
+                    <h3>
+                        Public Content
+                    </h3>
+
+                    <p>
+                        Home, static resources, error pages and selected
+                        training modules use <code>permitAll()</code>.
+                    </p>
+
+                </article>
+
+                <article class="web-capability-card">
+
+                    <span class="web-capability-number">
+                        2
+                    </span>
+
+                    <h3>
+                        OIDC Login
+                    </h3>
+
+                    <p>
+                        <code>oauth2Login()</code> performs Authorization
+                        Code Grant login through Keycloak.
+                    </p>
+
+                </article>
+
+                <article class="web-capability-card">
+
+                    <span class="web-capability-number">
+                        3
+                    </span>
+
+                    <h3>
+                        Session Authentication
+                    </h3>
+
+                    <p>
+                        The resulting Authentication is associated with
+                        the browser's application session.
+                    </p>
+
+                </article>
+
+                <article class="web-capability-card">
+
+                    <span class="web-capability-number">
+                        4
+                    </span>
+
+                    <h3>
+                        Role-Based Pages
+                    </h3>
+
+                    <p>
+                        Customer-management pages require
+                        <code>ROLE_ADMIN</code>.
+                    </p>
+
+                </article>
+
+                <article class="web-capability-card">
+
+                    <span class="web-capability-number">
+                        5
+                    </span>
+
+                    <h3>
+                        CSRF Protection
+                    </h3>
+
+                    <p>
+                        The web chain retains CSRF protection for
+                        state-changing browser form submissions.
+                    </p>
+
+                </article>
+
+                <article class="web-capability-card">
+
+                    <span class="web-capability-number">
+                        6
+                    </span>
+
+                    <h3>
+                        OIDC Logout
+                    </h3>
+
+                    <p>
+                        Local application logout is followed by Keycloak
+                        session termination.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="code-explanation-panel mt-4">
+
+                <div class="code-explanation-header">
+
+                    <div>
+                        <span class="code-file-name">
+                            SecurityConfig.java
+                        </span>
+
+                        <h3>
+                            Browser login and logout configuration
+                        </h3>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            onclick="copySecurityCode(
+                                'webChainCode',
+                                this)">
+                        Copy
+                    </button>
+
+                </div>
+
+                <pre id="webChainCode"><code>.oauth2Login(oauth2 -> oauth2
+    .userInfoEndpoint(userInfo -> userInfo
+        .userAuthoritiesMapper(
+            this::mapOidcAuthorities)))
+
+.oauth2Client(Customizer.withDefaults())
+
+.logout(logout -> logout
+    .logoutSuccessHandler(
+        oidcLogoutSuccessHandler(
+            clientRegistrationRepository))
+    .invalidateHttpSession(true)
+    .clearAuthentication(true)
+    .deleteCookies("JSESSIONID"));</code></pre>
+
+            </div>
+
+            <div class="browser-login-runtime mt-4">
+
+                <article class="browser-runtime-step">
+
+                    <span>
+                        1
+                    </span>
+
+                    <strong>
+                        Anonymous browser requests protected page
+                    </strong>
+
+                </article>
+
+                <div class="browser-runtime-arrow">
+                    →
+                </div>
+
+                <article class="browser-runtime-step">
+
+                    <span>
+                        2
+                    </span>
+
+                    <strong>
+                        Spring starts OAuth2 login
+                    </strong>
+
+                </article>
+
+                <div class="browser-runtime-arrow">
+                    →
+                </div>
+
+                <article class="browser-runtime-step">
+
+                    <span>
+                        3
+                    </span>
+
+                    <strong>
+                        Keycloak authenticates user
+                    </strong>
+
+                </article>
+
+                <div class="browser-runtime-arrow">
+                    →
+                </div>
+
+                <article class="browser-runtime-step">
+
+                    <span>
+                        4
+                    </span>
+
+                    <strong>
+                        Spring creates OIDC Authentication
+                    </strong>
+
+                </article>
+
+                <div class="browser-runtime-arrow">
+                    →
+                </div>
+
+                <article class="browser-runtime-step">
+
+                    <span>
+                        5
+                    </span>
+
+                    <strong>
+                        Session restores identity on later requests
+                    </strong>
+
+                </article>
+
+            </div>
+
+            <div class="oidc-logout-explanation mt-4">
+
+                <div class="logout-explanation-icon">
+                    L
+                </div>
+
+                <div>
+
+                    <span class="section-kicker">
+                        OIDC Logout
+                    </span>
+
+                    <h3 class="h5 fw-bold mt-2">
+                        Why use OidcClientInitiatedLogoutSuccessHandler?
+                    </h3>
+
+                    <p>
+                        Deleting only <code>JSESSIONID</code> ends the
+                        local application session. The logout success
+                        handler also redirects the browser to Keycloak's
+                        discovered end-session endpoint so the Keycloak
+                        SSO session can be terminated.
+                    </p>
+
+                    <code>
+                        handler.setPostLogoutRedirectUri("{baseUrl}/");
+                    </code>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ROLE MAPPING                                              -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="role-mapping-panel"
+                 role="tabpanel"
+                 aria-labelledby="role-mapping-tab"
+                 tabindex="0">
+
+            <div class="security-explanation-card role-explanation-card">
+
+                <span class="section-kicker">
+                    Keycloak Claims → Spring Authorities
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    Why custom role conversion is required
+                </h2>
+
+                <p>
+                    Keycloak commonly stores realm roles under
+                    <code>realm_access.roles</code> and client roles
+                    under <code>resource_access.{client}.roles</code>.
+                    The custom methods convert those values into Spring
+                    Security authorities.
+                </p>
+
+            </div>
+
+            <div class="role-claims-grid mt-4">
+
+                <article class="role-claim-card realm-claim-card">
+
+                    <span class="role-claim-label">
+                        KEYCLOAK REALM ROLES
+                    </span>
+
+                    <pre><code>"realm_access": {
+  "roles": [
+    "user",
+    "admin"
+  ]
+}</code></pre>
+
+                </article>
+
+                <div class="role-conversion-arrow">
+                    →
+                </div>
+
+                <article class="role-authority-card">
+
+                    <span class="role-claim-label">
+                        SPRING AUTHORITIES
+                    </span>
+
+                    <div class="converted-authority">
+                        ROLE_USER
+                    </div>
+
+                    <div class="converted-authority">
+                        ROLE_ADMIN
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="role-claims-grid mt-4">
+
+                <article class="role-claim-card client-claim-card">
+
+                    <span class="role-claim-label">
+                        KEYCLOAK CLIENT ROLES
+                    </span>
+
+                    <pre><code>"resource_access": {
+  "customer-api": {
+    "roles": [
+      "customer.read",
+      "customer.write"
+    ]
+  }
+}</code></pre>
+
+                </article>
+
+                <div class="role-conversion-arrow">
+                    →
+                </div>
+
+                <article class="role-authority-card">
+
+                    <span class="role-claim-label">
+                        SPRING AUTHORITIES
+                    </span>
+
+                    <div class="converted-authority">
+                        ROLE_CUSTOMER.READ
+                    </div>
+
+                    <div class="converted-authority">
+                        ROLE_CUSTOMER.WRITE
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="code-explanation-panel mt-4">
+
+                <div class="code-explanation-header">
+
+                    <div>
+                        <span class="code-file-name">
+                            SecurityConfig.java
+                        </span>
+
+                        <h3>
+                            Final role normalization
+                        </h3>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            onclick="copySecurityCode(
+                                'addRoleCode',
+                                this)">
+                        Copy
+                    </button>
+
+                </div>
+
+                <pre id="addRoleCode"><code>private void addRole(
+        Collection&lt;GrantedAuthority&gt; target,
+        Object role) {
+
+    String roleName =
+            String.valueOf(role).trim();
+
+    if (!roleName.isEmpty()) {
+        target.add(
+            new SimpleGrantedAuthority(
+                "ROLE_" +
+                roleName.toUpperCase()));
+    }
+}</code></pre>
+
+            </div>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-lg-6">
+
+                    <article class="mapping-path-card h-100">
+
+                        <span class="mapping-path-label">
+                            BROWSER LOGIN PATH
+                        </span>
+
+                        <h3>
+                            mapOidcAuthorities
+                        </h3>
+
+                        <div class="mapping-path-flow">
+
+                            <span>
+                                OidcUserAuthority
+                            </span>
+
+                            <b>→</b>
+
+                            <span>
+                                ID-token claims
+                            </span>
+
+                            <b>→</b>
+
+                            <span>
+                                Realm and client roles
+                            </span>
+
+                        </div>
+
+                        <p>
+                            The resulting authorities are attached to
+                            the browser user's
+                            <code>OAuth2AuthenticationToken</code>.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-6">
+
+                    <article class="mapping-path-card h-100">
+
+                        <span class="mapping-path-label">
+                            REST API PATH
+                        </span>
+
+                        <h3>
+                            jwtAuthenticationConverter
+                        </h3>
+
+                        <div class="mapping-path-flow">
+
+                            <span>
+                                Access-token JWT
+                            </span>
+
+                            <b>→</b>
+
+                            <span>
+                                Scope converter
+                            </span>
+
+                            <b>+</b>
+
+                            <span>
+                                Keycloak roles
+                            </span>
+
+                        </div>
+
+                        <p>
+                            The resulting authorities are attached to
+                            the API caller's
+                            <code>JwtAuthenticationToken</code>.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <div class="principal-name-panel mt-4">
+
+                <span class="principal-name-label">
+                    PRINCIPAL NAME
+                </span>
+
+                <code>
+                    authenticationConverter.setPrincipalClaimName(
+                    "preferred_username");
+                </code>
+
+                <p class="mb-0">
+                    This makes values such as
+                    <strong>adminuser</strong> appear as the
+                    Authentication name instead of the less-readable
+                    subject UUID.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CLIENT CREDENTIALS                                        -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="client-credentials-code-panel"
+                 role="tabpanel"
+                 aria-labelledby="client-credentials-code-tab"
+                 tabindex="0">
+
+            <div class="security-explanation-card client-explanation-card">
+
+                <span class="section-kicker">
+                    OAuth2ClientConfiguration
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    Machine-to-Machine OAuth2 Access
+                </h2>
+
+                <p>
+                    This configuration is used when the application must
+                    act as an OAuth2 client and obtain an access token
+                    using its own client identity rather than a human
+                    user's browser login.
+                </p>
+
+            </div>
+
+            <div class="client-credentials-runtime mt-4">
+
+                <article class="client-runtime-node">
+
+                    <span>
+                        1
+                    </span>
+
+                    <strong>
+                        Spring Service
+                    </strong>
+
+                    <small>
+                        Requests authorized client
+                    </small>
+
+                </article>
+
+                <div class="client-runtime-arrow">
+                    →
+                </div>
+
+                <article class="client-runtime-node">
+
+                    <span>
+                        2
+                    </span>
+
+                    <strong>
+                        OAuth2AuthorizedClientManager
+                    </strong>
+
+                    <small>
+                        Coordinates authorization
+                    </small>
+
+                </article>
+
+                <div class="client-runtime-arrow">
+                    →
+                </div>
+
+                <article class="client-runtime-node">
+
+                    <span>
+                        3
+                    </span>
+
+                    <strong>
+                        Keycloak Token Endpoint
+                    </strong>
+
+                    <small>
+                        Validates client ID and secret
+                    </small>
+
+                </article>
+
+                <div class="client-runtime-arrow">
+                    →
+                </div>
+
+                <article class="client-runtime-node">
+
+                    <span>
+                        4
+                    </span>
+
+                    <strong>
+                        Access Token
+                    </strong>
+
+                    <small>
+                        Represents service account
+                    </small>
+
+                </article>
+
+                <div class="client-runtime-arrow">
+                    →
+                </div>
+
+                <article class="client-runtime-node">
+
+                    <span>
+                        5
+                    </span>
+
+                    <strong>
+                        Protected Customer API
+                    </strong>
+
+                    <small>
+                        Validates bearer token
+                    </small>
+
+                </article>
+
+            </div>
+
+            <div class="code-explanation-panel mt-4">
+
+                <div class="code-explanation-header">
+
+                    <div>
+                        <span class="code-file-name">
+                            OAuth2ClientConfiguration.java
+                        </span>
+
+                        <h3>
+                            Client-credentials provider and manager
+                        </h3>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            onclick="copySecurityCode(
+                                'clientManagerCode',
+                                this)">
+                        Copy
+                    </button>
+
+                </div>
+
+                <pre id="clientManagerCode"><code>OAuth2AuthorizedClientProvider provider =
+    OAuth2AuthorizedClientProviderBuilder
+        .builder()
+        .clientCredentials()
+        .build();
+
+AuthorizedClientServiceOAuth2AuthorizedClientManager manager =
+    new AuthorizedClientServiceOAuth2AuthorizedClientManager(
+        clientRegistrationRepository,
+        authorizedClientService);
+
+manager.setAuthorizedClientProvider(provider);
+
+return manager;</code></pre>
+
+            </div>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-lg-4">
+
+                    <article class="oauth-component-card h-100">
+
+                        <span class="oauth-component-number">
+                            A
+                        </span>
+
+                        <h3>
+                            ClientRegistrationRepository
+                        </h3>
+
+                        <p>
+                            Supplies the configured registration,
+                            including client ID, token endpoint,
+                            authentication method and grant type.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="oauth-component-card h-100">
+
+                        <span class="oauth-component-number">
+                            B
+                        </span>
+
+                        <h3>
+                            OAuth2AuthorizedClientService
+                        </h3>
+
+                        <p>
+                            Stores and retrieves authorized-client
+                            information, including the associated access
+                            token.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="oauth-component-card h-100">
+
+                        <span class="oauth-component-number">
+                            C
+                        </span>
+
+                        <h3>
+                            OAuth2AuthorizedClientProvider
+                        </h3>
+
+                        <p>
+                            Implements the selected authorization grant.
+                            This provider supports only
+                            <code>client_credentials</code>.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <div class="rest-client-panel mt-4">
+
+                <div class="rest-client-icon">
+                    HTTP
+                </div>
+
+                <div>
+
+                    <span class="section-kicker">
+                        RestClient Bean
+                    </span>
+
+                    <h3 class="h5 fw-bold mt-2">
+                        Why create a shared RestClient?
+                    </h3>
+
+                    <p>
+                        The bean provides a reusable HTTP client for
+                        application services that call the protected
+                        Customer API.
+                    </p>
+
+                    <pre><code>@Bean
+RestClient restClient(RestClient.Builder builder) {
+    return builder.build();
+}</code></pre>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- GLOBAL MODEL ADVICE                                       -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="global-model-panel"
+                 role="tabpanel"
+                 aria-labelledby="global-model-tab"
+                 tabindex="0">
+
+            <div class="security-explanation-card model-explanation-card">
+
+                <span class="section-kicker">
+                    GlobalModelAdvice
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    Shared security information for every MVC view
+                </h2>
+
+                <p>
+                    The class is not part of the Spring Security filter
+                    chain. It operates in Spring MVC and enriches the
+                    model before Thymeleaf renders a controller view.
+                </p>
+
+            </div>
+
+            <div class="model-advice-runtime mt-4">
+
+                <article class="model-runtime-node">
+
+                    <span>
+                        1
+                    </span>
+
+                    <strong>
+                        SecurityContext
+                    </strong>
+
+                    <small>
+                        Contains Authentication
+                    </small>
+
+                </article>
+
+                <div class="model-runtime-arrow">
+                    →
+                </div>
+
+                <article class="model-runtime-node">
+
+                    <span>
+                        2
+                    </span>
+
+                    <strong>
+                        GlobalModelAdvice
+                    </strong>
+
+                    <small>
+                        Reads principal and authorities
+                    </small>
+
+                </article>
+
+                <div class="model-runtime-arrow">
+                    →
+                </div>
+
+                <article class="model-runtime-node">
+
+                    <span>
+                        3
+                    </span>
+
+                    <strong>
+                        MVC Model
+                    </strong>
+
+                    <small>
+                        Adds two attributes
+                    </small>
+
+                </article>
+
+                <div class="model-runtime-arrow">
+                    →
+                </div>
+
+                <article class="model-runtime-node">
+
+                    <span>
+                        4
+                    </span>
+
+                    <strong>
+                        Thymeleaf Navbar
+                    </strong>
+
+                    <small>
+                        Displays username and roles
+                    </small>
+
+                </article>
+
+            </div>
+
+            <div class="model-attributes-grid mt-4">
+
+                <article class="model-attribute-card">
+
+                    <span class="model-attribute-name">
+                        displayUsername
+                    </span>
+
+                    <h3>
+                        Human-readable identity
+                    </h3>
+
+                    <div class="model-value-example">
+                        adminuser
+                    </div>
+
+                    <p>
+                        Returns Guest for an anonymous request. For an
+                        OIDC user, it prefers
+                        <code>preferred_username</code>.
+                    </p>
+
+                </article>
+
+                <article class="model-attribute-card">
+
+                    <span class="model-attribute-name">
+                        currentRoles
+                    </span>
+
+                    <h3>
+                        Sorted role authorities
+                    </h3>
+
+                    <div class="model-role-examples">
+
+                        <span>
+                            ROLE_ADMIN
+                        </span>
+
+                        <span>
+                            ROLE_USER
+                        </span>
+
+                    </div>
+
+                    <p>
+                        Filters the Authentication authorities so only
+                        values beginning with <code>ROLE_</code> are
+                        included.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="code-explanation-panel mt-4">
+
+                <div class="code-explanation-header">
+
+                    <div>
+                        <span class="code-file-name">
+                            GlobalModelAdvice.java
+                        </span>
+
+                        <h3>
+                            Global username model attribute
+                        </h3>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            onclick="copySecurityCode(
+                                'displayUsernameCode',
+                                this)">
+                        Copy
+                    </button>
+
+                </div>
+
+                <pre id="displayUsernameCode"><code>@ModelAttribute("displayUsername")
+public String displayUsername(
+        Authentication authentication) {
+
+    if (authentication == null
+            || !authentication.isAuthenticated()
+            || authentication
+                instanceof AnonymousAuthenticationToken) {
+
+        return "Guest";
+    }
+
+    if (authentication.getPrincipal()
+            instanceof OidcUser oidcUser) {
+
+        String preferred =
+                oidcUser.getPreferredUsername();
+
+        if (preferred != null
+                && !preferred.isBlank()) {
+
+            return preferred;
+        }
+    }
+
+    return authentication.getName();
+}</code></pre>
+
+            </div>
+
+            <div class="thymeleaf-usage-panel mt-4">
+
+                <span class="section-kicker">
+                    Thymeleaf Usage
+                </span>
+
+                <h3 class="h5 fw-bold mt-2">
+                    Navbar consumes the shared model attribute
+                </h3>
+
+                <pre><code>&lt;div class="fw-semibold"
+     th:text="${displayUsername}"&gt;
+    username
+&lt;/div&gt;</code></pre>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- DESIGN REVIEW                                             -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="review-notes-panel"
+                 role="tabpanel"
+                 aria-labelledby="review-notes-tab"
+                 tabindex="0">
+
+            <div class="security-explanation-card review-explanation-card">
+
+                <span class="section-kicker">
+                    Architecture Review
+                </span>
+
+                <h2 class="h3 fw-bold mt-2">
+                    What is strong and what should be verified
+                </h2>
+
+                <p>
+                    The configuration is well structured for training,
+                    but several production-hardening details deserve
+                    explicit attention.
+                </p>
+
+            </div>
+
+            <div class="security-review-grid mt-4">
+
+                <article class="security-review-card positive-review">
+
+                    <span class="review-status">
+                        STRONG DESIGN
+                    </span>
+
+                    <h3>
+                        Separate API and browser chains
+                    </h3>
+
+                    <p>
+                        The REST API remains stateless while the
+                        Thymeleaf application uses browser sessions and
+                        CSRF protection.
+                    </p>
+
+                </article>
+
+                <article class="security-review-card positive-review">
+
+                    <span class="review-status">
+                        STRONG DESIGN
+                    </span>
+
+                    <h3>
+                        Read versus write authorization
+                    </h3>
+
+                    <p>
+                        Customer reads support multiple caller types,
+                        while mutations require administrator authority.
+                    </p>
+
+                </article>
+
+                <article class="security-review-card positive-review">
+
+                    <span class="review-status">
+                        STRONG DESIGN
+                    </span>
+
+                    <h3>
+                        Coordinated OIDC logout
+                    </h3>
+
+                    <p>
+                        Both the local application session and Keycloak
+                        SSO session are addressed.
+                    </p>
+
+                </article>
+
+                <article class="security-review-card caution-review">
+
+                    <span class="review-status">
+                        VERIFY KEYCLOAK MAPPERS
+                    </span>
+
+                    <h3>
+                        Browser roles are read from the ID token
+                    </h3>
+
+                    <p>
+                        Keycloak normally adds realm and client roles to
+                        access tokens by default. The browser mapper
+                        reads the ID token, so the Keycloak role protocol
+                        mappers must also be configured to include roles
+                        in the ID token.
+                    </p>
+
+                </article>
+
+                <article class="security-review-card caution-review">
+
+                    <span class="review-status">
+                        NARROW CLIENT ROLES
+                    </span>
+
+                    <h3>
+                        addClientRoles processes every client
+                    </h3>
+
+                    <p>
+                        The current method maps roles from all entries
+                        under <code>resource_access</code>. A production
+                        application should normally trust only explicitly
+                        approved client IDs.
+                    </p>
+
+                </article>
+
+                <article class="security-review-card caution-review">
+
+                    <span class="review-status">
+                        VALIDATE AUDIENCE
+                    </span>
+
+                    <h3>
+                        Require the Customer API audience
+                    </h3>
+
+                    <p>
+                        Issuer and signature validation do not alone
+                        prove that a token was intended for this API.
+                        Configure the expected <code>aud</code> value for
+                        the resource server.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="production-improvement-panel mt-4">
+
+                <span class="section-kicker">
+                    Recommended application.yml hardening
+                </span>
+
+                <h3 class="h5 fw-bold mt-2">
+                    Require a specific API audience
+                </h3>
+
+                <pre><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
+          audiences:
+            - customer-api</code></pre>
+
+                <p class="mb-0">
+                    The access token must then contain
+                    <code>customer-api</code> in its
+                    <code>aud</code> claim.
+                </p>
+
+            </div>
+
+            <div class="production-improvement-panel mt-4">
+
+                <span class="section-kicker">
+                    Recommended role scoping
+                </span>
+
+                <h3 class="h5 fw-bold mt-2">
+                    Read roles from approved clients only
+                </h3>
+
+                <pre><code>private static final Set&lt;String&gt; TRUSTED_ROLE_CLIENTS =
+        Set.of(
+            "spring-security-training-web",
+            "customer-api"
+        );
+
+for (Map.Entry&lt;?, ?&gt; entry :
+        resourceAccess.entrySet()) {
+
+    String clientId =
+            String.valueOf(entry.getKey());
+
+    if (!TRUSTED_ROLE_CLIENTS.contains(clientId)) {
+        continue;
+    }
+
+    // Process roles for this approved client.
+}</code></pre>
+
+            </div>
+
+            <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+                <strong>
+                    Final architecture takeaway:
+                </strong>
+
+                These classes separate security policy, OAuth2 service
+                authorization and MVC presentation concerns.
+
+                That separation makes the application easier to explain,
+                test, troubleshoot and evolve.
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- END-TO-END SCENARIOS                                          -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="scenarios-title">
+
+        <span class="section-kicker">
+            End-to-End Scenarios
+        </span>
+
+        <h2 id="scenarios-title"
+            class="fw-bold mt-2">
+            Which class participates in each use case?
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Use case</th>
+                    <th>SecurityConfig</th>
+                    <th>OAuth2ClientConfiguration</th>
+                    <th>GlobalModelAdvice</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        User logs in through Keycloak
+                    </td>
+
+                    <td>
+                        OIDC login, role mapping and session security
+                    </td>
+
+                    <td>
+                        OAuth2 client infrastructure is available
+                    </td>
+
+                    <td>
+                        Displays the logged-in username
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Browser displays customer page
+                    </td>
+
+                    <td>
+                        Confirms the user is authenticated
+                    </td>
+
+                    <td>
+                        Not normally needed
+                    </td>
+
+                    <td>
+                        Adds username and roles to the model
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        REST client calls GET /api/customers
+                    </td>
+
+                    <td>
+                        Validates JWT and checks roles
+                    </td>
+
+                    <td>
+                        Not needed when caller supplies its own token
+                    </td>
+
+                    <td>
+                        Not involved in JSON API response
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Application runs Client Credentials demo
+                    </td>
+
+                    <td>
+                        Protects the target API
+                    </td>
+
+                    <td>
+                        Obtains and manages the service access token
+                    </td>
+
+                    <td>
+                        Supports the demonstration page's navbar
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        User logs out
+                    </td>
+
+                    <td>
+                        Clears local security and starts OIDC logout
+                    </td>
+
+                    <td>
+                        Not responsible for browser logout
+                    </td>
+
+                    <td>
+                        Later returns Guest for anonymous pages
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL SUMMARY                                                 -->
+    <!-- ============================================================= -->
+
+    <section class="security-code-summary mt-5">
+
+        <span class="section-kicker text-white-50">
+            Final Mental Model
+        </span>
+
+        <h2 class="display-6 fw-bold mt-2">
+            Policy, Credentials and Presentation
+        </h2>
+
+        <div class="row g-4 mt-2">
+
+            <div class="col-md-4">
+
+                <div class="summary-responsibility-card">
+
+                    <strong>
+                        SecurityConfig
+                    </strong>
+
+                    <span>
+                        Decides who may enter and what they may do.
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="summary-responsibility-card">
+
+                    <strong>
+                        OAuth2ClientConfiguration
+                    </strong>
+
+                    <span>
+                        Obtains credentials when the application itself
+                        must call another protected service.
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="summary-responsibility-card">
+
+                    <strong>
+                        GlobalModelAdvice
+                    </strong>
+
+                    <span>
+                        Makes the authenticated identity visible to the
+                        shared user interface.
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    function copySecurityCode(elementId, button) {
+        const source = document.getElementById(elementId);
+
+        if (!source) {
+            return;
+        }
+
+        const originalLabel = button.textContent;
+
+        navigator.clipboard.writeText(source.innerText)
+            .then(() => {
+                button.textContent = "Copied";
+
+                window.setTimeout(() => {
+                    button.textContent = originalLabel;
+                }, 1400);
+            })
+            .catch(() => {
+                button.textContent = "Copy failed";
+
+                window.setTimeout(() => {
+                    button.textContent = originalLabel;
+                }, 1400);
+            });
+    }
+</script>
+
+</body>
+</html>

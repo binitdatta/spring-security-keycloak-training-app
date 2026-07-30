@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>application.yml Security | Training</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container py-5 flex-grow-1">
+    <div class="module-header"><span class="module-number">Module 3</span><h1>Security Configuration in application.yml</h1><p>Spring Boot converts these properties into ClientRegistration, provider metadata, token endpoint details, and JWT decoder configuration.</p></div>
+    <div class="code-card mt-4"><div class="code-title">Authorization Code + PKCE public client</div><pre><code>spring:
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8081/realms/spring-security-training
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: spring-security-training-web
+            client-authentication-method: none
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email,roles</code></pre></div>
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><h2 class="h5 fw-bold">Why <code>none</code> matters</h2><p class="mb-0 text-secondary">The web registration is treated as a public client. Spring Security automatically applies PKCE and does not send a client secret during the authorization-code exchange.</p></div></div></div>
+        <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><h2 class="h5 fw-bold">Why <code>issuer-uri</code> matters</h2><p class="mb-0 text-secondary">Spring resolves the provider's authorization, token, user-info, logout, and JWK endpoints from Keycloak's OpenID Provider metadata.</p></div></div></div>
+    </div>
+    <div class="code-card mt-4"><div class="code-title">Client credentials registration</div><pre><code>registration:
+  keycloak-service:
+    provider: keycloak
+    client-id: spring-security-training-service
+    client-secret: ${KEYCLOAK_SERVICE_CLIENT_SECRET}
+    client-authentication-method: client_secret_basic
+    authorization-grant-type: client_credentials
+    scope: openid</code></pre></div>
+    <div class="code-card mt-4"><div class="code-title">JWT resource server validation</div><pre><code>resourceserver:
+  jwt:
+    issuer-uri: http://localhost:8081/realms/spring-security-training
+    jwk-set-uri: http://localhost:8081/realms/spring-security-training/protocol/openid-connect/certs</code></pre></div>
+    <div class="alert alert-warning mt-4"><strong>Production rule:</strong> Keep client secrets outside source control and inject them through environment variables, a secrets manager, or a workload identity mechanism.</div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spring Security + Keycloak Training Lab</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+    <section class="hero-section">
+        <div class="container py-5 py-lg-6">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <span class="eyebrow">ENTERPRISE SECURITY TRAINING POC</span>
+                    <h1 class="display-4 fw-bold text-white mt-3">Learn Spring Security by watching real OAuth2 and OIDC flows work.</h1>
+                    <p class="lead text-white-75 mt-4 mb-4">
+                        A complete Spring Boot application demonstrating Keycloak login, PKCE, JWT-protected REST APIs,
+                        role-based authorization, logout, HSQLDB persistence, and machine-to-machine client credentials.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a sec:authorize="isAnonymous()" class="btn btn-light btn-lg text-primary fw-semibold px-4"
+                           th:href="@{/oauth2/authorization/keycloak}">Login with Keycloak</a>
+                        <a sec:authorize="isAuthenticated()" class="btn btn-light btn-lg text-primary fw-semibold px-4"
+                           th:href="@{/customers}">Open Customer Application</a>
+                        <a class="btn btn-outline-light btn-lg px-4" th:href="@{/training}">Explore Training Modules</a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="architecture-card shadow-lg">
+                        <div class="flow-node">Browser + Bootstrap UI</div>
+                        <div class="flow-arrow">↓ Authorization Code + PKCE</div>
+                        <div class="flow-node accent">Keycloak 26 Realm</div>
+                        <div class="flow-arrow">↓ ID Token / Access Token</div>
+                        <div class="flow-node">Spring Security Filter Chains</div>
+                        <div class="flow-arrow">↓ Authorized Request</div>
+                        <div class="flow-node">Customer REST API + HSQLDB</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-soft-blue">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6 col-xl-3">
+                    <div class="feature-card h-100">
+                        <div class="feature-number">01</div>
+                        <h3 class="h5 fw-bold">OIDC Login</h3>
+                        <p class="text-secondary mb-0">Authenticate users through Keycloak and create an application session from verified identity claims.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="feature-card h-100">
+                        <div class="feature-number">02</div>
+                        <h3 class="h5 fw-bold">PKCE Protection</h3>
+                        <p class="text-secondary mb-0">Use a public OAuth client with S256 code challenge and no browser-held client secret.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="feature-card h-100">
+                        <div class="feature-number">03</div>
+                        <h3 class="h5 fw-bold">JWT Resource Server</h3>
+                        <p class="text-secondary mb-0">Protect `/api/**` using bearer tokens, signature validation, issuer validation, and realm-role mapping.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="feature-card h-100">
+                        <div class="feature-number">04</div>
+                        <h3 class="h5 fw-bold">Client Credentials</h3>
+                        <p class="text-secondary mb-0">Obtain a service-account token and invoke the customer API without a human user.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4 p-lg-5">
+                            <span class="section-kicker">WHAT YOU CAN TEACH</span>
+                            <h2 class="fw-bold mt-2">One application, multiple security responsibilities</h2>
+                            <div class="accordion accordion-flush mt-4" id="teachingAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#teachOne">Authentication</button></h2>
+                                    <div id="teachOne" class="accordion-collapse collapse show" data-bs-parent="#teachingAccordion"><div class="accordion-body">How Keycloak verifies identity and how Spring Security creates an authenticated principal.</div></div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#teachTwo">Authorization</button></h2>
+                                    <div id="teachTwo" class="accordion-collapse collapse" data-bs-parent="#teachingAccordion"><div class="accordion-body">How `user`, `admin`, and `api_client` realm roles become Spring authorities and control endpoint access.</div></div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#teachThree">Browser and API Security</button></h2>
+                                    <div id="teachThree" class="accordion-collapse collapse" data-bs-parent="#teachingAccordion"><div class="accordion-body">Why the web interface uses sessions and CSRF protection while the REST API remains stateless and uses bearer JWTs.</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm h-100 bg-primary text-white">
+                        <div class="card-body p-4 p-lg-5">
+                            <h2 class="h3 fw-bold">Demo accounts</h2>
+                            <p class="text-white-75">Imported by the included Keycloak realm JSON.</p>
+                            <div class="credential-box">
+                                <strong>Standard user</strong><br>
+                                Username: <code>alice</code><br>
+                                Password: <code>Alice@12345</code><br>
+                                Role: <code>user</code>
+                            </div>
+                            <div class="credential-box mt-3">
+                                <strong>Administrator</strong><br>
+                                Username: <code>adminuser</code><br>
+                                Password: <code>Admin@12345</code><br>
+                                Roles: <code>user</code>, <code>admin</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

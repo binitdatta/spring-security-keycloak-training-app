@@ -1,0 +1,4368 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Cryptography, PKI and TLS | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- SIMPLIFIED ENCRYPTION EFFECT                                  -->
+    <!-- ============================================================= -->
+
+    <section class="simple-encryption-demo mt-4"
+             aria-labelledby="simple-encryption-title">
+
+        <div class="simple-encryption-header">
+
+            <div>
+            <span class="section-kicker">
+                Simplified Visual Demonstration
+            </span>
+
+                <h2 id="simple-encryption-title"
+                    class="h3 fw-bold mt-2">
+                    Encryption Hides Readable Plaintext from Unauthorized Readers
+                </h2>
+
+                <p class="mb-0">
+                    Encryption transforms readable information into
+                    unreadable ciphertext.
+
+                    An observer may still capture the data, but without the
+                    correct cryptographic key, the observer should not be
+                    able to understand the original message.
+                </p>
+            </div>
+
+            <div class="encryption-purpose-badge">
+                Confidentiality
+            </div>
+
+        </div>
+
+        <!-- Main transformation -->
+
+        <div class="simple-encryption-flow mt-4">
+
+            <!-- Plaintext -->
+
+            <article class="encryption-demo-stage plaintext-demo-stage"
+                     id="demoPlaintextCard">
+
+            <span class="encryption-stage-number">
+                1
+            </span>
+
+                <span class="encryption-stage-label">
+                PLAINTEXT
+            </span>
+
+                <h3>
+                    Readable information
+                </h3>
+
+                <div class="encryption-demo-message plaintext-message">
+                    Employee salary: $125,000
+                </div>
+
+                <p>
+                    Anyone who sees this value can immediately understand it.
+                </p>
+
+            </article>
+
+            <div class="encryption-demo-arrow"
+                 aria-hidden="true">
+                →
+            </div>
+
+            <!-- Encryption process -->
+
+            <article class="encryption-demo-stage encryption-engine-stage">
+
+            <span class="encryption-stage-number">
+                2
+            </span>
+
+                <span class="encryption-stage-label">
+                ENCRYPTION
+            </span>
+
+                <h3>
+                    Algorithm plus secret key
+                </h3>
+
+                <div class="encryption-engine">
+
+                    <div class="encryption-lock">
+                        🔒
+                    </div>
+
+                    <div>
+                        <strong>
+                            Encryption Algorithm
+                        </strong>
+
+                        <span>
+                        AES-GCM
+                    </span>
+                    </div>
+
+                    <div class="encryption-plus">
+                        +
+                    </div>
+
+                    <div class="encryption-key-symbol">
+                        SECRET KEY
+                    </div>
+
+                </div>
+
+                <p>
+                    The algorithm uses the protected key to transform the
+                    readable message.
+                </p>
+
+            </article>
+
+            <div class="encryption-demo-arrow"
+                 aria-hidden="true">
+                →
+            </div>
+
+            <!-- Ciphertext -->
+
+            <article class="encryption-demo-stage ciphertext-demo-stage"
+                     id="demoCiphertextCard">
+
+            <span class="encryption-stage-number">
+                3
+            </span>
+
+                <span class="encryption-stage-label">
+                CIPHERTEXT
+            </span>
+
+                <h3>
+                    Unreadable encrypted data
+                </h3>
+
+                <div class="encryption-demo-message ciphertext-message">
+                    8F A2 71 C9 3D 5B E4 10
+                    6A 91 CC 47 2E B8 F5 03
+                </div>
+
+                <p>
+                    The encrypted value no longer reveals the original
+                    meaning to an unauthorized reader.
+                </p>
+
+            </article>
+
+        </div>
+
+        <!-- Authorized versus unauthorized readers -->
+
+        <div class="row g-4 mt-2">
+
+            <!-- Stranger -->
+
+            <div class="col-lg-6">
+
+                <article class="encryption-reader-card unauthorized-reader h-100">
+
+                    <div class="reader-card-heading">
+
+                        <div class="reader-icon stranger-icon">
+                            ?
+                        </div>
+
+                        <div>
+                        <span class="reader-type">
+                            Unauthorized Observer
+                        </span>
+
+                            <h3>
+                                Stranger intercepts the network traffic
+                            </h3>
+                        </div>
+
+                    </div>
+
+                    <div class="reader-sees">
+
+                    <span>
+                        What the stranger sees
+                    </span>
+
+                        <code>
+                            8F A2 71 C9 3D 5B E4 10...
+                        </code>
+
+                    </div>
+
+                    <div class="reader-result denied-result">
+
+                        <strong>
+                            Access to the bytes does not provide access to
+                            the meaning.
+                        </strong>
+
+                        <p class="mb-0">
+                            Without the correct decryption key, the observer
+                            cannot practically recover the protected
+                            plaintext.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- Authorized recipient -->
+
+            <div class="col-lg-6">
+
+                <article class="encryption-reader-card authorized-reader h-100">
+
+                    <div class="reader-card-heading">
+
+                        <div class="reader-icon authorized-icon">
+                            ✓
+                        </div>
+
+                        <div>
+                        <span class="reader-type">
+                            Authorized Recipient
+                        </span>
+
+                            <h3>
+                                Trusted system possesses the correct key
+                            </h3>
+                        </div>
+
+                    </div>
+
+                    <div class="decryption-mini-flow">
+
+                        <div>
+                        <span>
+                            Ciphertext
+                        </span>
+
+                            <code>
+                                8F A2 71...
+                            </code>
+                        </div>
+
+                        <b>
+                            +
+                        </b>
+
+                        <div>
+                        <span>
+                            Secret Key
+                        </span>
+
+                            <code>
+                                Protected
+                            </code>
+                        </div>
+
+                        <b>
+                            →
+                        </b>
+
+                        <div>
+                        <span>
+                            Plaintext
+                        </span>
+
+                            <code>
+                                Salary: $125,000
+                            </code>
+                        </div>
+
+                    </div>
+
+                    <div class="reader-result accepted-result">
+
+                        <strong>
+                            The authorized recipient can decrypt and read the
+                            original information.
+                        </strong>
+
+                        <p class="mb-0">
+                            Confidentiality depends on protecting the key and
+                            allowing only approved systems or users to access
+                            it.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <!-- Interactive viewpoint -->
+
+        <div class="encryption-viewpoint-panel mt-4">
+
+            <div>
+
+            <span class="section-kicker">
+                Change the viewer
+            </span>
+
+                <h3 class="h5 fw-bold mt-2 mb-1">
+                    Who is attempting to read the message?
+                </h3>
+
+                <p class="mb-0">
+                    Select a viewpoint to reinforce the difference between
+                    having the ciphertext and having the key.
+                </p>
+
+            </div>
+
+            <div class="encryption-view-buttons">
+
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        id="showStrangerViewButton">
+                    Show Stranger's View
+                </button>
+
+                <button type="button"
+                        class="btn btn-success"
+                        id="showAuthorizedViewButton">
+                    Show Authorized View
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="encryptionViewResult"
+             class="encryption-view-result stranger-view mt-3"
+             aria-live="polite">
+
+        <span class="view-result-icon">
+            🔒
+        </span>
+
+            <div>
+                <strong>
+                    Stranger's view
+                </strong>
+
+                <p class="mb-0">
+                    8F A2 71 C9 3D 5B E4 10 6A 91 CC 47 2E B8 F5 03 —
+                    the original salary value is hidden.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Key takeaway -->
+
+        <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+            <strong>
+                Simplified takeaway:
+            </strong>
+
+            Encryption does not make the data disappear. It changes
+            plaintext into ciphertext so unauthorized people cannot
+            understand it.
+
+            Only a trusted party with the correct key should be able to
+            reverse the transformation.
+
+        </div>
+
+        <div class="alert alert-warning border-0 mt-3 mb-0">
+
+            <strong>
+                Training clarification:
+            </strong>
+
+            The ciphertext displayed above is illustrative rather than the
+            calculated output of an actual AES operation.
+
+            Real encryption also requires secure key generation, approved
+            algorithms, unique nonces or initialization vectors,
+            authentication tags, appropriate access control and protected
+            key storage.
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="crypto-hero mb-5">
+
+        <span class="module-number">
+            Module 6
+        </span>
+
+        <h1 class="display-5 fw-bold mt-3">
+            Symmetric Encryption, Asymmetric Encryption,
+            PKI and TLS
+        </h1>
+
+        <p class="lead mb-0">
+            Understand how browsers establish trust with web servers,
+            verify digital certificates, negotiate shared encryption
+            keys, and protect OAuth2 and OIDC traffic over HTTPS.
+        </p>
+
+    </section>
+
+    <div class="alert alert-info border-0 shadow-sm"
+         role="alert">
+
+        <div class="fw-bold mb-1">
+            SSL versus TLS
+        </div>
+
+        <div>
+            People still commonly say “SSL certificate,” but modern
+            secure web communication uses
+            <strong>Transport Layer Security</strong>.
+
+            SSL is the historical predecessor. In production
+            architecture and security documentation, the more accurate
+            term is <strong>TLS certificate</strong>.
+        </div>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- SECURITY OUTCOMES                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="security-goals-title">
+
+        <span class="section-kicker">
+            Security outcomes
+        </span>
+
+        <h2 id="security-goals-title"
+            class="fw-bold mt-2">
+            What HTTPS is designed to provide
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-md-4">
+                <div class="crypto-goal-card h-100">
+
+                    <div class="crypto-goal-icon">
+                        C
+                    </div>
+
+                    <h3>
+                        Confidentiality
+                    </h3>
+
+                    <p>
+                        Someone observing the network should not be able
+                        to read passwords, authorization codes, tokens,
+                        customer records, or application responses.
+                    </p>
+
+                    <div class="crypto-example">
+                        <strong>Real-life analogy:</strong>
+                        A conversation held inside a soundproof room.
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="crypto-goal-card h-100">
+
+                    <div class="crypto-goal-icon">
+                        I
+                    </div>
+
+                    <h3>
+                        Integrity
+                    </h3>
+
+                    <p>
+                        Network traffic should not be silently modified
+                        while traveling between the browser and the web
+                        server.
+                    </p>
+
+                    <div class="crypto-example">
+                        <strong>Real-life analogy:</strong>
+                        A tamper-evident seal on a medicine bottle.
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="crypto-goal-card h-100">
+
+                    <div class="crypto-goal-icon">
+                        A
+                    </div>
+
+                    <h3>
+                        Authentication
+                    </h3>
+
+                    <p>
+                        The browser must determine whether it is really
+                        communicating with the intended website rather
+                        than an impersonating server.
+                    </p>
+
+                    <div class="crypto-example">
+                        <strong>Real-life analogy:</strong>
+                        Verifying a government-issued identity document.
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TABS                                                          -->
+    <!-- ============================================================= -->
+
+    <ul class="nav nav-pills crypto-tabs mt-5"
+        id="cryptoTrainingTabs"
+        role="tablist">
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link active"
+                    id="encryption-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#encryption-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="encryption-panel"
+                    aria-selected="true">
+
+                1. Encryption Foundations
+            </button>
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="pki-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#pki-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="pki-panel"
+                    aria-selected="false">
+
+                2. PKI and Certificates
+            </button>
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="tls-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#tls-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="tls-panel"
+                    aria-selected="false">
+
+                3. TLS 1.3 Handshake
+            </button>
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="cloud-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#cloud-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="cloud-panel"
+                    aria-selected="false">
+
+                4. Cloud Certificate Rotation
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content mt-4">
+
+        <!-- ========================================================= -->
+        <!-- ENCRYPTION FOUNDATIONS                                    -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade show active"
+                 id="encryption-panel"
+                 role="tabpanel"
+                 aria-labelledby="encryption-tab"
+                 tabindex="0">
+
+            <div class="row g-4">
+
+                <!-- Symmetric encryption -->
+
+                <div class="col-xl-6">
+
+                    <article class="crypto-topic-card h-100">
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+
+                            <div class="crypto-topic-number">
+                                1
+                            </div>
+
+                            <div>
+                                <span class="section-kicker">
+                                    One shared secret
+                                </span>
+
+                                <h2 class="h3 fw-bold mb-0">
+                                    Symmetric Encryption
+                                </h2>
+                            </div>
+
+                        </div>
+
+                        <p>
+                            Symmetric encryption uses the
+                            <strong>same secret key</strong> to encrypt
+                            information and decrypt it.
+                        </p>
+
+                        <div class="crypto-flow">
+
+                            <div class="crypto-flow-box">
+                                Plaintext
+                                <small>
+                                    Customer account data
+                                </small>
+                            </div>
+
+                            <div class="crypto-flow-arrow">
+                                →
+                            </div>
+
+                            <div class="crypto-key-box">
+                                Shared AES Key
+                            </div>
+
+                            <div class="crypto-flow-arrow">
+                                →
+                            </div>
+
+                            <div class="crypto-flow-box encrypted">
+                                Ciphertext
+                                <small>
+                                    Unreadable bytes
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <div class="crypto-flow mt-3">
+
+                            <div class="crypto-flow-box encrypted">
+                                Ciphertext
+                            </div>
+
+                            <div class="crypto-flow-arrow">
+                                →
+                            </div>
+
+                            <div class="crypto-key-box">
+                                Same AES Key
+                            </div>
+
+                            <div class="crypto-flow-arrow">
+                                →
+                            </div>
+
+                            <div class="crypto-flow-box">
+                                Plaintext
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-primary mt-4 mb-0">
+
+                            <strong>Real-life analogy:</strong>
+
+                            Two people own copies of the same safe key.
+                            Either person can lock the safe, and either
+                            person can unlock it.
+
+                        </div>
+
+                        <h3 class="h5 fw-bold mt-4">
+                            Strengths
+                        </h3>
+
+                        <ul class="crypto-check-list">
+                            <li>
+                                Very fast for encrypting large amounts
+                                of HTTP request and response data.
+                            </li>
+
+                            <li>
+                                Efficient for files, databases,
+                                backups, disks, API traffic, and message
+                                payloads.
+                            </li>
+
+                            <li>
+                                Modern examples include AES-GCM and
+                                ChaCha20-Poly1305.
+                            </li>
+                        </ul>
+
+                        <h3 class="h5 fw-bold mt-4">
+                            Central challenge
+                        </h3>
+
+                        <p class="mb-0">
+                            How can two parties securely obtain the same
+                            secret key when they are communicating across
+                            an untrusted network?
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <!-- Asymmetric encryption -->
+
+                <div class="col-xl-6">
+
+                    <article class="crypto-topic-card h-100">
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+
+                            <div class="crypto-topic-number">
+                                2
+                            </div>
+
+                            <div>
+                                <span class="section-kicker">
+                                    Mathematically related key pair
+                                </span>
+
+                                <h2 class="h3 fw-bold mb-0">
+                                    Asymmetric Cryptography
+                                </h2>
+                            </div>
+
+                        </div>
+
+                        <p>
+                            Asymmetric cryptography uses a related
+                            <strong>public key</strong> and
+                            <strong>private key</strong>.
+                        </p>
+
+                        <div class="row g-3 mt-2">
+
+                            <div class="col-md-6">
+
+                                <div class="key-role-card public-key">
+
+                                    <span class="key-label">
+                                        PUBLIC KEY
+                                    </span>
+
+                                    <h3>
+                                        May be distributed
+                                    </h3>
+
+                                    <p>
+                                        Browsers and clients may receive
+                                        and use this key.
+                                    </p>
+
+                                    <div class="key-rule">
+                                        Sharing it is expected.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="key-role-card private-key">
+
+                                    <span class="key-label">
+                                        PRIVATE KEY
+                                    </span>
+
+                                    <h3>
+                                        Must remain secret
+                                    </h3>
+
+                                    <p>
+                                        It should remain protected by
+                                        the owner or managed security
+                                        service.
+                                    </p>
+
+                                    <div class="key-rule">
+                                        Exposure requires rotation.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-primary mt-4">
+
+                            <strong>Real-life analogy:</strong>
+
+                            Imagine a mailbox with a public mail slot
+                            and a private key.
+
+                            Anyone can place a letter through the slot,
+                            but only the mailbox owner can open the box.
+
+                        </div>
+
+                        <h3 class="h5 fw-bold">
+                            Primary uses
+                        </h3>
+
+                        <ul class="crypto-check-list">
+                            <li>
+                                Authenticating possession of a private
+                                key.
+                            </li>
+
+                            <li>
+                                Creating and verifying digital
+                                signatures.
+                            </li>
+
+                            <li>
+                                Establishing shared secrets across an
+                                untrusted network.
+                            </li>
+
+                            <li>
+                                Supporting certificate-based identity
+                                through PKI.
+                            </li>
+                        </ul>
+
+                        <div class="alert alert-warning mb-0">
+
+                            <strong>Important TLS clarification:</strong>
+
+                            Modern TLS 1.3 normally uses an ephemeral
+                            Diffie-Hellman key agreement, commonly
+                            ECDHE, to derive shared session secrets.
+
+                            The server certificate and private key
+                            authenticate the handshake; they are not
+                            normally used to encrypt every HTTP byte.
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <!-- Digital signature -->
+
+<!--            <article class="crypto-topic-card mt-4">-->
+
+<!--                <div class="d-flex align-items-center gap-3 mb-3">-->
+
+<!--                    <div class="crypto-topic-number">-->
+<!--                        3-->
+<!--                    </div>-->
+
+<!--                    <div>-->
+<!--                        <span class="section-kicker">-->
+<!--                            Integrity and proof of possession-->
+<!--                        </span>-->
+
+<!--                        <h2 class="h3 fw-bold mb-0">-->
+<!--                            Digital Signatures-->
+<!--                        </h2>-->
+<!--                    </div>-->
+
+<!--                </div>-->
+
+<!--                <div class="row g-4">-->
+
+<!--                    <div class="col-lg-7">-->
+
+<!--                        <div class="signature-process">-->
+
+<!--                            <div class="signature-step">-->
+
+<!--                                <span class="signature-step-number">-->
+<!--                                    1-->
+<!--                                </span>-->
+
+<!--                                <div>-->
+<!--                                    <strong>-->
+<!--                                        Calculate a cryptographic hash-->
+<!--                                    </strong>-->
+
+<!--                                    <p>-->
+<!--                                        A digest is calculated from the-->
+<!--                                        message or handshake transcript.-->
+<!--                                    </p>-->
+<!--                                </div>-->
+
+<!--                            </div>-->
+
+<!--                            <div class="signature-step">-->
+
+<!--                                <span class="signature-step-number">-->
+<!--                                    2-->
+<!--                                </span>-->
+
+<!--                                <div>-->
+<!--                                    <strong>-->
+<!--                                        Sign using the private key-->
+<!--                                    </strong>-->
+
+<!--                                    <p>-->
+<!--                                        The signer produces a digital-->
+<!--                                        signature using its private key.-->
+<!--                                    </p>-->
+<!--                                </div>-->
+
+<!--                            </div>-->
+
+<!--                            <div class="signature-step">-->
+
+<!--                                <span class="signature-step-number">-->
+<!--                                    3-->
+<!--                                </span>-->
+
+<!--                                <div>-->
+<!--                                    <strong>-->
+<!--                                        Verify using the public key-->
+<!--                                    </strong>-->
+
+<!--                                    <p>-->
+<!--                                        The recipient uses the matching-->
+<!--                                        public key to verify the-->
+<!--                                        signature.-->
+<!--                                    </p>-->
+<!--                                </div>-->
+
+<!--                            </div>-->
+
+<!--                            <div class="signature-step">-->
+
+<!--                                <span class="signature-step-number">-->
+<!--                                    4-->
+<!--                                </span>-->
+
+<!--                                <div>-->
+<!--                                    <strong>-->
+<!--                                        Detect alteration-->
+<!--                                    </strong>-->
+
+<!--                                    <p class="mb-0">-->
+<!--                                        A changed message produces a-->
+<!--                                        different hash and signature-->
+<!--                                        verification fails.-->
+<!--                                    </p>-->
+<!--                                </div>-->
+
+<!--                            </div>-->
+
+<!--                        </div>-->
+
+<!--                    </div>-->
+
+<!--                    <div class="col-lg-5">-->
+
+<!--                        <div class="real-life-panel h-100">-->
+
+<!--                            <h3>-->
+<!--                                Real-life analogy-->
+<!--                            </h3>-->
+
+<!--                            <p>-->
+<!--                                A handwritten signature identifies a-->
+<!--                                signer, while a tamper-evident wax seal-->
+<!--                                shows whether a letter was changed after-->
+<!--                                it was signed.-->
+<!--                            </p>-->
+
+<!--                            <hr>-->
+
+<!--                            <p class="mb-0">-->
+<!--                                In TLS 1.3,-->
+<!--                                <code>CertificateVerify</code>-->
+<!--                                demonstrates that the server possesses-->
+<!--                                the private key corresponding to the-->
+<!--                                public key in its certificate.-->
+<!--                            </p>-->
+
+<!--                        </div>-->
+
+<!--                    </div>-->
+
+<!--                </div>-->
+
+<!--            </article>-->
+
+            <!-- ============================================================= -->
+            <!-- DIGITAL SIGNATURE — STEP-BY-STEP EXAMPLE                      -->
+            <!-- ============================================================= -->
+
+            <section class="digital-signature-demo mt-4"
+                     aria-labelledby="digital-signature-title">
+
+                <!-- Section heading -->
+
+                <div class="digital-signature-header">
+
+                    <div>
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+
+                            <div class="crypto-topic-number">
+                                3
+                            </div>
+
+                            <div>
+
+                    <span class="section-kicker">
+                        Authenticity, integrity and proof of possession
+                    </span>
+
+                                <h2 id="digital-signature-title"
+                                    class="h3 fw-bold mb-0">
+                                    Digital Signatures: A Step-by-Step Example
+                                </h2>
+
+                            </div>
+
+                        </div>
+
+                        <p class="lead mb-0">
+                            Imagine that a Finance Director must electronically
+                            approve an important supplier-payment instruction.
+
+                            The recipient must be able to verify two things:
+                            the approval came from the expected signer, and the
+                            message was not changed after it was signed.
+                        </p>
+
+                    </div>
+
+                    <div class="signature-purpose-badge">
+                        Not Encryption
+                    </div>
+
+                </div>
+
+                <!-- Important distinction -->
+
+                <div class="alert alert-info border-0 shadow-sm mt-4">
+
+                    <strong>
+                        Digital signing does not hide the message.
+                    </strong>
+
+                    The approval instruction may remain readable.
+
+                    The signature provides evidence of
+                    <strong>authenticity</strong> and
+                    <strong>integrity</strong>.
+
+                    Encryption provides
+                    <strong>confidentiality</strong>.
+                </div>
+
+                <!-- Example participants -->
+
+                <div class="signature-participants mt-4">
+
+                    <article class="signature-participant signer-participant">
+
+                        <div class="signature-participant-icon">
+                            S
+                        </div>
+
+                        <div>
+                <span class="signature-participant-label">
+                    SIGNER
+                </span>
+
+                            <h3>
+                                Finance Director
+                            </h3>
+
+                            <p>
+                                Holds the protected private signing key.
+                            </p>
+                        </div>
+
+                    </article>
+
+                    <div class="signature-participant-arrow">
+                        digitally signs and sends
+                        <span>→</span>
+                    </div>
+
+                    <article class="signature-participant verifier-participant">
+
+                        <div class="signature-participant-icon">
+                            V
+                        </div>
+
+                        <div>
+                <span class="signature-participant-label">
+                    VERIFIER
+                </span>
+
+                            <h3>
+                                Payment Processing System
+                            </h3>
+
+                            <p>
+                                Uses the signer's public key to verify the signature.
+                            </p>
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <!-- Original message -->
+
+                <div class="signature-example-message mt-4">
+
+                    <div class="signature-message-heading">
+
+            <span class="signature-message-label">
+                ORIGINAL BUSINESS MESSAGE
+            </span>
+
+                        <span class="badge text-bg-primary">
+                Readable Plaintext
+            </span>
+
+                    </div>
+
+                    <blockquote>
+                        Approve payment of $48,750 to Acme Supplies for
+                        invoice INV-2026-7842.
+                    </blockquote>
+
+                    <div class="signature-message-metadata">
+
+            <span>
+                Approver:
+                <strong>Finance Director</strong>
+            </span>
+
+                        <span>
+                Date:
+                <strong>July 25, 2026</strong>
+            </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Signing process -->
+
+                <section class="mt-5"
+                         aria-labelledby="signing-process-title">
+
+        <span class="section-kicker">
+            Signing Process
+        </span>
+
+                    <h3 id="signing-process-title"
+                        class="h4 fw-bold mt-2">
+                        What happens on the signer's side
+                    </h3>
+
+                    <div class="signature-step-sequence mt-4">
+
+                        <!-- Step 1 -->
+
+                        <article class="signature-example-step">
+
+                            <div class="signature-step-number">
+                                1
+                            </div>
+
+                            <div class="signature-step-content">
+
+                    <span class="signature-step-label">
+                        INPUT
+                    </span>
+
+                                <h4>
+                                    Start with the original message
+                                </h4>
+
+                                <div class="signature-data-box readable-data">
+
+                        <span>
+                            Message
+                        </span>
+
+                                    <code>
+                                        Approve payment of $48,750 to Acme Supplies
+                                        for invoice INV-2026-7842.
+                                    </code>
+
+                                </div>
+
+                                <p>
+                                    The business message is the information the
+                                    Finance Director intends to approve.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                        <!-- Step 2 -->
+
+                        <article class="signature-example-step">
+
+                            <div class="signature-step-number">
+                                2
+                            </div>
+
+                            <div class="signature-step-content">
+
+                    <span class="signature-step-label">
+                        HASH
+                    </span>
+
+                                <h4>
+                                    Calculate a cryptographic digest
+                                </h4>
+
+                                <div class="signature-operation-flow">
+
+                                    <div class="signature-operation-input">
+                                        Original Message
+                                    </div>
+
+                                    <div class="signature-operation-arrow">
+                                        →
+                                    </div>
+
+                                    <div class="signature-operation-engine">
+                                        SHA-256
+                                    </div>
+
+                                    <div class="signature-operation-arrow">
+                                        →
+                                    </div>
+
+                                    <div class="signature-operation-output">
+                                        Message Digest
+                                    </div>
+
+                                </div>
+
+                                <div class="signature-data-box digest-data mt-3">
+
+                        <span>
+                            Illustrative SHA-256 digest
+                        </span>
+
+                                    <code>
+                                        9C7A 42F1 B88D 031E
+                                        5A96 7D20 C314 E12F
+                                    </code>
+
+                                </div>
+
+                                <p>
+                                    The digest is a fixed-length fingerprint of the
+                                    message.
+
+                                    Even a very small message change produces a
+                                    substantially different digest.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                        <!-- Step 3 -->
+
+                        <article class="signature-example-step">
+
+                            <div class="signature-step-number">
+                                3
+                            </div>
+
+                            <div class="signature-step-content">
+
+                    <span class="signature-step-label">
+                        SIGN
+                    </span>
+
+                                <h4>
+                                    Sign the digest using the private key
+                                </h4>
+
+                                <div class="signature-operation-flow">
+
+                                    <div class="signature-operation-input">
+                                        Message Digest
+                                    </div>
+
+                                    <div class="signature-operation-plus">
+                                        +
+                                    </div>
+
+                                    <div class="signature-private-key">
+                                        Private Signing Key
+                                    </div>
+
+                                    <div class="signature-operation-arrow">
+                                        →
+                                    </div>
+
+                                    <div class="signature-operation-output signed-output">
+                                        Digital Signature
+                                    </div>
+
+                                </div>
+
+                                <div class="signature-data-box signature-data mt-3">
+
+                        <span>
+                            Illustrative signature value
+                        </span>
+
+                                    <code>
+                                        MEUCIQDg7m3Kp9D2...
+                                        ...4vJr81tAqW0=
+                                    </code>
+
+                                </div>
+
+                                <div class="alert alert-warning mt-3 mb-0">
+
+                                    <strong>
+                                        The private key never travels with the
+                                        message.
+                                    </strong>
+
+                                    It remains protected in the signer's key store,
+                                    hardware security module, smart card or managed
+                                    key service.
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                        <!-- Step 4 -->
+
+                        <article class="signature-example-step">
+
+                            <div class="signature-step-number">
+                                4
+                            </div>
+
+                            <div class="signature-step-content">
+
+                    <span class="signature-step-label">
+                        SEND
+                    </span>
+
+                                <h4>
+                                    Send the message and signature together
+                                </h4>
+
+                                <div class="signature-package">
+
+                                    <div class="signature-package-item">
+
+                            <span class="signature-package-icon">
+                                M
+                            </span>
+
+                                        <div>
+                                            <strong>
+                                                Original Message
+                                            </strong>
+
+                                            <small>
+                                                Payment approval instruction
+                                            </small>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="signature-package-plus">
+                                        +
+                                    </div>
+
+                                    <div class="signature-package-item">
+
+                            <span class="signature-package-icon">
+                                DS
+                            </span>
+
+                                        <div>
+                                            <strong>
+                                                Digital Signature
+                                            </strong>
+
+                                            <small>
+                                                Created with the private key
+                                            </small>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="signature-package-plus">
+                                        +
+                                    </div>
+
+                                    <div class="signature-package-item">
+
+                            <span class="signature-package-icon">
+                                C
+                            </span>
+
+                                        <div>
+                                            <strong>
+                                                Certificate
+                                            </strong>
+
+                                            <small>
+                                                Contains the signer's public key
+                                            </small>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <p>
+                                    The recipient receives the readable message,
+                                    its digital signature and enough trusted public-key
+                                    information to perform verification.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <!-- Verification process -->
+
+                <section class="mt-5"
+                         aria-labelledby="verification-process-title">
+
+        <span class="section-kicker">
+            Verification Process
+        </span>
+
+                    <h3 id="verification-process-title"
+                        class="h4 fw-bold mt-2">
+                        What happens on the recipient's side
+                    </h3>
+
+                    <div class="signature-step-sequence mt-4">
+
+                        <!-- Step 5 -->
+
+                        <article class="signature-example-step verification-step">
+
+                            <div class="signature-step-number">
+                                5
+                            </div>
+
+                            <div class="signature-step-content">
+
+                    <span class="signature-step-label">
+                        RE-CALCULATE
+                    </span>
+
+                                <h4>
+                                    Hash the received message again
+                                </h4>
+
+                                <div class="signature-operation-flow">
+
+                                    <div class="signature-operation-input">
+                                        Received Message
+                                    </div>
+
+                                    <div class="signature-operation-arrow">
+                                        →
+                                    </div>
+
+                                    <div class="signature-operation-engine">
+                                        SHA-256
+                                    </div>
+
+                                    <div class="signature-operation-arrow">
+                                        →
+                                    </div>
+
+                                    <div class="signature-operation-output">
+                                        Newly Calculated Digest
+                                    </div>
+
+                                </div>
+
+                                <div class="signature-data-box digest-data mt-3">
+
+                        <span>
+                            Digest calculated by the recipient
+                        </span>
+
+                                    <code>
+                                        9C7A 42F1 B88D 031E
+                                        5A96 7D20 C314 E12F
+                                    </code>
+
+                                </div>
+
+                                <p>
+                                    The verifier independently calculates a digest
+                                    from the message it actually received.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                        <!-- Step 6 -->
+
+                        <article class="signature-example-step verification-step">
+
+                            <div class="signature-step-number">
+                                6
+                            </div>
+
+                            <div class="signature-step-content">
+
+                    <span class="signature-step-label">
+                        VERIFY
+                    </span>
+
+                                <h4>
+                                    Verify the signature using the public key
+                                </h4>
+
+                                <div class="signature-operation-flow">
+
+                                    <div class="signature-operation-input">
+                                        Digital Signature
+                                    </div>
+
+                                    <div class="signature-operation-plus">
+                                        +
+                                    </div>
+
+                                    <div class="signature-public-key">
+                                        Public Key from Certificate
+                                    </div>
+
+                                    <div class="signature-operation-arrow">
+                                        →
+                                    </div>
+
+                                    <div class="signature-operation-output">
+                                        Signature Verification
+                                    </div>
+
+                                </div>
+
+                                <p>
+                                    The recipient uses the public key to verify that
+                                    the signature was created by the corresponding
+                                    private key and applies to this message digest.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                        <!-- Step 7 -->
+
+                        <article class="signature-example-step verification-step">
+
+                            <div class="signature-step-number">
+                                7
+                            </div>
+
+                            <div class="signature-step-content">
+
+                    <span class="signature-step-label">
+                        COMPARE
+                    </span>
+
+                                <h4>
+                                    Compare the expected and calculated results
+                                </h4>
+
+                                <div class="signature-comparison-grid">
+
+                                    <div class="signature-comparison-value">
+
+                            <span>
+                                Digest represented by valid signature
+                            </span>
+
+                                        <code>
+                                            9C7A 42F1 ... E12F
+                                        </code>
+
+                                    </div>
+
+                                    <div class="signature-comparison-symbol">
+                                        =
+                                    </div>
+
+                                    <div class="signature-comparison-value">
+
+                            <span>
+                                Digest calculated from received message
+                            </span>
+
+                                        <code>
+                                            9C7A 42F1 ... E12F
+                                        </code>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="signature-success-result mt-3">
+
+                        <span class="signature-result-icon">
+                            ✓
+                        </span>
+
+                                    <div>
+                                        <strong>
+                                            Signature verification succeeds
+                                        </strong>
+
+                                        <p class="mb-0">
+                                            The message has not been altered, and the
+                                            signature was created using the private
+                                            key corresponding to the trusted public
+                                            key.
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <!-- Tampering demonstration -->
+
+                <section class="signature-tampering-demo mt-5"
+                         aria-labelledby="tampering-title">
+
+                    <div class="signature-tampering-header">
+
+                        <div>
+
+                <span class="section-kicker">
+                    Tampering Demonstration
+                </span>
+
+                            <h3 id="tampering-title"
+                                class="h4 fw-bold mt-2">
+                                What happens if someone changes the message?
+                            </h3>
+
+                        </div>
+
+                        <span class="badge text-bg-danger">
+                Verification Fails
+            </span>
+
+                    </div>
+
+                    <div class="row g-4 mt-1">
+
+                        <div class="col-lg-6">
+
+                            <article class="signed-message-version original-version h-100">
+
+                    <span class="message-version-label">
+                        ORIGINALLY SIGNED
+                    </span>
+
+                                <blockquote>
+                                    Approve payment of
+                                    <strong>$48,750</strong>
+                                    to Acme Supplies.
+                                </blockquote>
+
+                                <div class="signature-data-box digest-data">
+
+                        <span>
+                            Original digest
+                        </span>
+
+                                    <code>
+                                        9C7A 42F1 ... E12F
+                                    </code>
+
+                                </div>
+
+                            </article>
+
+                        </div>
+
+                        <div class="col-lg-6">
+
+                            <article class="signed-message-version altered-version h-100">
+
+                    <span class="message-version-label">
+                        ALTERED AFTER SIGNING
+                    </span>
+
+                                <blockquote>
+                                    Approve payment of
+                                    <strong>$98,750</strong>
+                                    to Acme Supplies.
+                                </blockquote>
+
+                                <div class="signature-data-box altered-digest-data">
+
+                        <span>
+                            Newly calculated digest
+                        </span>
+
+                                    <code>
+                                        42BD 901C ... 91AA
+                                    </code>
+
+                                </div>
+
+                            </article>
+
+                        </div>
+
+                    </div>
+
+                    <div class="signature-failure-comparison mt-4">
+
+                        <div>
+
+                <span>
+                    Signature expects
+                </span>
+
+                            <code>
+                                9C7A 42F1 ... E12F
+                            </code>
+
+                        </div>
+
+                        <strong>
+                            ≠
+                        </strong>
+
+                        <div>
+
+                <span>
+                    Altered message produces
+                </span>
+
+                            <code>
+                                42BD 901C ... 91AA
+                            </code>
+
+                        </div>
+
+                    </div>
+
+                    <div class="signature-failure-result mt-3">
+
+            <span class="signature-result-icon">
+                ✕
+            </span>
+
+                        <div>
+
+                            <strong>
+                                Signature verification fails
+                            </strong>
+
+                            <p class="mb-0">
+                                The recipient knows that the message is no longer
+                                identical to the message approved by the signer.
+
+                                The changed payment instruction must not be trusted.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Outcomes -->
+
+                <div class="row g-4 mt-4">
+
+                    <div class="col-md-4">
+
+                        <div class="signature-outcome-card h-100">
+
+                <span class="signature-outcome-code">
+                    A
+                </span>
+
+                            <h3>
+                                Authenticity
+                            </h3>
+
+                            <p>
+                                Verification shows that the signer possessed the
+                                private key associated with the trusted public key.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="signature-outcome-card h-100">
+
+                <span class="signature-outcome-code">
+                    I
+                </span>
+
+                            <h3>
+                                Integrity
+                            </h3>
+
+                            <p>
+                                A modification to the signed message causes
+                                signature verification to fail.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="signature-outcome-card h-100">
+
+                <span class="signature-outcome-code">
+                    P
+                </span>
+
+                            <h3>
+                                Proof of Key Possession
+                            </h3>
+
+                            <p>
+                                A valid signature demonstrates access to the private
+                                key without exposing that private key.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- TLS connection -->
+
+                <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+                    <strong>
+                        Connection to TLS 1.3:
+                    </strong>
+
+                    During the TLS handshake, the web server signs the handshake
+                    transcript in the
+                    <code>CertificateVerify</code> message.
+
+                    The browser verifies that signature with the public key from the
+                    server certificate.
+
+                    This proves that the server possesses the certificate's matching
+                    private key and that the signed handshake information was not
+                    modified.
+                </div>
+
+                <div class="alert alert-warning border-0 mt-3 mb-0">
+
+                    <strong>
+                        Training simplification:
+                    </strong>
+
+                    The hash and signature values shown above are illustrative.
+
+                    Real systems use approved signature algorithms such as RSA-PSS
+                    or ECDSA, trusted certificates, secure private-key storage,
+                    validated certificate chains and carefully defined canonical
+                    message formats.
+                </div>
+
+            </section>
+            <!-- Comparison table -->
+
+            <section class="mt-4"
+                     aria-labelledby="comparison-title">
+
+                <h2 id="comparison-title"
+                    class="h3 fw-bold">
+                    Symmetric versus asymmetric cryptography
+                </h2>
+
+                <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+                    <table class="table table-hover align-middle mb-0 bg-white">
+
+                        <thead class="table-primary">
+
+                        <tr>
+                            <th>Characteristic</th>
+                            <th>Symmetric</th>
+                            <th>Asymmetric</th>
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr>
+                            <td>
+                                Keys
+                            </td>
+
+                            <td>
+                                One shared secret
+                            </td>
+
+                            <td>
+                                Public and private key pair
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Performance
+                            </td>
+
+                            <td>
+                                Fast and efficient
+                            </td>
+
+                            <td>
+                                Computationally more expensive
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Common role in TLS
+                            </td>
+
+                            <td>
+                                Encrypts application traffic
+                            </td>
+
+                            <td>
+                                Authenticates and helps establish keys
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Typical examples
+                            </td>
+
+                            <td>
+                                AES-GCM, ChaCha20-Poly1305
+                            </td>
+
+                            <td>
+                                RSA, ECDSA, ECDHE
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Real-life example
+                            </td>
+
+                            <td>
+                                Shared key to a locked room
+                            </td>
+
+                            <td>
+                                Public mailbox slot and private key
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PKI PANEL                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="pki-panel"
+                 role="tabpanel"
+                 aria-labelledby="pki-tab"
+                 tabindex="0">
+
+            <div class="card border-0 shadow-sm crypto-intro-card">
+
+                <div class="card-body p-4">
+
+                    <span class="section-kicker">
+                        Public Key Infrastructure
+                    </span>
+
+                    <h2 class="h3 fw-bold mt-2">
+                        PKI connects public keys to trusted identities
+                    </h2>
+
+                    <p class="mb-0">
+                        A public key alone does not tell the browser who
+                        owns it.
+
+                        PKI uses certificates, trusted certificate
+                        authorities, signatures, policies, and browser
+                        trust stores to bind public keys to identities
+                        such as domain names.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Certificate definition -->
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-lg-7">
+
+                    <article class="crypto-topic-card h-100">
+
+                        <h2 class="h3 fw-bold">
+                            What is inside a digital certificate?
+                        </h2>
+
+                        <div class="certificate-mockup mt-3">
+
+                            <div class="certificate-header">
+
+                                <div class="certificate-seal">
+                                    ✓
+                                </div>
+
+                                <div>
+                                    <span>
+                                        X.509 TLS Certificate
+                                    </span>
+
+                                    <strong>
+                                        training.example.com
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <dl class="certificate-fields">
+
+                                <div>
+                                    <dt>
+                                        Subject
+                                    </dt>
+
+                                    <dd>
+                                        training.example.com
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt>
+                                        Subject Alternative Names
+                                    </dt>
+
+                                    <dd>
+                                        training.example.com,
+                                        www.training.example.com
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt>
+                                        Issuer
+                                    </dt>
+
+                                    <dd>
+                                        Example Intermediate CA
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt>
+                                        Validity
+                                    </dt>
+
+                                    <dd>
+                                        Not Before → Not After
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt>
+                                        Public Key
+                                    </dt>
+
+                                    <dd>
+                                        RSA or elliptic-curve public key
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt>
+                                        Signature Algorithm
+                                    </dt>
+
+                                    <dd>
+                                        Algorithm used by the issuing CA
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt>
+                                        CA Digital Signature
+                                    </dt>
+
+                                    <dd>
+                                        Signature covering certificate
+                                        contents
+                                    </dd>
+                                </div>
+
+                            </dl>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <article class="real-life-panel h-100">
+
+                        <h2 class="h4 fw-bold">
+                            Certificate analogy
+                        </h2>
+
+                        <p>
+                            A certificate is similar to a passport.
+                        </p>
+
+                        <ul class="crypto-check-list">
+
+                            <li>
+                                The passport identifies its holder.
+                            </li>
+
+                            <li>
+                                It includes an expiration date.
+                            </li>
+
+                            <li>
+                                It is issued by an authority.
+                            </li>
+
+                            <li>
+                                It contains anti-forgery protections.
+                            </li>
+
+                            <li>
+                                Inspectors trust the issuing authority.
+                            </li>
+
+                        </ul>
+
+                        <div class="alert alert-warning mb-0">
+
+                            The certificate contains the
+                            <strong>public key</strong>.
+
+                            The server's private key is not included in
+                            the certificate sent to the browser.
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <!-- Trust chain -->
+
+            <section class="mt-5"
+                     aria-labelledby="trust-chain-title">
+
+                <span class="section-kicker">
+                    Chain of trust
+                </span>
+
+                <h2 id="trust-chain-title"
+                    class="fw-bold mt-2">
+                    How the browser reaches a trusted root
+                </h2>
+
+                <div class="trust-chain mt-4">
+
+                    <div class="trust-node root-node">
+
+                        <span class="trust-node-type">
+                            ROOT CA
+                        </span>
+
+                        <h3>
+                            Root Certificate Authority
+                        </h3>
+
+                        <p>
+                            Self-signed root certificate already trusted
+                            by the browser or operating system.
+                        </p>
+
+                    </div>
+
+                    <div class="trust-arrow">
+                        signs
+                        <span>↓</span>
+                    </div>
+
+                    <div class="trust-node intermediate-node">
+
+                        <span class="trust-node-type">
+                            INTERMEDIATE CA
+                        </span>
+
+                        <h3>
+                            Intermediate Certificate Authority
+                        </h3>
+
+                        <p>
+                            Performs day-to-day certificate issuance
+                            while reducing exposure of the root key.
+                        </p>
+
+                    </div>
+
+                    <div class="trust-arrow">
+                        signs
+                        <span>↓</span>
+                    </div>
+
+                    <div class="trust-node server-node">
+
+                        <span class="trust-node-type">
+                            LEAF CERTIFICATE
+                        </span>
+
+                        <h3>
+                            Web Server Certificate
+                        </h3>
+
+                        <p>
+                            Binds a domain name to the server's public
+                            key.
+                        </p>
+
+                    </div>
+
+                    <div class="trust-arrow">
+                        presented to
+                        <span>↓</span>
+                    </div>
+
+                    <div class="trust-node browser-node">
+
+                        <span class="trust-node-type">
+                            RELYING PARTY
+                        </span>
+
+                        <h3>
+                            Browser Trust Store
+                        </h3>
+
+                        <p>
+                            Verifies signatures until it reaches a
+                            trusted root certificate.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Browser validation -->
+
+            <section class="mt-5"
+                     aria-labelledby="browser-validates-title">
+
+                <span class="section-kicker">
+                    Certificate validation
+                </span>
+
+                <h2 id="browser-validates-title"
+                    class="fw-bold mt-2">
+                    What the browser checks
+                </h2>
+
+                <div class="row g-3 mt-1">
+
+                    <div class="col-md-6 col-xl-4">
+                        <div class="validation-card">
+                            <strong>
+                                Trusted issuer
+                            </strong>
+
+                            <span>
+                                Can the chain be validated to a trusted
+                                root CA?
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4">
+                        <div class="validation-card">
+                            <strong>
+                                Domain name
+                            </strong>
+
+                            <span>
+                                Does the requested hostname appear in
+                                the certificate SAN values?
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4">
+                        <div class="validation-card">
+                            <strong>
+                                Validity period
+                            </strong>
+
+                            <span>
+                                Is the current time between Not Before
+                                and Not After?
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4">
+                        <div class="validation-card">
+                            <strong>
+                                CA signatures
+                            </strong>
+
+                            <span>
+                                Are the digital signatures in the chain
+                                cryptographically valid?
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4">
+                        <div class="validation-card">
+                            <strong>
+                                Key usage
+                            </strong>
+
+                            <span>
+                                Is the certificate allowed to act as a
+                                TLS server certificate?
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4">
+                        <div class="validation-card">
+                            <strong>
+                                Revocation information
+                            </strong>
+
+                            <span>
+                                Has the certificate been revoked or
+                                invalidated by its issuer?
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CA process -->
+
+            <article class="crypto-topic-card mt-5">
+
+                <h2 class="h3 fw-bold">
+                    How a web server obtains a certificate
+                </h2>
+
+                <div class="certificate-issuance-grid mt-4">
+
+                    <div class="issuance-step">
+
+                        <span>
+                            1
+                        </span>
+
+                        <strong>
+                            Generate key pair
+                        </strong>
+
+                        <p>
+                            The server or managed certificate service
+                            generates a private and public key.
+                        </p>
+
+                    </div>
+
+                    <div class="issuance-step">
+
+                        <span>
+                            2
+                        </span>
+
+                        <strong>
+                            Create certificate request
+                        </strong>
+
+                        <p>
+                            A certificate signing request identifies the
+                            domain and includes the public key.
+                        </p>
+
+                    </div>
+
+                    <div class="issuance-step">
+
+                        <span>
+                            3
+                        </span>
+
+                        <strong>
+                            Prove domain control
+                        </strong>
+
+                        <p>
+                            Ownership may be demonstrated through DNS,
+                            HTTP validation, or another approved method.
+                        </p>
+
+                    </div>
+
+                    <div class="issuance-step">
+
+                        <span>
+                            4
+                        </span>
+
+                        <strong>
+                            CA issues certificate
+                        </strong>
+
+                        <p>
+                            The CA signs the certificate with its own
+                            private signing key.
+                        </p>
+
+                    </div>
+
+                    <div class="issuance-step">
+
+                        <span>
+                            5
+                        </span>
+
+                        <strong>
+                            Deploy certificate
+                        </strong>
+
+                        <p>
+                            The certificate and private key are bound to
+                            a load balancer, gateway, CDN, or server.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TLS HANDSHAKE PANEL                                       -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="tls-panel"
+                 role="tabpanel"
+                 aria-labelledby="tls-tab"
+                 tabindex="0">
+
+            <div class="card border-0 shadow-sm crypto-intro-card">
+
+                <div class="card-body p-4">
+
+                    <span class="section-kicker">
+                        TLS 1.3
+                    </span>
+
+                    <h2 class="h3 fw-bold mt-2">
+                        Browser-to-web-server handshake
+                    </h2>
+
+                    <p class="mb-0">
+                        The handshake authenticates the server,
+                        negotiates cryptographic algorithms, establishes
+                        shared traffic secrets, confirms handshake
+                        integrity, and then protects HTTP traffic using
+                        efficient symmetric encryption.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="tls-actors mt-4">
+
+                <div class="tls-actor browser">
+                    <strong>
+                        Browser
+                    </strong>
+
+                    <span>
+                        TLS Client
+                    </span>
+                </div>
+
+                <div class="tls-network">
+                    Untrusted Network
+                </div>
+
+                <div class="tls-actor server">
+                    <strong>
+                        Web Server
+                    </strong>
+
+                    <span>
+                        TLS Server
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="tls-sequence mt-4">
+
+                <!-- 1 -->
+
+                <article class="tls-step browser-to-server">
+
+                    <div class="tls-step-number">
+                        1
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Browser → Web Server
+                        </div>
+
+                        <h3>
+                            ClientHello
+                        </h3>
+
+                        <p>
+                            The browser proposes TLS capabilities and
+                            sends information needed to begin key
+                            agreement.
+                        </p>
+
+                        <div class="tls-data-grid">
+
+                            <code>
+                                supported_versions: TLS 1.3
+                            </code>
+
+                            <code>
+                                cipher_suites
+                            </code>
+
+                            <code>
+                                supported_groups
+                            </code>
+
+                            <code>
+                                signature_algorithms
+                            </code>
+
+                            <code>
+                                client_random
+                            </code>
+
+                            <code>
+                                key_share
+                            </code>
+
+                            <code>
+                                server_name
+                            </code>
+
+                        </div>
+
+                        <div class="real-life-inline">
+                            <strong>Analogy:</strong>
+                            “Here are the languages and secure
+                            communication methods I understand.”
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- 2 -->
+
+                <article class="tls-step server-to-browser">
+
+                    <div class="tls-step-number">
+                        2
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Web Server → Browser
+                        </div>
+
+                        <h3>
+                            ServerHello
+                        </h3>
+
+                        <p>
+                            The server selects the TLS version,
+                            cipher suite, and key-agreement parameters,
+                            and sends its own ephemeral key share.
+                        </p>
+
+                        <div class="tls-data-grid">
+
+                            <code>
+                                selected_version
+                            </code>
+
+                            <code>
+                                selected_cipher_suite
+                            </code>
+
+                            <code>
+                                server_random
+                            </code>
+
+                            <code>
+                                server_key_share
+                            </code>
+
+                        </div>
+
+                        <div class="alert alert-success mt-3 mb-0">
+
+                            The browser and server can now independently
+                            derive the same handshake secrets from their
+                            key-agreement values.
+
+                            The shared secret itself does not need to be
+                            transmitted across the network.
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- 3 -->
+
+                <article class="tls-step server-to-browser encrypted-step">
+
+                    <div class="tls-step-number">
+                        3
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Web Server → Browser
+                        </div>
+
+                        <h3>
+                            EncryptedExtensions
+                        </h3>
+
+                        <p>
+                            The server returns additional negotiated
+                            protocol information.
+
+                            In TLS 1.3, handshake messages after
+                            <code>ServerHello</code> are protected using
+                            derived handshake traffic keys.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 4 -->
+
+                <article class="tls-step server-to-browser encrypted-step">
+
+                    <div class="tls-step-number">
+                        4
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Web Server → Browser
+                        </div>
+
+                        <h3>
+                            Certificate
+                        </h3>
+
+                        <p>
+                            The server sends its leaf certificate and
+                            supporting intermediate certificates.
+                        </p>
+
+                        <div class="tls-chain-inline">
+
+                            <span>
+                                Server Certificate
+                            </span>
+
+                            <b>→</b>
+
+                            <span>
+                                Intermediate CA
+                            </span>
+
+                            <b>→</b>
+
+                            <span>
+                                Trusted Root
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- 5 -->
+
+                <article class="tls-step server-to-browser encrypted-step">
+
+                    <div class="tls-step-number">
+                        5
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Web Server → Browser
+                        </div>
+
+                        <h3>
+                            CertificateVerify
+                        </h3>
+
+                        <p>
+                            The server signs the handshake transcript
+                            using the private key corresponding to the
+                            public key in its certificate.
+                        </p>
+
+                        <div class="alert alert-primary mt-3 mb-0">
+
+                            This proves that the server possesses the
+                            certificate's private key.
+
+                            Merely copying another server's public
+                            certificate is not sufficient to impersonate
+                            it.
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- 6 -->
+
+                <article class="tls-step server-to-browser encrypted-step">
+
+                    <div class="tls-step-number">
+                        6
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Web Server → Browser
+                        </div>
+
+                        <h3>
+                            Server Finished
+                        </h3>
+
+                        <p>
+                            The server sends a keyed integrity value
+                            covering the handshake transcript.
+                        </p>
+
+                        <div class="real-life-inline">
+                            <strong>Analogy:</strong>
+                            “Here is a tamper-proof checksum of
+                            everything we have agreed upon.”
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- 7 -->
+
+                <article class="tls-step local-validation">
+
+                    <div class="tls-step-number">
+                        7
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Inside the Browser
+                        </div>
+
+                        <h3>
+                            Validate identity and handshake
+                        </h3>
+
+                        <p>
+                            Before trusting the connection, the browser
+                            validates:
+                        </p>
+
+                        <ul class="crypto-check-list mb-0">
+
+                            <li>
+                                Certificate chain to a trusted root CA.
+                            </li>
+
+                            <li>
+                                Requested hostname against certificate
+                                SAN values.
+                            </li>
+
+                            <li>
+                                Certificate validity dates.
+                            </li>
+
+                            <li>
+                                CA signatures.
+                            </li>
+
+                            <li>
+                                Server's CertificateVerify signature.
+                            </li>
+
+                            <li>
+                                Server Finished integrity value.
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </article>
+
+                <!-- 8 -->
+
+                <article class="tls-step browser-to-server encrypted-step">
+
+                    <div class="tls-step-number">
+                        8
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Browser → Web Server
+                        </div>
+
+                        <h3>
+                            Client Finished
+                        </h3>
+
+                        <p>
+                            The browser sends its own
+                            <code>Finished</code> message, confirming
+                            possession of the derived handshake secrets
+                            and the integrity of the handshake.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 9 -->
+
+                <article class="tls-step application-data-step">
+
+                    <div class="tls-step-number">
+                        9
+                    </div>
+
+                    <div class="tls-step-content">
+
+                        <div class="tls-direction">
+                            Browser ↔ Web Server
+                        </div>
+
+                        <h3>
+                            Encrypted HTTP application traffic
+                        </h3>
+
+                        <div class="tls-http-example">
+
+                            <pre><code>GET /oauth2/authorization/keycloak HTTP/1.1
+Host: training.example.com
+Cookie: JSESSIONID=...</code></pre>
+
+                            <div class="tls-lock">
+                                🔒
+                            </div>
+
+                            <pre><code>HTTP/1.1 302 Found
+Location: https://id.example.com/...
+Set-Cookie: JSESSIONID=...</code></pre>
+
+                        </div>
+
+                        <p>
+                            The HTTP request, response, headers, cookies,
+                            authorization code, access tokens, and
+                            business data travel inside the encrypted
+                            TLS channel.
+                        </p>
+
+                        <div class="alert alert-success mb-0">
+
+                            The application data is protected with fast
+                            symmetric encryption using traffic keys
+                            derived during the handshake.
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- TLS and OAuth -->
+
+            <section class="mt-5"
+                     aria-labelledby="oauth-tls-title">
+
+                <span class="section-kicker">
+                    Connection to this application
+                </span>
+
+                <h2 id="oauth-tls-title"
+                    class="fw-bold mt-2">
+                    Why OAuth2 and OIDC depend on TLS
+                </h2>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-md-6">
+                        <div class="oauth-tls-card h-100">
+
+                            <span class="oauth-tls-badge">
+                                Browser Front Channel
+                            </span>
+
+                            <h3>
+                                Authorization endpoint
+                            </h3>
+
+                            <p>
+                                The browser must securely reach Keycloak
+                                and securely receive the authorization
+                                response containing the authorization
+                                code.
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="oauth-tls-card h-100">
+
+                            <span class="oauth-tls-badge">
+                                Server Back Channel
+                            </span>
+
+                            <h3>
+                                Token endpoint
+                            </h3>
+
+                            <p>
+                                Spring Boot must securely exchange the
+                                authorization code and PKCE verifier for
+                                tokens at Keycloak's token endpoint.
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="oauth-tls-card h-100">
+
+                            <span class="oauth-tls-badge">
+                                Protected API
+                            </span>
+
+                            <h3>
+                                Bearer access token
+                            </h3>
+
+                            <p>
+                                HTTPS prevents observers from reading a
+                                bearer token and replaying it against the
+                                REST API.
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="oauth-tls-card h-100">
+
+                            <span class="oauth-tls-badge">
+                                Browser Session
+                            </span>
+
+                            <h3>
+                                Secure cookies
+                            </h3>
+
+                            <p>
+                                Production cookies should use Secure,
+                                HttpOnly, and appropriate SameSite
+                                settings and should travel only over
+                                HTTPS.
+                            </p>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="alert alert-warning mt-4 mb-0">
+
+                    <strong>
+                        TLS certificate versus JWT signing key:
+                    </strong>
+
+                    Keycloak's TLS certificate protects the network
+                    connection to Keycloak.
+
+                    Keycloak's realm signing key signs ID tokens and
+                    access tokens.
+
+                    These are separate cryptographic responsibilities,
+                    even though both use public-key cryptography.
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CLOUD CERTIFICATE ROTATION                                -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="cloud-panel"
+                 role="tabpanel"
+                 aria-labelledby="cloud-tab"
+                 tabindex="0">
+
+            <div class="card border-0 shadow-sm crypto-intro-card">
+
+                <div class="card-body p-4">
+
+                    <span class="section-kicker">
+                        Managed certificate lifecycle
+                    </span>
+
+                    <h2 class="h3 fw-bold mt-2">
+                        How cloud providers automate certificate rotation
+                    </h2>
+
+                    <p class="mb-0">
+                        A managed certificate service combines CA
+                        integration, domain validation, key management,
+                        renewal scheduling, endpoint binding,
+                        deployment, and monitoring into a cloud control
+                        plane.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Generic control plane -->
+
+            <section class="mt-5"
+                     aria-labelledby="automation-sequence-title">
+
+                <span class="section-kicker">
+                    Automation sequence
+                </span>
+
+                <h2 id="automation-sequence-title"
+                    class="fw-bold mt-2">
+                    Typical managed rotation workflow
+                </h2>
+
+                <div class="rotation-sequence mt-4">
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            1
+                        </span>
+
+                        <div>
+                            <strong>
+                                Register domain and endpoint
+                            </strong>
+
+                            <p>
+                                Associate the certificate with a load
+                                balancer, application gateway, CDN, API
+                                gateway, or application service.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            2
+                        </span>
+
+                        <div>
+                            <strong>
+                                Prove domain control
+                            </strong>
+
+                            <p>
+                                DNS or HTTP validation demonstrates that
+                                the cloud account controls the domain.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            3
+                        </span>
+
+                        <div>
+                            <strong>
+                                Generate or securely store keys
+                            </strong>
+
+                            <p>
+                                The provider manages the private key in
+                                its certificate or key-management
+                                infrastructure.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            4
+                        </span>
+
+                        <div>
+                            <strong>
+                                Request certificate from CA
+                            </strong>
+
+                            <p>
+                                The managed service communicates with a
+                                trusted CA and obtains the signed
+                                certificate.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            5
+                        </span>
+
+                        <div>
+                            <strong>
+                                Bind certificate to endpoint
+                            </strong>
+
+                            <p>
+                                The certificate becomes active on the
+                                cloud-managed HTTPS listener.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            6
+                        </span>
+
+                        <div>
+                            <strong>
+                                Detect approaching expiration
+                            </strong>
+
+                            <p>
+                                The control plane begins renewal before
+                                the currently deployed certificate
+                                expires.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            7
+                        </span>
+
+                        <div>
+                            <strong>
+                                Revalidate and issue replacement
+                            </strong>
+
+                            <p>
+                                Domain-control checks are repeated where
+                                required and a renewed certificate is
+                                obtained.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            8
+                        </span>
+
+                        <div>
+                            <strong>
+                                Atomically update active binding
+                            </strong>
+
+                            <p>
+                                The new certificate is deployed without
+                                manually stopping the application or
+                                rebuilding the web server.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="rotation-step">
+
+                        <span class="rotation-number">
+                            9
+                        </span>
+
+                        <div>
+                            <strong>
+                                Monitor and alert
+                            </strong>
+
+                            <p>
+                                The platform surfaces validation,
+                                renewal, deployment, and expiration
+                                failures.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Provider cards -->
+
+            <section class="mt-5"
+                     aria-labelledby="providers-title">
+
+                <span class="section-kicker">
+                    Cloud examples
+                </span>
+
+                <h2 id="providers-title"
+                    class="fw-bold mt-2">
+                    AWS, Azure and Google Cloud
+                </h2>
+
+                <div class="row g-4 mt-1">
+
+                    <!-- AWS -->
+
+                    <div class="col-xl-4">
+
+                        <article class="cloud-cert-card h-100">
+
+                            <div class="cloud-provider-heading aws-heading">
+
+                                <span class="cloud-provider-mark">
+                                    AWS
+                                </span>
+
+                                <div>
+                                    <h3>
+                                        AWS Certificate Manager
+                                    </h3>
+
+                                    <span>
+                                        ACM
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <ul class="crypto-check-list mt-4">
+
+                                <li>
+                                    Provisions public and private
+                                    certificates.
+                                </li>
+
+                                <li>
+                                    Supports managed renewal for eligible
+                                    Amazon-issued certificates.
+                                </li>
+
+                                <li>
+                                    DNS validation enables automated
+                                    renewal when validation records remain
+                                    available.
+                                </li>
+
+                                <li>
+                                    Integrates with services such as
+                                    Elastic Load Balancing and
+                                    CloudFront.
+                                </li>
+
+                                <li>
+                                    The managed endpoint can begin
+                                    serving the renewed certificate
+                                    without manual server installation.
+                                </li>
+
+                            </ul>
+
+                            <div class="cloud-flow-mini">
+
+                                <span>
+                                    Route 53 / DNS
+                                </span>
+
+                                <b>→</b>
+
+                                <span>
+                                    ACM
+                                </span>
+
+                                <b>→</b>
+
+                                <span>
+                                    ALB / CloudFront
+                                </span>
+
+                            </div>
+
+                            <a class="btn btn-outline-primary mt-4"
+                               href="https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                AWS managed renewal documentation
+                            </a>
+
+                        </article>
+
+                    </div>
+
+                    <!-- Azure -->
+
+                    <div class="col-xl-4">
+
+                        <article class="cloud-cert-card h-100">
+
+                            <div class="cloud-provider-heading azure-heading">
+
+                                <span class="cloud-provider-mark">
+                                    AZ
+                                </span>
+
+                                <div>
+                                    <h3>
+                                        Azure Managed Certificates
+                                    </h3>
+
+                                    <span>
+                                        App Service and Key Vault
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <ul class="crypto-check-list mt-4">
+
+                                <li>
+                                    Free App Service managed certificates
+                                    are issued and renewed by Azure when
+                                    prerequisites remain valid.
+                                </li>
+
+                                <li>
+                                    Renewed bindings are updated by App
+                                    Service.
+                                </li>
+
+                                <li>
+                                    App Service certificates may be
+                                    maintained in Azure Key Vault.
+                                </li>
+
+                                <li>
+                                    Certificates imported from Key Vault
+                                    can be synchronized to App Service.
+                                </li>
+
+                                <li>
+                                    Domain validation and public
+                                    reachability requirements must
+                                    continue to be satisfied.
+                                </li>
+
+                            </ul>
+
+                            <div class="cloud-flow-mini">
+
+                                <span>
+                                    Domain Validation
+                                </span>
+
+                                <b>→</b>
+
+                                <span>
+                                    Key Vault
+                                </span>
+
+                                <b>→</b>
+
+                                <span>
+                                    App Service Binding
+                                </span>
+
+                            </div>
+
+                            <a class="btn btn-outline-primary mt-4"
+                               href="https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Azure certificate documentation
+                            </a>
+
+                        </article>
+
+                    </div>
+
+                    <!-- Google Cloud -->
+
+                    <div class="col-xl-4">
+
+                        <article class="cloud-cert-card h-100">
+
+                            <div class="cloud-provider-heading gcp-heading">
+
+                                <span class="cloud-provider-mark">
+                                    GCP
+                                </span>
+
+                                <div>
+                                    <h3>
+                                        Google Certificate Manager
+                                    </h3>
+
+                                    <span>
+                                        Google-managed certificates
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <ul class="crypto-check-list mt-4">
+
+                                <li>
+                                    Obtains and manages Google-managed
+                                    TLS certificates.
+                                </li>
+
+                                <li>
+                                    Supports load-balancer or DNS-based
+                                    domain authorization.
+                                </li>
+
+                                <li>
+                                    Automatically renews Google-managed
+                                    certificates.
+                                </li>
+
+                                <li>
+                                    Uses a freshly generated private key
+                                    when a new or renewed managed
+                                    certificate is issued.
+                                </li>
+
+                                <li>
+                                    Certificate maps associate
+                                    certificates with hostnames and load
+                                    balancer target proxies.
+                                </li>
+
+                            </ul>
+
+                            <div class="cloud-flow-mini">
+
+                                <span>
+                                    DNS Authorization
+                                </span>
+
+                                <b>→</b>
+
+                                <span>
+                                    Certificate Manager
+                                </span>
+
+                                <b>→</b>
+
+                                <span>
+                                    HTTPS Load Balancer
+                                </span>
+
+                            </div>
+
+                            <a class="btn btn-outline-primary mt-4"
+                               href="https://cloud.google.com/certificate-manager/docs/core-components"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Google Certificate Manager documentation
+                            </a>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Responsibility table -->
+
+            <section class="mt-5"
+                     aria-labelledby="responsibility-title">
+
+                <span class="section-kicker">
+                    Shared responsibility
+                </span>
+
+                <h2 id="responsibility-title"
+                    class="fw-bold mt-2">
+                    Managed does not mean zero governance
+                </h2>
+
+                <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+                    <table class="table table-hover align-middle mb-0 bg-white">
+
+                        <thead class="table-primary">
+
+                        <tr>
+                            <th>Cloud provider typically manages</th>
+                            <th>Customer must still manage</th>
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr>
+                            <td>
+                                CA integration and certificate issuance
+                            </td>
+
+                            <td>
+                                Correct domain ownership and DNS
+                                configuration
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Renewal scheduling
+                            </td>
+
+                            <td>
+                                Keeping validation records and endpoints
+                                available
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Private-key protection for managed
+                                services
+                            </td>
+
+                            <td>
+                                IAM permissions and separation of duties
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Binding replacement on integrated
+                                endpoints
+                            </td>
+
+                            <td>
+                                Confirming every production endpoint
+                                actually uses the managed certificate
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Platform renewal events and service
+                                health
+                            </td>
+
+                            <td>
+                                Alerting, inventory, compliance evidence,
+                                and incident response
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                Normal automated rotation
+                            </td>
+
+                            <td>
+                                Emergency rotation after private-key
+                                compromise
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <div class="alert alert-danger border-0 shadow-sm mt-5 mb-0">
+
+                <strong>
+                    Operational warning:
+                </strong>
+
+                A renewed certificate is useful only when the new
+                certificate is deployed to every active endpoint.
+
+                Exported certificates, unmanaged virtual machines,
+                external appliances, Kubernetes secrets, legacy proxies,
+                and copied PFX files may require separate automation.
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- MISCONCEPTIONS                                                -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="misconceptions-title">
+
+        <span class="section-kicker">
+            Knowledge check
+        </span>
+
+        <h2 id="misconceptions-title"
+            class="fw-bold mt-2">
+            Common misconceptions
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-3"
+             id="cryptoMisconceptionsAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#misconceptionOne"
+                            aria-expanded="true"
+                            aria-controls="misconceptionOne">
+
+                        Does HTTPS mean the web application itself is
+                        secure?
+                    </button>
+
+                </h3>
+
+                <div id="misconceptionOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#cryptoMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No. HTTPS protects network communication and
+                        authenticates the TLS endpoint.
+
+                        It does not automatically fix SQL injection,
+                        broken access control, insecure code, excessive
+                        permissions, weak session management, or exposed
+                        application secrets.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#misconceptionTwo"
+                            aria-expanded="false"
+                            aria-controls="misconceptionTwo">
+
+                        Is the private key contained in the certificate?
+                    </button>
+
+                </h3>
+
+                <div id="misconceptionTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#cryptoMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No. The certificate contains the public key and
+                        identity-related metadata.
+
+                        The matching private key must remain protected
+                        separately.
+
+                        A PFX or PKCS#12 bundle may package a certificate
+                        and private key together, but the X.509
+                        certificate itself does not expose the private
+                        key.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#misconceptionThree"
+                            aria-expanded="false"
+                            aria-controls="misconceptionThree">
+
+                        Does TLS use asymmetric encryption for the entire
+                        web session?
+                    </button>
+
+                </h3>
+
+                <div id="misconceptionThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#cryptoMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No. Public-key cryptography authenticates the
+                        handshake and supports secure key establishment.
+
+                        The bulk HTTP traffic is then protected using
+                        efficient symmetric encryption.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#misconceptionFour"
+                            aria-expanded="false"
+                            aria-controls="misconceptionFour">
+
+                        Is a Keycloak token-signing certificate the same
+                        as its HTTPS certificate?
+                    </button>
+
+                </h3>
+
+                <div id="misconceptionFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#cryptoMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No.
+
+                        The HTTPS certificate authenticates the network
+                        endpoint and protects the TLS connection.
+
+                        The Keycloak realm signing key signs JWT tokens
+                        so applications can validate token integrity and
+                        issuer authenticity.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#misconceptionFive"
+                            aria-expanded="false"
+                            aria-controls="misconceptionFive">
+
+                        Does automatic renewal remove the need for
+                        certificate monitoring?
+                    </button>
+
+                </h3>
+
+                <div id="misconceptionFive"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#cryptoMisconceptionsAccordion">
+
+                    <div class="accordion-body">
+
+                        No. Renewal can fail because of DNS changes,
+                        inaccessible validation endpoints, missing
+                        permissions, unsupported network configurations,
+                        certificate-authority restrictions, or unmanaged
+                        copies.
+
+                        Inventory, alerts, ownership, expiration
+                        reporting, and emergency-rotation procedures are
+                        still required.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- REFERENCES                                                    -->
+    <!-- ============================================================= -->
+
+    <section class="reference-panel mt-5">
+
+        <span class="section-kicker">
+            Primary references
+        </span>
+
+        <h2 class="h4 fw-bold mt-2">
+            Standards and provider documentation
+        </h2>
+
+        <ul class="mb-0">
+
+            <li>
+                <a href="https://www.rfc-editor.org/rfc/rfc8446"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    RFC 8446 — The Transport Layer Security Protocol
+                    Version 1.3
+                </a>
+            </li>
+
+            <li>
+                <a href="https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    AWS Certificate Manager — Managed certificate
+                    renewal
+                </a>
+            </li>
+
+            <li>
+                <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Azure App Service — TLS certificates and managed
+                    certificates
+                </a>
+            </li>
+
+            <li>
+                <a href="https://learn.microsoft.com/en-us/azure/app-service/app-service-managed-certificate-changes-july-2025"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Azure App Service Managed Certificate renewal
+                    requirements
+                </a>
+            </li>
+
+            <li>
+                <a href="https://cloud.google.com/certificate-manager/docs/core-components"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Google Cloud Certificate Manager — Core components
+                </a>
+            </li>
+
+        </ul>
+
+    </section>
+    <!-- ============================================================= -->
+    <!-- PKI AT WORK VISUAL DIAGRAM                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="pki-visual-title">
+
+        <div class="pki-visual-section">
+
+            <div class="text-center mb-4">
+
+            <span class="section-kicker">
+                Architecture Visualization
+            </span>
+
+                <h2 id="pki-visual-title"
+                    class="fw-bold mt-2">
+                    PKI at Work: TLS Between a Browser and Web Server
+                </h2>
+
+                <p class="text-secondary mx-auto pki-visual-description">
+                    This diagram brings the complete process together:
+                    the certificate chain of trust, browser trust store,
+                    server public and private keys, digital signatures,
+                    TLS handshake, shared session keys, and encrypted
+                    HTTPS communication.
+                </p>
+
+            </div>
+
+            <div class="card border-0 shadow-lg overflow-hidden">
+
+                <div class="card-header pki-image-card-header">
+
+                    <div>
+                        <strong>
+                            PKI and TLS Architecture Diagram
+                        </strong>
+
+                        <div class="small opacity-75">
+                            Select the image to view it in a larger window
+                        </div>
+                    </div>
+
+                    <span class="badge rounded-pill text-bg-light text-primary">
+                    Browser ↔ Web Server
+                </span>
+
+                </div>
+
+                <div class="card-body p-2 p-lg-3 bg-white text-center">
+
+                    <img th:src="@{/images/pki-1.png}"
+                         src="/images/pki-1.png"
+                         class="img-fluid pki-training-image"
+                         alt="PKI at work showing the TLS handshake, certificate chain of trust, browser trust store, server certificate, public key, private key, digital signatures, shared session keys and encrypted HTTPS traffic"
+                         role="button"
+                         tabindex="0"
+                         data-bs-toggle="modal"
+                         data-bs-target="#pkiImageModal">
+
+                </div>
+
+                <div class="card-footer bg-light border-0 p-3">
+
+                    <div class="row g-3 text-center">
+
+                        <div class="col-md-4">
+                            <div class="pki-outcome-item">
+
+                                <strong>
+                                    Authentication
+                                </strong>
+
+                                <span>
+                                The browser verifies the identity of the
+                                web server.
+                            </span>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="pki-outcome-item">
+
+                                <strong>
+                                    Integrity
+                                </strong>
+
+                                <span>
+                                TLS detects unauthorized changes to data
+                                in transit.
+                            </span>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="pki-outcome-item">
+
+                                <strong>
+                                    Confidentiality
+                                </strong>
+
+                                <span>
+                                HTTPS traffic is encrypted using derived
+                                symmetric session keys.
+                            </span>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+                <strong>
+                    Key training takeaway:
+                </strong>
+
+                The server certificate contains the
+                <strong>public key</strong>, while the matching
+                <strong>private key stays protected on the server</strong>.
+
+                The browser validates the certificate chain and the server
+                proves possession of the private key before encrypted HTTPS
+                communication begins.
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FULL-SCREEN PKI IMAGE MODAL                                   -->
+    <!-- ============================================================= -->
+
+    <div class="modal fade"
+         id="pkiImageModal"
+         tabindex="-1"
+         aria-labelledby="pkiImageModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-fullscreen">
+
+            <div class="modal-content bg-dark">
+
+                <div class="modal-header border-secondary text-white">
+
+                    <div>
+                        <h2 class="modal-title fs-5"
+                            id="pkiImageModalLabel">
+                            PKI at Work: TLS Between Browser and Web Server
+                        </h2>
+
+                        <div class="small text-white-50">
+                            Use browser zoom or scroll horizontally to inspect
+                            the detailed architecture.
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-0 p-md-3 pki-image-modal-body">
+
+                    <img th:src="@{/images/pki-1.png}"
+                         src="/images/pki-1.png"
+                         class="pki-modal-image"
+                         alt="Expanded PKI and TLS architecture diagram">
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            data-bs-dismiss="modal">
+                        Close Diagram
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const result = document.getElementById("encryptionViewResult");
+        const strangerButton =
+            document.getElementById("showStrangerViewButton");
+        const authorizedButton =
+            document.getElementById("showAuthorizedViewButton");
+        const plaintextCard =
+            document.getElementById("demoPlaintextCard");
+        const ciphertextCard =
+            document.getElementById("demoCiphertextCard");
+
+        if (!result ||
+            !strangerButton ||
+            !authorizedButton ||
+            !plaintextCard ||
+            !ciphertextCard) {
+            return;
+        }
+
+        strangerButton.addEventListener("click", function () {
+            result.classList.remove("authorized-view");
+            result.classList.add("stranger-view");
+
+            result.querySelector(".view-result-icon").textContent = "🔒";
+
+            result.querySelector("strong").textContent =
+                "Stranger's view";
+
+            result.querySelector("p").textContent =
+                "8F A2 71 C9 3D 5B E4 10 6A 91 CC 47 2E B8 F5 03 — " +
+                "the original salary value is hidden.";
+
+            ciphertextCard.classList.add("shadow-lg");
+            plaintextCard.classList.remove("shadow-lg");
+        });
+
+        authorizedButton.addEventListener("click", function () {
+            result.classList.remove("stranger-view");
+            result.classList.add("authorized-view");
+
+            result.querySelector(".view-result-icon").textContent = "🔓";
+
+            result.querySelector("strong").textContent =
+                "Authorized recipient's view";
+
+            result.querySelector("p").textContent =
+                "Employee salary: $125,000 — the trusted recipient " +
+                "used the correct key to recover the plaintext.";
+
+            plaintextCard.classList.add("shadow-lg");
+            ciphertextCard.classList.remove("shadow-lg");
+        });
+    });
+</script>
+
+</body>
+</html>

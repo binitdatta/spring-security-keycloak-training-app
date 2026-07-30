@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<nav th:fragment="navbar"
+     class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+
+    <div class="container-fluid px-lg-4">
+
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold"
+           th:href="@{/}">
+            <span class="brand-mark">S</span>
+            <span>Spring Security Lab</span>
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item"
+                    sec:authorize="isAuthenticated()">
+
+                    <a class="nav-link" th:href="@{/customers}">
+                        Customers
+                    </a>
+                </li>
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        Training
+                    </a>
+
+                    <ul class="dropdown-menu shadow border-0">
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training}">
+                                Training Center
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/career-capital}">
+                                Career Capital &amp; Reusable Skills
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/cryptography-pki-tls}">
+                                Cryptography, PKI &amp; TLS
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/tokens-claims}">
+                                JWT Tokens &amp; Claims
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/authentication}">
+                                Authentication &amp; Authorization
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/filter-chain}">
+                                Security Filter Chains
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/application-yml}">
+                                application.yml
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/oauth2-oidc}">
+                                OAuth2, OIDC &amp; PKCE
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/security-configuration-code}">
+                                Security Configuration Internals
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/http-login-logout}">
+                                Login &amp; Logout HTTP Calls
+                            </a>
+                        </li>
+
+                        <li sec:authorize="isAuthenticated()">
+                            <a class="dropdown-item"
+                               th:href="@{/training/client-credentials}">
+                                Client Credentials Demo
+                            </a>
+                        </li>
+
+                        <li sec:authorize="isAuthenticated()">
+                            <a class="dropdown-item"
+                               th:href="@{/training/security-context}">
+                                SecurityContext Inspector
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/training/global-dns}">
+                                Global DNS Resolution
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3 text-white">
+
+                <div sec:authorize="isAuthenticated()"
+                     class="text-end d-none d-md-block">
+
+                    <div class="small opacity-75">
+                        Signed in as
+                    </div>
+
+                    <div class="fw-semibold"
+                         th:text="${displayUsername}">
+                        username
+                    </div>
+                </div>
+
+                <span sec:authorize="isAuthenticated()"
+                      class="user-avatar"
+                      th:text="${#strings.toUpperCase(
+                          #strings.substring(displayUsername,0,1))}">
+                    U
+                </span>
+
+                <a sec:authorize="isAnonymous()"
+                   class="btn btn-light text-primary fw-semibold"
+                   th:href="@{/oauth2/authorization/keycloak}">
+                    Login
+                </a>
+
+                <form sec:authorize="isAuthenticated()"
+                      th:action="@{/logout}"
+                      method="post"
+                      class="m-0">
+
+                    <button class="btn btn-outline-light fw-semibold"
+                            type="submit">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>

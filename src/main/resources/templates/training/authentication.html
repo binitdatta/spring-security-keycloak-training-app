@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Authentication & Authorization | Training</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container py-5 flex-grow-1">
+    <div class="module-header">
+        <span class="module-number">Module 1</span><h1>Authentication and Authorization</h1>
+        <p>Authentication establishes who the caller is. Authorization decides what that authenticated caller may do.</p>
+    </div>
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4">
+            <span class="badge text-bg-primary mb-3">Authentication</span><h2 class="h4 fw-bold">“Who are you?”</h2>
+            <p>Keycloak verifies the user, completes the OIDC protocol, and returns signed tokens. Spring Security validates the protocol response and creates an authenticated principal in the SecurityContext.</p>
+            <ul class="training-list"><li>Username and password are entered only at Keycloak.</li><li>The application receives tokens, not the user's password.</li><li>The ID token carries identity claims for the signed-in session.</li></ul>
+        </div></div></div>
+        <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4">
+            <span class="badge text-bg-success mb-3">Authorization</span><h2 class="h4 fw-bold">“What may you do?”</h2>
+            <p>Realm roles from Keycloak are converted into Spring authorities such as <code>ROLE_USER</code>, <code>ROLE_ADMIN</code>, and <code>ROLE_API_CLIENT</code>.</p>
+            <ul class="training-list"><li><code>user</code>: read customer data.</li><li><code>admin</code>: create, update, and delete.</li><li><code>api_client</code>: service-account read access.</li></ul>
+        </div></div></div>
+    </div>
+    <div class="card border-0 shadow-sm mt-4"><div class="card-body p-4 p-lg-5">
+        <h2 class="h4 fw-bold">Live comparison</h2>
+        <div class="table-responsive"><table class="table align-middle mt-3"><thead class="table-primary"><tr><th>Caller</th><th>Credential</th><th>Spring principal</th><th>Allowed operation</th></tr></thead><tbody>
+        <tr><td>Alice</td><td>OIDC browser login</td><td><code>OidcUser</code></td><td>Read customers</td></tr>
+        <tr><td>Admin user</td><td>OIDC browser login</td><td><code>OidcUser</code> + ROLE_ADMIN</td><td>Full customer CRUD</td></tr>
+        <tr><td>Service client</td><td>Client ID + secret</td><td><code>JwtAuthenticationToken</code></td><td>GET customer API</td></tr>
+        <tr><td>Anonymous browser</td><td>None</td><td>AnonymousAuthenticationToken</td><td>Public home and training pages only</td></tr>
+        </tbody></table></div>
+    </div>
+    <div class="alert alert-primary mt-4"><strong>Teaching checkpoint:</strong> A valid token proves authentication, but endpoint access still depends on the authorities mapped from token claims.</div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

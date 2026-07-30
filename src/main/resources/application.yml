@@ -1,0 +1,63 @@
+server:
+  port: ${SERVER_PORT:8089}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: spring-security-keycloak-training
+
+  datasource:
+    url: jdbc:hsqldb:mem:customerdb
+    username: sa
+    password:
+    driver-class-name: org.hsqldb.jdbc.JDBCDriver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+
+  thymeleaf:
+    cache: false
+
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/spring-security-training}
+            user-name-attribute: preferred_username
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: ${KEYCLOAK_WEB_CLIENT_ID:spring-security-training-web}
+            client-authentication-method: none
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email,roles
+            client-name: Keycloak PKCE Login
+          keycloak-service:
+            provider: keycloak
+            client-id: ${KEYCLOAK_SERVICE_CLIENT_ID:spring-security-training-service}
+            client-secret: ${KEYCLOAK_SERVICE_CLIENT_SECRET:training-service-secret-change-me}
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: client_credentials
+            client-name: Keycloak Service Account
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/spring-security-training}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8080/realms/spring-security-training/protocol/openid-connect/certs}
+
+app:
+  api-base-url: ${APP_API_BASE_URL:http://localhost:8089}
+  security:
+    client-registration-id: keycloak-service
+
+logging:
+  level:
+    org.springframework.security: ${SPRING_SECURITY_LOG_LEVEL:DEBUG}
+    org.springframework.web.client: DEBUG

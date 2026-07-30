@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Customers | Spring Security Lab</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container py-4 py-lg-5 flex-grow-1">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="section-kicker">SECURED BUSINESS APPLICATION</span>
+            <h1 class="h2 fw-bold mb-1">Customer Management</h1>
+            <p class="text-secondary mb-0">Authenticated users can read. Only administrators can create, edit, or delete.</p>
+        </div>
+        <a sec:authorize="hasRole('ADMIN')" class="btn btn-primary btn-lg" th:href="@{/customers/new}">Create Customer</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success shadow-sm" th:text="${successMessage}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card"><span>Total records</span><strong th:text="${#lists.size(customers)}">0</strong></div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card"><span>Signed-in user</span><strong th:text="${displayUsername}">user</strong></div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card"><span>Mapped roles</span><strong th:text="${#strings.listJoin(currentRoles, ', ')}">ROLE_USER</strong></div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 p-4 d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="h5 fw-bold mb-1">HSQLDB Customer Table</h2>
+                <span class="small text-secondary">Data is recreated whenever the application restarts.</span>
+            </div>
+            <span class="badge text-bg-primary rounded-pill">Protected UI</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary">
+                <tr>
+                    <th>ID</th><th>Customer #</th><th>Name</th><th>Email</th><th>Company</th><th>Status</th>
+                    <th sec:authorize="hasRole('ADMIN')" class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="customer : ${customers}">
+                    <td th:text="${customer.id}">1</td>
+                    <td><span class="fw-semibold text-primary" th:text="${customer.customerNumber}">CUST-1001</span></td>
+                    <td th:text="${customer.firstName + ' ' + customer.lastName}">Name</td>
+                    <td th:text="${customer.email}">email</td>
+                    <td th:text="${customer.company}">company</td>
+                    <td><span class="badge" th:classappend="${customer.status.name() == 'ACTIVE'} ? ' text-bg-success' : ' text-bg-secondary'" th:text="${customer.status}">ACTIVE</span></td>
+                    <td sec:authorize="hasRole('ADMIN')" class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/customers/{id}/edit(id=${customer.id})}">Edit</a>
+                        <form th:action="@{/customers/{id}/delete(id=${customer.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this customer?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4 mb-0">
+        <strong>API equivalent:</strong> obtain a Keycloak access token, then call <code>GET /api/customers</code> with an <code>Authorization: Bearer</code> header.
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

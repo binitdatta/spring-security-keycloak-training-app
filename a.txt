@@ -1,0 +1,31 @@
+Organizations are facing a difficult challenge: how do we move Agentic AI use cases from experimentation into production—securely, responsibly, and cost-effectively?
+
+Senior leaders are being asked to make complex decisions around:
+
+• Protection of intellectual property and sensitive enterprise data
+• Cost of AI infrastructure and compute
+• Cost of invoking large language models at scale
+• Selection of the right LLM for each business use case
+• Identity, access control, governance, and regulatory compliance
+• Business value, operational risk, and long-term sustainability
+
+These questions cannot be answered by evaluating the AI model alone. Every use case requires a comprehensive review across business, architecture, cybersecurity, data protection, cost, legal, compliance, and operational readiness.
+
+To address this challenge, we introduced an organization-wide 360-Degree Agentic AI Use Case Review, powered by Anthropic, to help teams evaluate AI initiatives consistently before they advance toward production.
+
+The objective is not to slow innovation. It is to ensure that innovation is secure, financially sustainable, enterprise-ready, and aligned with measurable business value.
+
+Learn more about the approach here:
+
+https://www.linkedin.com/feed/update/urn:li:activity:7486794515455045632/
+
+
+This is where Retrieval-Augmented Generation (RAG) helps.
+
+Organizations can keep documents and vector databases within their governed environment. Documents are parsed, divided into overlapping chunks, converted into embeddings, and stored for semantic search.
+
+When a user asks a question, relevant content is retrieved and added to the prompt before the LLM is invoked—similar to an open-book examination.
+
+However, transactional use cases such as order cancellation do not require a vector database. The AI agent should call secured enterprise APIs, while RAG may be used only to retrieve supporting policies or instructions.
+
+RAG provides knowledge. APIs execute transactions.

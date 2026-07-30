@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Career Capital and Reusable IT Skills | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="career-hero">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-8">
+
+                <span class="module-number">
+                    Module 8
+                </span>
+
+                <span class="career-eyebrow">
+                    Professional Motivation
+                </span>
+
+                <h1 class="display-4 fw-bold mt-3">
+                    Build Skills That Travel Across Companies,
+                    Countries, Industries and Decades
+                </h1>
+
+                <p class="lead mt-4 mb-0">
+                    Technologies change. Products are renamed.
+                    Employers reorganize. Industries evolve.
+
+                    But professionals who understand reusable foundations
+                    such as HTTP, Linux, databases, cloud, cryptography,
+                    TLS, OAuth2, OpenID Connect, identity, APIs and
+                    secure software architecture can repeatedly apply
+                    those skills to new platforms and business problems.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="career-hero-card">
+
+                    <span class="career-hero-card-label">
+                        The Central Idea
+                    </span>
+
+                    <h2>
+                        Do not train only for one job.
+                    </h2>
+
+                    <p>
+                        Build professional capabilities that can survive
+                        changes in employers, tools, economic cycles and
+                        geographic location.
+                    </p>
+
+                    <div class="career-hero-equation">
+
+                        <span>
+                            Reusable Skills
+                        </span>
+
+                        <b>+</b>
+
+                        <span>
+                            Business Understanding
+                        </span>
+
+                        <b>+</b>
+
+                        <span>
+                            Continuous Learning
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- OPENING MESSAGE                                               -->
+    <!-- ============================================================= -->
+
+    <section class="career-opening-message mt-5">
+
+        <div class="career-quote-mark">
+            “
+        </div>
+
+        <div>
+
+            <h2 class="h3 fw-bold">
+                Your most valuable long-term asset may be the
+                professional capability you carry with you.
+            </h2>
+
+            <p class="mb-0">
+                A company may own its software, buildings, products,
+                customer contracts and intellectual property.
+
+                You own the knowledge, judgment, discipline,
+                architecture experience and problem-solving ability
+                that you continue to develop throughout your career.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- GLOBAL REACH                                                  -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="global-reach-title">
+
+        <span class="section-kicker">
+            Global Portability
+        </span>
+
+        <h2 id="global-reach-title"
+            class="fw-bold mt-2">
+            The same foundations support digital systems around the world
+        </h2>
+
+        <p class="text-secondary">
+            Implementation details, regulations, languages and business
+            practices differ by region. However, the technical
+            foundations used to build secure web applications, APIs,
+            cloud platforms and enterprise systems are globally reused.
+        </p>
+
+        <div class="global-region-grid mt-4">
+
+            <article class="global-region-card">
+
+                <span class="region-code">
+                    NA
+                </span>
+
+                <h3>
+                    North America
+                </h3>
+
+                <p>
+                    United States, Canada and Mexico
+                </p>
+
+                <div class="region-skills">
+                    Cloud platforms · APIs · IAM · SaaS · Cybersecurity
+                </div>
+
+            </article>
+
+            <article class="global-region-card">
+
+                <span class="region-code">
+                    EU
+                </span>
+
+                <h3>
+                    Europe
+                </h3>
+
+                <p>
+                    European Union, United Kingdom and neighboring markets
+                </p>
+
+                <div class="region-skills">
+                    Privacy · Identity · Banking · Manufacturing · Cloud
+                </div>
+
+            </article>
+
+            <article class="global-region-card">
+
+                <span class="region-code">
+                    AS
+                </span>
+
+                <h3>
+                    Asia
+                </h3>
+
+                <p>
+                    Large technology, manufacturing and digital-service markets
+                </p>
+
+                <div class="region-skills">
+                    Scale · Mobile · E-commerce · Supply chain · Platforms
+                </div>
+
+            </article>
+
+            <article class="global-region-card">
+
+                <span class="region-code">
+                    LA
+                </span>
+
+                <h3>
+                    Latin America
+                </h3>
+
+                <p>
+                    Expanding financial, retail, logistics and cloud ecosystems
+                </p>
+
+                <div class="region-skills">
+                    FinTech · APIs · Retail · Security · Integration
+                </div>
+
+            </article>
+
+            <article class="global-region-card">
+
+                <span class="region-code">
+                    AU
+                </span>
+
+                <h3>
+                    Australia and Oceania
+                </h3>
+
+                <p>
+                    Advanced banking, government, healthcare and cloud markets
+                </p>
+
+                <div class="region-skills">
+                    IAM · Compliance · Cloud · APIs · Data platforms
+                </div>
+
+            </article>
+
+            <article class="global-region-card global-region-summary">
+
+                <span class="region-code">
+                    GL
+                </span>
+
+                <h3>
+                    Global Digital Economy
+                </h3>
+
+                <p>
+                    Different locations, similar technical foundations
+                </p>
+
+                <div class="region-skills">
+                    HTTP · TLS · OAuth2 · SQL · Linux · Cloud · Messaging
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FORTUNE 500 AND INDUSTRIES                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="industries-title">
+
+        <span class="section-kicker">
+            Enterprise Applicability
+        </span>
+
+        <h2 id="industries-title"
+            class="fw-bold mt-2">
+            Reusable skills apply across major business verticals
+        </h2>
+
+        <div class="enterprise-callout mt-4">
+
+            <div class="enterprise-callout-number">
+                500
+            </div>
+
+            <div>
+
+                <h3>
+                    Large enterprises do not run on one technology
+                    or one business function.
+                </h3>
+
+                <p class="mb-0">
+                    Major corporations operate web applications,
+                    mobile channels, APIs, databases, identity systems,
+                    analytics platforms, cloud services, supply chains,
+                    financial controls and cybersecurity programs.
+
+                    Professionals who understand the foundations can
+                    contribute across many of these environments.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="industry-grid mt-4">
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    01
+                </span>
+
+                <h3>
+                    Banking and Financial Services
+                </h3>
+
+                <p>
+                    Customer authentication, transaction APIs, fraud
+                    controls, encryption, auditability and regulatory
+                    compliance.
+                </p>
+
+                <div class="industry-foundations">
+                    OAuth2 · OIDC · TLS · PKI · APIs · Databases
+                </div>
+
+            </article>
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    02
+                </span>
+
+                <h3>
+                    Retail and E-commerce
+                </h3>
+
+                <p>
+                    Product catalogs, customer accounts, checkout,
+                    payments, orders, inventory and recommendation
+                    platforms.
+                </p>
+
+                <div class="industry-foundations">
+                    HTTP · APIs · IAM · SQL · Search · Cloud
+                </div>
+
+            </article>
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    03
+                </span>
+
+                <h3>
+                    Healthcare
+                </h3>
+
+                <p>
+                    Patient portals, clinical integrations, identity,
+                    access control, data protection and secure APIs.
+                </p>
+
+                <div class="industry-foundations">
+                    RBAC · Encryption · APIs · Audit · Privacy · Cloud
+                </div>
+
+            </article>
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    04
+                </span>
+
+                <h3>
+                    Manufacturing
+                </h3>
+
+                <p>
+                    ERP, procurement, production, quality control,
+                    warehouse operations, IoT and supplier integration.
+                </p>
+
+                <div class="industry-foundations">
+                    SQL · Messaging · APIs · Linux · Cloud · Security
+                </div>
+
+            </article>
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    05
+                </span>
+
+                <h3>
+                    Telecommunications
+                </h3>
+
+                <p>
+                    Customer platforms, network operations, billing,
+                    provisioning, identity and high-volume event
+                    processing.
+                </p>
+
+                <div class="industry-foundations">
+                    APIs · Messaging · IAM · Scale · Linux · Observability
+                </div>
+
+            </article>
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    06
+                </span>
+
+                <h3>
+                    Transportation and Logistics
+                </h3>
+
+                <p>
+                    Shipment tracking, routing, warehouse systems,
+                    customs integration, partner APIs and control towers.
+                </p>
+
+                <div class="industry-foundations">
+                    Events · APIs · Cloud · Databases · IAM · Analytics
+                </div>
+
+            </article>
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    07
+                </span>
+
+                <h3>
+                    Government and Public Sector
+                </h3>
+
+                <p>
+                    Citizen services, secure identity, authorization,
+                    accessibility, audit, records and regulatory controls.
+                </p>
+
+                <div class="industry-foundations">
+                    PKI · IAM · Compliance · APIs · Encryption · Audit
+                </div>
+
+            </article>
+
+            <article class="industry-card">
+
+                <span class="industry-number">
+                    08
+                </span>
+
+                <h3>
+                    Technology and SaaS
+                </h3>
+
+                <p>
+                    Multi-tenant platforms, subscriptions, APIs,
+                    identity federation, observability and cloud-native
+                    operations.
+                </p>
+
+                <div class="industry-foundations">
+                    OAuth2 · OIDC · Cloud · APIs · Containers · Data
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- REUSABLE SKILLS PYRAMID                                       -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="skills-pyramid-title">
+
+        <span class="section-kicker">
+            Professional Foundation
+        </span>
+
+        <h2 id="skills-pyramid-title"
+            class="fw-bold mt-2">
+            Build upward from durable foundations
+        </h2>
+
+        <div class="skills-pyramid mt-4">
+
+            <div class="skills-layer skills-layer-top">
+
+                <span>
+                    Layer 5
+                </span>
+
+                <div>
+                    <strong>
+                        AI Agents, Agentic AI and Enterprise Automation
+                    </strong>
+
+                    <small>
+                        Powerful capabilities built on every layer below
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="skills-layer skills-layer-four">
+
+                <span>
+                    Layer 4
+                </span>
+
+                <div>
+                    <strong>
+                        Enterprise Architecture and Distributed Systems
+                    </strong>
+
+                    <small>
+                        APIs, messaging, event-driven design, resilience
+                        and observability
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="skills-layer skills-layer-three">
+
+                <span>
+                    Layer 3
+                </span>
+
+                <div>
+                    <strong>
+                        Identity, Cybersecurity and Trust
+                    </strong>
+
+                    <small>
+                        OAuth2, OIDC, SAML, RBAC, PKI, TLS, secrets and
+                        secure coding
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="skills-layer skills-layer-two">
+
+                <span>
+                    Layer 2
+                </span>
+
+                <div>
+                    <strong>
+                        Application and Data Engineering
+                    </strong>
+
+                    <small>
+                        Java, Python, REST APIs, SQL, databases, testing
+                        and integration
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="skills-layer skills-layer-foundation">
+
+                <span>
+                    Foundation
+                </span>
+
+                <div>
+                    <strong>
+                        HTTP, Linux, Networking, Cloud and Problem Solving
+                    </strong>
+
+                    <small>
+                        Durable concepts that support modern digital
+                        systems
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+            <strong>
+                Training principle:
+            </strong>
+
+            Advanced AI does not eliminate the need for foundational
+            knowledge. It increases the value of professionals who can
+            verify architecture, security, data flows, authorization,
+            reliability and business correctness.
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- CAREER CAPITAL ANALOGY                                        -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="career-capital-title">
+
+        <span class="section-kicker">
+            Career Capital
+        </span>
+
+        <h2 id="career-capital-title"
+            class="fw-bold mt-2">
+            Think of reusable knowledge as a long-term professional asset
+        </h2>
+
+        <p class="text-secondary">
+            This is a career-development analogy, not investment advice.
+            Financial assets and professional skills have different
+            risks and characteristics. The similarity is that both can
+            benefit from disciplined, long-term accumulation.
+        </p>
+
+        <div class="career-assets-layout mt-4">
+
+            <div class="career-assets-center">
+
+                <span class="career-assets-center-label">
+                    PRIMARY ENGINE
+                </span>
+
+                <h3>
+                    Professional Skills
+                </h3>
+
+                <p>
+                    Knowledge and judgment help a professional create
+                    value, earn income and build opportunities.
+                </p>
+
+                <div class="career-assets-center-output">
+                    Employment Income · Consulting · Leadership · Innovation
+                </div>
+
+            </div>
+
+            <article class="asset-card asset-stocks">
+
+                <span class="asset-code">
+                    S
+                </span>
+
+                <h3>
+                    Stocks
+                </h3>
+
+                <p>
+                    Participation in the growth and performance of
+                    companies.
+                </p>
+
+                <div class="asset-analogy">
+                    Comparable career behavior:
+                    learning technologies with expanding enterprise use.
+                </div>
+
+            </article>
+
+            <article class="asset-card asset-bonds">
+
+                <span class="asset-code">
+                    B
+                </span>
+
+                <h3>
+                    Bonds
+                </h3>
+
+                <p>
+                    Often associated with structured, predictable
+                    financial obligations.
+                </p>
+
+                <div class="asset-analogy">
+                    Comparable career behavior:
+                    building dependable foundational skills.
+                </div>
+
+            </article>
+
+            <article class="asset-card asset-real-estate">
+
+                <span class="asset-code">
+                    R
+                </span>
+
+                <h3>
+                    Real Estate
+                </h3>
+
+                <p>
+                    A durable asset that requires maintenance,
+                    improvement and long-term stewardship.
+                </p>
+
+                <div class="asset-analogy">
+                    Comparable career behavior:
+                    maintaining and modernizing a deep technical
+                    foundation.
+                </div>
+
+            </article>
+
+            <article class="asset-card asset-metals">
+
+                <span class="asset-code">
+                    M
+                </span>
+
+                <h3>
+                    Precious Metals
+                </h3>
+
+                <p>
+                    Often valued for scarcity, durability and a long
+                    historical role.
+                </p>
+
+                <div class="asset-analogy">
+                    Comparable career behavior:
+                    developing scarce expertise in security,
+                    architecture and complex enterprise systems.
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="career-income-cycle mt-4">
+
+            <div class="income-cycle-node">
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Build reusable skills
+                </strong>
+
+                <p>
+                    Learn deeply enough to explain, implement,
+                    troubleshoot and improve.
+                </p>
+
+            </div>
+
+            <div class="income-cycle-arrow">
+                →
+            </div>
+
+            <div class="income-cycle-node">
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Create business value
+                </strong>
+
+                <p>
+                    Solve security, integration, data, cloud and
+                    operational problems.
+                </p>
+
+            </div>
+
+            <div class="income-cycle-arrow">
+                →
+            </div>
+
+            <div class="income-cycle-node">
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Strengthen earning capacity
+                </strong>
+
+                <p>
+                    Increase employability, responsibility and
+                    professional options.
+                </p>
+
+            </div>
+
+            <div class="income-cycle-arrow">
+                →
+            </div>
+
+            <div class="income-cycle-node">
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Build financial resilience
+                </strong>
+
+                <p>
+                    Use healthy disposable income responsibly for
+                    savings and long-term goals.
+                </p>
+
+            </div>
+
+            <div class="income-cycle-arrow">
+                →
+            </div>
+
+            <div class="income-cycle-node">
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Reinvest in yourself
+                </strong>
+
+                <p>
+                    Continue learning, experimenting and building
+                    stronger professional capital.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- SKILLS PORTFOLIO                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="portfolio-title">
+
+        <span class="section-kicker">
+            Skills Portfolio
+        </span>
+
+        <h2 id="portfolio-title"
+            class="fw-bold mt-2">
+            Diversify your professional capabilities
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Skills category</th>
+                    <th>Examples</th>
+                    <th>Why it is reusable</th>
+                    <th>Evidence to build</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Web foundations
+                        </strong>
+                    </td>
+
+                    <td>
+                        HTTP, HTTPS, DNS, cookies, sessions, REST
+                    </td>
+
+                    <td>
+                        Almost every modern digital platform uses these
+                        concepts.
+                    </td>
+
+                    <td>
+                        Build and troubleshoot a complete web request
+                        flow.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Security and trust
+                        </strong>
+                    </td>
+
+                    <td>
+                        PKI, TLS, OAuth2, OIDC, SAML, RBAC
+                    </td>
+
+                    <td>
+                        Every enterprise must protect identities,
+                        applications and data.
+                    </td>
+
+                    <td>
+                        Secure an application with an external identity
+                        provider.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Application engineering
+                        </strong>
+                    </td>
+
+                    <td>
+                        Java, Spring Boot, Python, APIs, testing
+                    </td>
+
+                    <td>
+                        Business applications require dependable
+                        engineering regardless of industry.
+                    </td>
+
+                    <td>
+                        Build a UI, protected API and automated tests.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Data foundations
+                        </strong>
+                    </td>
+
+                    <td>
+                        SQL, relational design, transactions, analytics
+                    </td>
+
+                    <td>
+                        Enterprises depend on accurate, governed and
+                        accessible data.
+                    </td>
+
+                    <td>
+                        Design a normalized schema and analytical views.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Infrastructure
+                        </strong>
+                    </td>
+
+                    <td>
+                        Linux, containers, cloud, networking, automation
+                    </td>
+
+                    <td>
+                        Applications must run, scale, recover and be
+                        operated securely.
+                    </td>
+
+                    <td>
+                        Deploy an application through repeatable
+                        automation.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Integration
+                        </strong>
+                    </td>
+
+                    <td>
+                        Messaging, events, APIs, workflow orchestration
+                    </td>
+
+                    <td>
+                        Enterprise value often depends on connecting
+                        multiple systems.
+                    </td>
+
+                    <td>
+                        Build a workflow across APIs and event messages.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Business understanding
+                        </strong>
+                    </td>
+
+                    <td>
+                        Retail, banking, healthcare, manufacturing,
+                        supply chain
+                    </td>
+
+                    <td>
+                        Technical solutions succeed only when they solve
+                        real business problems.
+                    </td>
+
+                    <td>
+                        Model a realistic end-to-end business process.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            AI-enabled systems
+                        </strong>
+                    </td>
+
+                    <td>
+                        RAG, agents, guardrails, observability, cost
+                        control
+                    </td>
+
+                    <td>
+                        AI systems still depend on APIs, identity, data,
+                        security and infrastructure.
+                    </td>
+
+                    <td>
+                        Build an AI proof of concept on secure enterprise
+                        foundations.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- DECADES OF VALUE                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="decades-title">
+
+        <span class="section-kicker">
+            Long-Term Perspective
+        </span>
+
+        <h2 id="decades-title"
+            class="fw-bold mt-2">
+            Products change faster than principles
+        </h2>
+
+        <div class="decades-timeline mt-4">
+
+            <article class="decade-card">
+
+                <span class="decade-period">
+                    Earlier Enterprise Era
+                </span>
+
+                <h3>
+                    Mainframes, Client-Server and ERP
+                </h3>
+
+                <p>
+                    Databases, transactions, identity, networking and
+                    business-process integration were already essential.
+                </p>
+
+            </article>
+
+            <div class="decade-arrow">
+                →
+            </div>
+
+            <article class="decade-card">
+
+                <span class="decade-period">
+                    Web and SaaS Era
+                </span>
+
+                <h3>
+                    Browsers, HTTP, APIs and Federated Identity
+                </h3>
+
+                <p>
+                    The delivery model changed, but security, data,
+                    integration and reliability remained central.
+                </p>
+
+            </article>
+
+            <div class="decade-arrow">
+                →
+            </div>
+
+            <article class="decade-card">
+
+                <span class="decade-period">
+                    Cloud-Native Era
+                </span>
+
+                <h3>
+                    Containers, Managed Services and Global Scale
+                </h3>
+
+                <p>
+                    Infrastructure became programmable, but architecture,
+                    networking, IAM and observability became even more
+                    important.
+                </p>
+
+            </article>
+
+            <div class="decade-arrow">
+                →
+            </div>
+
+            <article class="decade-card">
+
+                <span class="decade-period">
+                    AI and Agentic Era
+                </span>
+
+                <h3>
+                    LLMs, Tools, Agents and Automated Workflows
+                </h3>
+
+                <p>
+                    AI introduces new capabilities, while continuing to
+                    depend on trusted identities, APIs, data and secure
+                    enterprise systems.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- PRACTICAL ROADMAP                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="roadmap-title">
+
+        <span class="section-kicker">
+            Action Plan
+        </span>
+
+        <h2 id="roadmap-title"
+            class="fw-bold mt-2">
+            A practical roadmap for a young IT professional
+        </h2>
+
+        <div class="career-roadmap mt-4">
+
+            <article class="career-roadmap-step">
+
+                <div class="roadmap-number">
+                    1
+                </div>
+
+                <div>
+
+                    <h3>
+                        Learn one foundation deeply
+                    </h3>
+
+                    <p>
+                        Do not stop at definitions. Trace the HTTP calls,
+                        inspect logs, decode tokens, query databases and
+                        understand failure conditions.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="career-roadmap-step">
+
+                <div class="roadmap-number">
+                    2
+                </div>
+
+                <div>
+
+                    <h3>
+                        Build a working proof of concept
+                    </h3>
+
+                    <p>
+                        Combine a UI, API, database, security,
+                        authentication, authorization and useful
+                        business workflow.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="career-roadmap-step">
+
+                <div class="roadmap-number">
+                    3
+                </div>
+
+                <div>
+
+                    <h3>
+                        Explain what happens internally
+                    </h3>
+
+                    <p>
+                        Strong professionals can explain filters,
+                        protocols, trust boundaries, tokens, database
+                        transactions and architecture—not only run code.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="career-roadmap-step">
+
+                <div class="roadmap-number">
+                    4
+                </div>
+
+                <div>
+
+                    <h3>
+                        Apply the same foundation to another industry
+                    </h3>
+
+                    <p>
+                        Rebuild the concept for banking, healthcare,
+                        retail, manufacturing or supply chain to prove
+                        that the skill is transferable.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="career-roadmap-step">
+
+                <div class="roadmap-number">
+                    5
+                </div>
+
+                <div>
+
+                    <h3>
+                        Publish evidence of your capability
+                    </h3>
+
+                    <p>
+                        Maintain a sanitized portfolio, architecture
+                        diagrams, videos, technical articles and clear
+                        project documentation.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="career-roadmap-step">
+
+                <div class="roadmap-number">
+                    6
+                </div>
+
+                <div>
+
+                    <h3>
+                        Repeat and compound
+                    </h3>
+
+                    <p>
+                        Every project should strengthen several earlier
+                        skills while adding one or two new capabilities.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- MINDSET ACCORDION                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="mindset-title">
+
+        <span class="section-kicker">
+            Career Mindset
+        </span>
+
+        <h2 id="mindset-title"
+            class="fw-bold mt-2">
+            Replace limiting assumptions with durable habits
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-4"
+             id="careerMindsetAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#careerMindsetOne"
+                            aria-expanded="true"
+                            aria-controls="careerMindsetOne">
+
+                        “I only need to learn the framework used by my
+                        current employer.”
+                    </button>
+
+                </h3>
+
+                <div id="careerMindsetOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#careerMindsetAccordion">
+
+                    <div class="accordion-body">
+
+                        Learn the framework, but also understand the
+                        underlying concepts it implements.
+
+                        Spring Security, .NET, Node.js, Python frameworks
+                        and cloud identity services all implement common
+                        ideas such as request filtering, authentication,
+                        authorization, sessions, tokens and trust.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#careerMindsetTwo"
+                            aria-expanded="false"
+                            aria-controls="careerMindsetTwo">
+
+                        “AI will make foundational knowledge unnecessary.”
+                    </button>
+
+                </h3>
+
+                <div id="careerMindsetTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#careerMindsetAccordion">
+
+                    <div class="accordion-body">
+
+                        AI can accelerate design, coding, testing and
+                        documentation. It can also produce insecure,
+                        incomplete or incorrect solutions.
+
+                        Foundational knowledge helps a professional ask
+                        better questions, validate the output and take
+                        responsibility for production results.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#careerMindsetThree"
+                            aria-expanded="false"
+                            aria-controls="careerMindsetThree">
+
+                        “A certificate is more important than a working
+                        project.”
+                    </button>
+
+                </h3>
+
+                <div id="careerMindsetThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#careerMindsetAccordion">
+
+                    <div class="accordion-body">
+
+                        Certifications may provide useful structure and
+                        evidence of study. A strong portfolio also shows
+                        that you can apply concepts, troubleshoot
+                        problems, make architecture decisions and explain
+                        tradeoffs.
+
+                        The strongest profile often combines both.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#careerMindsetFour"
+                            aria-expanded="false"
+                            aria-controls="careerMindsetFour">
+
+                        “My first job will determine my entire career.”
+                    </button>
+
+                </h3>
+
+                <div id="careerMindsetFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#careerMindsetAccordion">
+
+                    <div class="accordion-body">
+
+                        Early roles matter, but careers are built through
+                        repeated learning, projects, relationships,
+                        judgment and progressively larger responsibilities.
+
+                        Treat each role as a platform for building the next
+                        layer of professional capability.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL MESSAGE                                                 -->
+    <!-- ============================================================= -->
+
+    <section class="career-final-message mt-5">
+
+        <span class="career-final-label">
+            Your Career Is a Long-Term System
+        </span>
+
+        <h2 class="display-6 fw-bold mt-3">
+            Learn skills that remain useful after the product,
+            project and employer have changed.
+        </h2>
+
+        <p class="lead">
+            A durable career is not built from one programming language,
+            one cloud certification, one employer or one trend.
+
+            It is built from a growing system of reusable knowledge,
+            business understanding, communication, discipline,
+            architecture judgment and evidence of real execution.
+        </p>
+
+        <div class="career-final-principles">
+
+            <div>
+                <strong>
+                    Learn
+                </strong>
+
+                <span>
+                    Understand the foundation.
+                </span>
+            </div>
+
+            <div>
+                <strong>
+                    Build
+                </strong>
+
+                <span>
+                    Turn knowledge into working systems.
+                </span>
+            </div>
+
+            <div>
+                <strong>
+                    Explain
+                </strong>
+
+                <span>
+                    Make complex systems understandable.
+                </span>
+            </div>
+
+            <div>
+                <strong>
+                    Reuse
+                </strong>
+
+                <span>
+                    Apply the skill across industries.
+                </span>
+            </div>
+
+            <div>
+                <strong>
+                    Compound
+                </strong>
+
+                <span>
+                    Strengthen the portfolio every year.
+                </span>
+            </div>
+
+        </div>
+
+        <div class="career-final-statement">
+            Build professional capital that can travel with you.
+        </div>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

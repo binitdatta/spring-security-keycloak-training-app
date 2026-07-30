@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        JWT Tokens and Claims | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="token-hero mb-5">
+
+        <span class="module-number">
+            Module 7
+        </span>
+
+        <h1 class="display-5 fw-bold mt-3">
+            Access Tokens, ID Tokens, Refresh Tokens and JWT Claims
+        </h1>
+
+        <p class="lead mb-0">
+            Learn what each token is designed to do, who should receive
+            it, how Keycloak represents realm and client roles, and how
+            Spring Security uses claims to authenticate users and
+            authorize access.
+        </p>
+
+    </section>
+
+    <div class="alert alert-warning border-0 shadow-sm"
+         role="alert">
+
+        <strong>
+            Training data only:
+        </strong>
+
+        Every token payload on this page is synthetic. Never place a
+        real access token, ID token, refresh token, session cookie, or
+        client secret in source control, documentation, screenshots, or
+        public training material.
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- JWT ANATOMY                                                   -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="jwt-anatomy-title">
+
+        <span class="section-kicker">
+            JWT Structure
+        </span>
+
+        <h2 id="jwt-anatomy-title"
+            class="fw-bold mt-2">
+            A JSON Web Token has three encoded sections
+        </h2>
+
+        <div class="jwt-anatomy mt-4">
+
+            <div class="jwt-segment jwt-header-segment">
+
+                <span class="jwt-segment-number">
+                    1
+                </span>
+
+                <strong>
+                    Header
+                </strong>
+
+                <code>
+                    Base64Url(header)
+                </code>
+
+                <p>
+                    Identifies the signing algorithm and the key ID.
+                </p>
+
+            </div>
+
+            <div class="jwt-dot">
+                .
+            </div>
+
+            <div class="jwt-segment jwt-payload-segment">
+
+                <span class="jwt-segment-number">
+                    2
+                </span>
+
+                <strong>
+                    Payload
+                </strong>
+
+                <code>
+                    Base64Url(claims)
+                </code>
+
+                <p>
+                    Contains identity, audience, lifetime, roles,
+                    scopes, and other claims.
+                </p>
+
+            </div>
+
+            <div class="jwt-dot">
+                .
+            </div>
+
+            <div class="jwt-segment jwt-signature-segment">
+
+                <span class="jwt-segment-number">
+                    3
+                </span>
+
+                <strong>
+                    Signature
+                </strong>
+
+                <code>
+                    Digital signature
+                </code>
+
+                <p>
+                    Allows the recipient to verify token integrity and
+                    the identity of the issuer.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-info border-0 mt-4 mb-0">
+
+            <strong>
+                Encoding is not encryption:
+            </strong>
+
+            JWT headers and payloads are normally Base64Url encoded and
+            can be decoded by anyone who obtains the token. The digital
+            signature prevents undetected modification, but it does not
+            hide the claims. HTTPS protects the token while it travels
+            across the network.
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TOKEN PURPOSE CARDS                                           -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="token-purpose-title">
+
+        <span class="section-kicker">
+            Token Responsibilities
+        </span>
+
+        <h2 id="token-purpose-title"
+            class="fw-bold mt-2">
+            Three tokens, three different responsibilities
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-4">
+
+                <article class="token-purpose-card access-card h-100">
+
+                    <div class="token-purpose-icon">
+                        AT
+                    </div>
+
+                    <h3>
+                        Access Token
+                    </h3>
+
+                    <p>
+                        Presented to a protected API as a bearer token.
+                        The API validates it and uses its claims, scopes,
+                        and roles for authorization.
+                    </p>
+
+                    <dl class="token-purpose-facts">
+
+                        <div>
+                            <dt>
+                                Intended recipient
+                            </dt>
+
+                            <dd>
+                                Resource server or API
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Common HTTP usage
+                            </dt>
+
+                            <dd>
+                                Authorization: Bearer
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Usually short-lived
+                            </dt>
+
+                            <dd>
+                                Yes
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <article class="token-purpose-card id-card h-100">
+
+                    <div class="token-purpose-icon">
+                        ID
+                    </div>
+
+                    <h3>
+                        ID Token
+                    </h3>
+
+                    <p>
+                        Tells the OIDC client that Keycloak authenticated
+                        a user. It contains identity and authentication
+                        information for the client application.
+                    </p>
+
+                    <dl class="token-purpose-facts">
+
+                        <div>
+                            <dt>
+                                Intended recipient
+                            </dt>
+
+                            <dd>
+                                OIDC client application
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Primary purpose
+                            </dt>
+
+                            <dd>
+                                User authentication
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Send to business APIs?
+                            </dt>
+
+                            <dd>
+                                No
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <article class="token-purpose-card refresh-card h-100">
+
+                    <div class="token-purpose-icon">
+                        RT
+                    </div>
+
+                    <h3>
+                        Refresh Token
+                    </h3>
+
+                    <p>
+                        Allows an authorized client to request a new
+                        access token without asking the user to log in
+                        again.
+                    </p>
+
+                    <dl class="token-purpose-facts">
+
+                        <div>
+                            <dt>
+                                Intended recipient
+                            </dt>
+
+                            <dd>
+                                Authorization server
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Send to business APIs?
+                            </dt>
+
+                            <dd>
+                                Never
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Protection level
+                            </dt>
+
+                            <dd>
+                                Highly sensitive
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TOKEN TABS                                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="sample-tokens-title">
+
+        <span class="section-kicker">
+            Decoded Examples
+        </span>
+
+        <h2 id="sample-tokens-title"
+            class="fw-bold mt-2">
+            Sample Keycloak token payloads
+        </h2>
+
+        <p class="text-secondary">
+            Exact claims vary according to Keycloak realm configuration,
+            client scopes, protocol mappers, audience mappers, roles,
+            grant type, and Keycloak version.
+        </p>
+
+        <ul class="nav nav-pills token-tabs mt-4"
+            id="tokenPayloadTabs"
+            role="tablist">
+
+            <li class="nav-item"
+                role="presentation">
+
+                <button class="nav-link active"
+                        id="user-access-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#user-access-panel"
+                        type="button"
+                        role="tab"
+                        aria-controls="user-access-panel"
+                        aria-selected="true">
+
+                    User Access Token
+                </button>
+
+            </li>
+
+            <li class="nav-item"
+                role="presentation">
+
+                <button class="nav-link"
+                        id="service-access-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#service-access-panel"
+                        type="button"
+                        role="tab"
+                        aria-controls="service-access-panel"
+                        aria-selected="false">
+
+                    Client Credentials Token
+                </button>
+
+            </li>
+
+            <li class="nav-item"
+                role="presentation">
+
+                <button class="nav-link"
+                        id="id-token-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#id-token-panel"
+                        type="button"
+                        role="tab"
+                        aria-controls="id-token-panel"
+                        aria-selected="false">
+
+                    ID Token
+                </button>
+
+            </li>
+
+            <li class="nav-item"
+                role="presentation">
+
+                <button class="nav-link"
+                        id="refresh-token-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#refresh-token-panel"
+                        type="button"
+                        role="tab"
+                        aria-controls="refresh-token-panel"
+                        aria-selected="false">
+
+                    Refresh Token
+                </button>
+
+            </li>
+
+        </ul>
+
+        <div class="tab-content mt-4">
+
+            <!-- ===================================================== -->
+            <!-- USER ACCESS TOKEN                                     -->
+            <!-- ===================================================== -->
+
+            <section class="tab-pane fade show active"
+                     id="user-access-panel"
+                     role="tabpanel"
+                     aria-labelledby="user-access-tab"
+                     tabindex="0">
+
+                <div class="token-json-card">
+
+                    <div class="token-json-header">
+
+                        <div>
+                            <span class="token-type-label">
+                                Bearer Access Token
+                            </span>
+
+                            <h3>
+                                Human user with realm and client roles
+                            </h3>
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-sm btn-light"
+                                onclick="copyJson('userAccessTokenJson', this)">
+                            Copy JSON
+                        </button>
+
+                    </div>
+
+                    <pre id="userAccessTokenJson"
+                         class="token-json"><code>{
+  "exp": 1785003900,
+  "iat": 1785003600,
+  "auth_time": 1785003550,
+  "jti": "4fd22898-d23c-4c83-8505-16fa7533c921",
+  "iss": "http://localhost:8080/realms/spring-security-training",
+  "aud": [
+    "customer-api",
+    "account"
+  ],
+  "sub": "21bed748-b324-4f1b-8f20-9b41187ef673",
+  "typ": "Bearer",
+  "azp": "spring-security-training-web",
+  "sid": "65f4615b-fd3f-40a3-b1fc-3658844fb8a6",
+  "acr": "1",
+  "scope": "openid profile email roles",
+  "email_verified": true,
+  "name": "Admin User",
+  "preferred_username": "adminuser",
+  "given_name": "Admin",
+  "family_name": "User",
+  "email": "adminuser@example.com",
+  "realm_access": {
+    "roles": [
+      "user",
+      "admin"
+    ]
+  },
+  "resource_access": {
+    "spring-security-training-web": {
+      "roles": [
+        "customer.read",
+        "customer.write"
+      ]
+    },
+    "account": {
+      "roles": [
+        "manage-account",
+        "view-profile"
+      ]
+    }
+  }
+}</code></pre>
+
+                </div>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-lg-6">
+
+                        <article class="claim-focus-card realm-role-card h-100">
+
+                            <span class="claim-focus-label">
+                                Realm Roles
+                            </span>
+
+                            <h3>
+                                realm_access.roles
+                            </h3>
+
+                            <pre><code>"realm_access": {
+  "roles": [
+    "user",
+    "admin"
+  ]
+}</code></pre>
+
+                            <p>
+                                Realm roles belong to the Keycloak realm
+                                and can represent broader permissions
+                                shared across multiple applications.
+                            </p>
+
+                            <div class="claim-mapping">
+                                <code>user</code>
+                                <span>→</span>
+                                <code>ROLE_USER</code>
+                            </div>
+
+                            <div class="claim-mapping">
+                                <code>admin</code>
+                                <span>→</span>
+                                <code>ROLE_ADMIN</code>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <div class="col-lg-6">
+
+                        <article class="claim-focus-card client-role-card h-100">
+
+                            <span class="claim-focus-label">
+                                Client Roles
+                            </span>
+
+                            <h3>
+                                resource_access
+                            </h3>
+
+                            <pre><code>"resource_access": {
+  "spring-security-training-web": {
+    "roles": [
+      "customer.read",
+      "customer.write"
+    ]
+  }
+}</code></pre>
+
+                            <p>
+                                Client roles belong to a specific
+                                Keycloak client. They are nested under
+                                that client's ID.
+                            </p>
+
+                            <div class="claim-mapping">
+                                <code>customer.read</code>
+                                <span>→</span>
+                                <code>ROLE_CUSTOMER.READ</code>
+                            </div>
+
+                            <div class="claim-mapping">
+                                <code>customer.write</code>
+                                <span>→</span>
+                                <code>ROLE_CUSTOMER.WRITE</code>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info border-0 mt-4 mb-0">
+
+                    Your converter currently prefixes roles with
+                    <code>ROLE_</code> and uppercases the role name.
+
+                    For role names containing periods, many teams prefer
+                    mapping them to authorities such as
+                    <code>customer.read</code> or
+                    <code>SCOPE_customer.read</code> rather than using
+                    <code>hasRole</code>. The convention should be
+                    deliberate and consistent.
+
+                </div>
+
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- CLIENT CREDENTIALS TOKEN                              -->
+            <!-- ===================================================== -->
+
+            <section class="tab-pane fade"
+                     id="service-access-panel"
+                     role="tabpanel"
+                     aria-labelledby="service-access-tab"
+                     tabindex="0">
+
+                <div class="token-json-card">
+
+                    <div class="token-json-header service-token-header">
+
+                        <div>
+                            <span class="token-type-label">
+                                Client Credentials Access Token
+                            </span>
+
+                            <h3>
+                                Service account without a human user
+                            </h3>
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-sm btn-light"
+                                onclick="copyJson('serviceAccessTokenJson', this)">
+                            Copy JSON
+                        </button>
+
+                    </div>
+
+                    <pre id="serviceAccessTokenJson"
+                         class="token-json"><code>{
+  "exp": 1785003900,
+  "iat": 1785003600,
+  "jti": "cc9d5604-f3cd-45c4-83d1-0c2846d8bb7e",
+  "iss": "http://localhost:8080/realms/spring-security-training",
+  "aud": [
+    "customer-api"
+  ],
+  "sub": "8d536660-ad47-4e0f-af81-dcb6686acff5",
+  "typ": "Bearer",
+  "azp": "spring-security-training-service",
+  "acr": "1",
+  "scope": "roles",
+  "client_id": "spring-security-training-service",
+  "preferred_username": "service-account-spring-security-training-service",
+  "realm_access": {
+    "roles": [
+      "api_client"
+    ]
+  },
+  "resource_access": {
+    "customer-api": {
+      "roles": [
+        "customer.read"
+      ]
+    }
+  }
+}</code></pre>
+
+                </div>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-md-6">
+
+                        <div class="token-observation-card h-100">
+
+                            <strong>
+                                What is intentionally absent?
+                            </strong>
+
+                            <ul class="crypto-check-list mt-3 mb-0">
+
+                                <li>
+                                    No human first name or last name.
+                                </li>
+
+                                <li>
+                                    No human email address.
+                                </li>
+
+                                <li>
+                                    No browser login session is required.
+                                </li>
+
+                                <li>
+                                    No ID token is needed.
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="token-observation-card h-100">
+
+                            <strong>
+                                What identifies the caller?
+                            </strong>
+
+                            <ul class="crypto-check-list mt-3 mb-0">
+
+                                <li>
+                                    <code>azp</code> identifies the
+                                    authorized client.
+                                </li>
+
+                                <li>
+                                    <code>client_id</code> identifies the
+                                    service client.
+                                </li>
+
+                                <li>
+                                    <code>preferred_username</code>
+                                    identifies the Keycloak service
+                                    account.
+                                </li>
+
+                                <li>
+                                    Roles authorize machine operations.
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-warning border-0 mt-4 mb-0">
+
+                    A client-credentials access token represents the
+                    application or workload—not the human operator who
+                    originally caused the workload to run. Audit logs
+                    should preserve both workload identity and any
+                    originating human or job context when available.
+
+                </div>
+
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- ID TOKEN                                              -->
+            <!-- ===================================================== -->
+
+            <section class="tab-pane fade"
+                     id="id-token-panel"
+                     role="tabpanel"
+                     aria-labelledby="id-token-tab"
+                     tabindex="0">
+
+                <div class="token-json-card">
+
+                    <div class="token-json-header id-token-header">
+
+                        <div>
+                            <span class="token-type-label">
+                                OpenID Connect ID Token
+                            </span>
+
+                            <h3>
+                                Authentication result for the web client
+                            </h3>
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-sm btn-light"
+                                onclick="copyJson('idTokenJson', this)">
+                            Copy JSON
+                        </button>
+
+                    </div>
+
+                    <pre id="idTokenJson"
+                         class="token-json"><code>{
+  "exp": 1785003900,
+  "iat": 1785003600,
+  "auth_time": 1785003550,
+  "jti": "c1798104-61ab-48db-9fd0-f53d7751e51f",
+  "iss": "http://localhost:8080/realms/spring-security-training",
+  "aud": "spring-security-training-web",
+  "sub": "21bed748-b324-4f1b-8f20-9b41187ef673",
+  "typ": "ID",
+  "azp": "spring-security-training-web",
+  "nonce": "zD4KYc1Rv8nPqT2bHRFvG9TQ7W9mJk8B",
+  "sid": "65f4615b-fd3f-40a3-b1fc-3658844fb8a6",
+  "at_hash": "QAwzitgb8QBas49Vq1Bvsg",
+  "acr": "1",
+  "email_verified": true,
+  "name": "Admin User",
+  "preferred_username": "adminuser",
+  "given_name": "Admin",
+  "family_name": "User",
+  "email": "adminuser@example.com"
+}</code></pre>
+
+                </div>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-lg-7">
+
+                        <article class="token-observation-card h-100">
+
+                            <h3>
+                                What does the ID token tell Spring Boot?
+                            </h3>
+
+                            <ul class="crypto-check-list mt-3">
+
+                                <li>
+                                    Keycloak is the issuer that
+                                    authenticated the user.
+                                </li>
+
+                                <li>
+                                    The token was issued for
+                                    <code>spring-security-training-web</code>.
+                                </li>
+
+                                <li>
+                                    The authenticated subject has a stable
+                                    Keycloak identifier.
+                                </li>
+
+                                <li>
+                                    The authentication response is bound
+                                    to the original OIDC request through
+                                    <code>nonce</code>.
+                                </li>
+
+                                <li>
+                                    The user has identity claims such as
+                                    name, username, and email.
+                                </li>
+
+                            </ul>
+
+                            <p class="mb-0">
+                                Spring Security uses this information to
+                                create an authenticated
+                                <code>OidcUser</code> and
+                                <code>OAuth2AuthenticationToken</code>.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                    <div class="col-lg-5">
+
+                        <div class="real-life-panel h-100">
+
+                            <h3>
+                                Real-life analogy
+                            </h3>
+
+                            <p>
+                                An ID token is similar to a signed
+                                admission confirmation given to the
+                                application after the identity provider
+                                has checked the user's identity.
+                            </p>
+
+                            <hr>
+
+                            <p class="mb-0">
+                                It tells the application who logged in.
+                                It is not a general-purpose ticket for
+                                calling every API.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-danger border-0 mt-4 mb-0">
+
+                    <strong>
+                        Do not use an ID token as an API access token.
+                    </strong>
+
+                    An ID token is intended for the OIDC client named by
+                    its <code>aud</code> claim. The API should require an
+                    access token whose audience identifies that API.
+
+                </div>
+
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- REFRESH TOKEN                                         -->
+            <!-- ===================================================== -->
+
+            <section class="tab-pane fade"
+                     id="refresh-token-panel"
+                     role="tabpanel"
+                     aria-labelledby="refresh-token-tab"
+                     tabindex="0">
+
+                <div class="token-json-card">
+
+                    <div class="token-json-header refresh-token-header">
+
+                        <div>
+                            <span class="token-type-label">
+                                Refresh Token
+                            </span>
+
+                            <h3>
+                                Credential used only with Keycloak
+                            </h3>
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-sm btn-light"
+                                onclick="copyJson('refreshTokenJson', this)">
+                            Copy JSON
+                        </button>
+
+                    </div>
+
+                    <pre id="refreshTokenJson"
+                         class="token-json"><code>{
+  "exp": 1785007200,
+  "iat": 1785003600,
+  "jti": "6c61163c-0937-4184-9de8-a0be4f233c98",
+  "iss": "http://localhost:8080/realms/spring-security-training",
+  "aud": "spring-security-training-web",
+  "sub": "21bed748-b324-4f1b-8f20-9b41187ef673",
+  "typ": "Refresh",
+  "azp": "spring-security-training-web",
+  "sid": "65f4615b-fd3f-40a3-b1fc-3658844fb8a6",
+  "session_state": "65f4615b-fd3f-40a3-b1fc-3658844fb8a6",
+  "scope": "openid profile email roles"
+}</code></pre>
+
+                </div>
+
+                <div class="refresh-flow mt-4">
+
+                    <div class="refresh-flow-node">
+
+                        <span>
+                            1
+                        </span>
+
+                        <strong>
+                            Access token expires
+                        </strong>
+
+                        <small>
+                            API calls can no longer use the old token.
+                        </small>
+
+                    </div>
+
+                    <div class="refresh-flow-arrow">
+                        →
+                    </div>
+
+                    <div class="refresh-flow-node">
+
+                        <span>
+                            2
+                        </span>
+
+                        <strong>
+                            Client calls token endpoint
+                        </strong>
+
+                        <small>
+                            grant_type=refresh_token
+                        </small>
+
+                    </div>
+
+                    <div class="refresh-flow-arrow">
+                        →
+                    </div>
+
+                    <div class="refresh-flow-node">
+
+                        <span>
+                            3
+                        </span>
+
+                        <strong>
+                            Keycloak validates refresh token
+                        </strong>
+
+                        <small>
+                            Session, client, lifetime, and revocation.
+                        </small>
+
+                    </div>
+
+                    <div class="refresh-flow-arrow">
+                        →
+                    </div>
+
+                    <div class="refresh-flow-node">
+
+                        <span>
+                            4
+                        </span>
+
+                        <strong>
+                            New tokens returned
+                        </strong>
+
+                        <small>
+                            New access token and possibly a new refresh
+                            token.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="code-card compact-code mt-4">
+
+                    <div class="code-title">
+                        Refresh-token request
+                    </div>
+
+                    <pre><code>POST /realms/spring-security-training/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token
+&amp;client_id=spring-security-training-web
+&amp;refresh_token={protected-refresh-token}</code></pre>
+
+                </div>
+
+                <div class="row g-4 mt-1">
+
+                    <div class="col-md-6">
+
+                        <div class="token-observation-card h-100">
+
+                            <strong>
+                                Correct use
+                            </strong>
+
+                            <ul class="crypto-check-list mt-3 mb-0">
+
+                                <li>
+                                    Send only to Keycloak's token
+                                    endpoint.
+                                </li>
+
+                                <li>
+                                    Store in a protected server-side
+                                    authorized-client repository.
+                                </li>
+
+                                <li>
+                                    Use TLS for every token request.
+                                </li>
+
+                                <li>
+                                    Revoke or invalidate after suspected
+                                    compromise.
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="token-observation-card h-100">
+
+                            <strong>
+                                Incorrect use
+                            </strong>
+
+                            <ul class="token-danger-list mt-3 mb-0">
+
+                                <li>
+                                    Do not send it to
+                                    <code>/api/customers</code>.
+                                </li>
+
+                                <li>
+                                    Do not log its value.
+                                </li>
+
+                                <li>
+                                    Do not place it in URLs.
+                                </li>
+
+                                <li>
+                                    Do not expose it through a Thymeleaf
+                                    page or JavaScript.
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info border-0 mt-4 mb-0">
+
+                    Refresh tokens are authorization-server credentials.
+                    Their exact format is an implementation detail. A
+                    client should treat a refresh token as an opaque
+                    secret even when it happens to resemble a JWT.
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- AUDIENCE DEEP DIVE                                            -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="audience-title">
+
+        <div class="audience-deep-dive">
+
+            <span class="section-kicker">
+                Critical Authorization Claim
+            </span>
+
+            <h2 id="audience-title"
+                class="fw-bold mt-2">
+                Understanding the aud claim
+            </h2>
+
+            <p class="lead">
+                The <code>aud</code> claim identifies the intended
+                recipient or recipients of a token.
+            </p>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-lg-7">
+
+                    <div class="audience-example">
+
+                        <div class="audience-token">
+
+                            <span class="audience-label">
+                                Access Token
+                            </span>
+
+                            <pre><code>"aud": [
+  "customer-api",
+  "account"
+]</code></pre>
+
+                        </div>
+
+                        <div class="audience-arrow">
+                            →
+                        </div>
+
+                        <div class="audience-api">
+
+                            <span class="audience-label">
+                                Protected Resource
+                            </span>
+
+                            <strong>
+                                customer-api
+                            </strong>
+
+                            <p>
+                                The API accepts the token because its own
+                                audience identifier is present.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <div class="audience-rule-card h-100">
+
+                        <h3>
+                            Resource-server rule
+                        </h3>
+
+                        <p>
+                            A resource server should reject an access
+                            token when the API's expected audience is not
+                            present in <code>aud</code>.
+                        </p>
+
+                        <div class="audience-decision accepted">
+
+                            <code>aud contains customer-api</code>
+
+                            <strong>
+                                ACCEPT
+                            </strong>
+
+                        </div>
+
+                        <div class="audience-decision rejected">
+
+                            <code>aud contains only another-api</code>
+
+                            <strong>
+                                REJECT
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-md-6">
+
+                    <div class="token-observation-card h-100">
+
+                        <h3>
+                            ID-token audience
+                        </h3>
+
+                        <pre><code>"aud": "spring-security-training-web"</code></pre>
+
+                        <p class="mb-0">
+                            This indicates that the ID token was issued
+                            for the OIDC web client. It is one reason the
+                            ID token should not be presented to
+                            <code>customer-api</code>.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="token-observation-card h-100">
+
+                        <h3>
+                            Access-token audience
+                        </h3>
+
+                        <pre><code>"aud": "customer-api"</code></pre>
+
+                        <p class="mb-0">
+                            This indicates that the access token is
+                            intended for the customer API. Keycloak may
+                            require an audience protocol mapper or client
+                            scope to add the expected API audience.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning border-0 mt-4 mb-0">
+
+                <strong>
+                    Signature validation is not enough.
+                </strong>
+
+                A JWT can have a valid Keycloak signature and still be
+                inappropriate for a particular API. The API must also
+                validate issuer, audience, lifetime, token type, and
+                authorization claims.
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- CLAIM GLOSSARY                                                -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="claim-glossary-title">
+
+        <span class="section-kicker">
+            Claim Dictionary
+        </span>
+
+        <h2 id="claim-glossary-title"
+            class="fw-bold mt-2">
+            What the most important claims mean
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Claim</th>
+                    <th>Name</th>
+                    <th>Meaning</th>
+                    <th>Validation or use</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <code>iss</code>
+                    </td>
+
+                    <td>
+                        Issuer
+                    </td>
+
+                    <td>
+                        Identifies the authorization server and realm
+                        that issued the token.
+                    </td>
+
+                    <td>
+                        Must match the configured trusted issuer URI.
+                    </td>
+                </tr>
+
+                <tr class="table-warning">
+                    <td>
+                        <code>aud</code>
+                    </td>
+
+                    <td>
+                        Audience
+                    </td>
+
+                    <td>
+                        Identifies the intended token recipient or
+                        recipients.
+                    </td>
+
+                    <td>
+                        The API should verify that its expected audience
+                        is present.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>sub</code>
+                    </td>
+
+                    <td>
+                        Subject
+                    </td>
+
+                    <td>
+                        Stable identifier for the user or service-account
+                        subject.
+                    </td>
+
+                    <td>
+                        Prefer it over username as the durable identity
+                        key.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>azp</code>
+                    </td>
+
+                    <td>
+                        Authorized party
+                    </td>
+
+                    <td>
+                        Identifies the OAuth2 client to which the token
+                        was issued.
+                    </td>
+
+                    <td>
+                        Useful when auditing which application requested
+                        the token.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>exp</code>
+                    </td>
+
+                    <td>
+                        Expiration time
+                    </td>
+
+                    <td>
+                        Epoch time after which the token must no longer
+                        be accepted.
+                    </td>
+
+                    <td>
+                        Automatically validated by Spring's JWT decoder.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>iat</code>
+                    </td>
+
+                    <td>
+                        Issued at
+                    </td>
+
+                    <td>
+                        Epoch time at which Keycloak issued the token.
+                    </td>
+
+                    <td>
+                        Useful for age calculations and audit analysis.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>auth_time</code>
+                    </td>
+
+                    <td>
+                        Authentication time
+                    </td>
+
+                    <td>
+                        Time at which the user originally authenticated.
+                    </td>
+
+                    <td>
+                        May be older than <code>iat</code> when tokens
+                        are refreshed.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>nbf</code>
+                    </td>
+
+                    <td>
+                        Not before
+                    </td>
+
+                    <td>
+                        Time before which the token must not be accepted.
+                    </td>
+
+                    <td>
+                        Used when present to enforce future activation.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>jti</code>
+                    </td>
+
+                    <td>
+                        JWT ID
+                    </td>
+
+                    <td>
+                        Unique identifier for this particular token.
+                    </td>
+
+                    <td>
+                        Useful for tracing, replay detection, and
+                        revocation strategies.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>typ</code>
+                    </td>
+
+                    <td>
+                        Token type
+                    </td>
+
+                    <td>
+                        Indicates whether the payload represents a
+                        bearer access token, ID token, or refresh token.
+                    </td>
+
+                    <td>
+                        Helps prevent one token type from being used as
+                        another.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>scope</code>
+                    </td>
+
+                    <td>
+                        Authorized scopes
+                    </td>
+
+                    <td>
+                        Space-delimited permissions and OIDC scopes
+                        granted to the client.
+                    </td>
+
+                    <td>
+                        May map to Spring authorities such as
+                        <code>SCOPE_profile</code>.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>realm_access</code>
+                    </td>
+
+                    <td>
+                        Realm-role container
+                    </td>
+
+                    <td>
+                        Contains Keycloak roles assigned at realm level.
+                    </td>
+
+                    <td>
+                        Custom converter maps them to Spring
+                        authorities.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>resource_access</code>
+                    </td>
+
+                    <td>
+                        Client-role container
+                    </td>
+
+                    <td>
+                        Groups roles under the Keycloak client to which
+                        each role belongs.
+                    </td>
+
+                    <td>
+                        The converter must choose which client roles are
+                        trusted and mapped.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>preferred_username</code>
+                    </td>
+
+                    <td>
+                        Display/login username
+                    </td>
+
+                    <td>
+                        Human-readable username or service-account name.
+                    </td>
+
+                    <td>
+                        Suitable for display, but not always a permanent
+                        identity key.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>sid</code>
+                    </td>
+
+                    <td>
+                        Session ID
+                    </td>
+
+                    <td>
+                        Identifies the Keycloak login session associated
+                        with the token.
+                    </td>
+
+                    <td>
+                        Supports logout, session correlation, and audit
+                        analysis.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>nonce</code>
+                    </td>
+
+                    <td>
+                        OIDC nonce
+                    </td>
+
+                    <td>
+                        Binds an ID token to the original authentication
+                        request.
+                    </td>
+
+                    <td>
+                        Protects against replay and token-substitution
+                        attacks.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>at_hash</code>
+                    </td>
+
+                    <td>
+                        Access-token hash
+                    </td>
+
+                    <td>
+                        Cryptographic hash value that can bind the ID
+                        token to an associated access token.
+                    </td>
+
+                    <td>
+                        Validated according to the OIDC flow and library
+                        behavior.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>acr</code>
+                    </td>
+
+                    <td>
+                        Authentication context
+                    </td>
+
+                    <td>
+                        Describes the authentication context or level
+                        associated with the login.
+                    </td>
+
+                    <td>
+                        Can support step-up authentication policies.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>email_verified</code>
+                    </td>
+
+                    <td>
+                        Email verification status
+                    </td>
+
+                    <td>
+                        Indicates whether Keycloak considers the user's
+                        email verified.
+                    </td>
+
+                    <td>
+                        It does not automatically grant business
+                        authorization.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TOKEN COMPARISON                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="token-comparison-title">
+
+        <span class="section-kicker">
+            Comparison
+        </span>
+
+        <h2 id="token-comparison-title"
+            class="fw-bold mt-2">
+            Which token goes where?
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Characteristic</th>
+                    <th>Access Token</th>
+                    <th>ID Token</th>
+                    <th>Refresh Token</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        Primary purpose
+                    </td>
+
+                    <td>
+                        API authorization
+                    </td>
+
+                    <td>
+                        User authentication
+                    </td>
+
+                    <td>
+                        Obtain replacement tokens
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Intended recipient
+                    </td>
+
+                    <td>
+                        Resource server
+                    </td>
+
+                    <td>
+                        OIDC client
+                    </td>
+
+                    <td>
+                        Authorization server
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Common audience
+                    </td>
+
+                    <td>
+                        API identifier
+                    </td>
+
+                    <td>
+                        OAuth2/OIDC client ID
+                    </td>
+
+                    <td>
+                        Client or authorization-server context
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Sent in Authorization header
+                    </td>
+
+                    <td>
+                        Yes
+                    </td>
+
+                    <td>
+                        No
+                    </td>
+
+                    <td>
+                        No
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Contains roles or scopes
+                    </td>
+
+                    <td>
+                        Commonly
+                    </td>
+
+                    <td>
+                        Possible, but configuration-dependent
+                    </td>
+
+                    <td>
+                        Not for API authorization
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Exposure severity
+                    </td>
+
+                    <td>
+                        High
+                    </td>
+
+                    <td>
+                        High
+                    </td>
+
+                    <td>
+                        Very high
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Should the application display it?
+                    </td>
+
+                    <td>
+                        No
+                    </td>
+
+                    <td>
+                        No
+                    </td>
+
+                    <td>
+                        Never
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- SPRING SECURITY PROCESSING                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="spring-processing-title">
+
+        <span class="section-kicker">
+            Spring Security Integration
+        </span>
+
+        <h2 id="spring-processing-title"
+            class="fw-bold mt-2">
+            How the application processes token claims
+        </h2>
+
+        <div class="token-processing-flow mt-4">
+
+            <div class="processing-node">
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    BearerTokenAuthenticationFilter
+                </strong>
+
+                <p>
+                    Extracts the bearer token from the Authorization
+                    header.
+                </p>
+
+            </div>
+
+            <div class="processing-arrow">
+                →
+            </div>
+
+            <div class="processing-node">
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    JwtDecoder
+                </strong>
+
+                <p>
+                    Verifies signature, issuer, timestamps, and
+                    configured validators.
+                </p>
+
+            </div>
+
+            <div class="processing-arrow">
+                →
+            </div>
+
+            <div class="processing-node">
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Claims Converter
+                </strong>
+
+                <p>
+                    Maps scopes, realm roles, and client roles to
+                    authorities.
+                </p>
+
+            </div>
+
+            <div class="processing-arrow">
+                →
+            </div>
+
+            <div class="processing-node">
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    JwtAuthenticationToken
+                </strong>
+
+                <p>
+                    Represents the authenticated caller inside Spring
+                    Security.
+                </p>
+
+            </div>
+
+            <div class="processing-arrow">
+                →
+            </div>
+
+            <div class="processing-node">
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    AuthorizationManager
+                </strong>
+
+                <p>
+                    Evaluates request rules such as
+                    <code>hasRole("ADMIN")</code>.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="code-card mt-4">
+
+            <div class="code-title">
+                Example protected API rules
+            </div>
+
+            <pre><code>.authorizeHttpRequests(authorize -> authorize
+    .requestMatchers(HttpMethod.GET, "/api/customers/**")
+        .hasAnyRole("USER", "ADMIN", "API_CLIENT")
+    .requestMatchers(HttpMethod.POST, "/api/customers/**")
+        .hasRole("ADMIN")
+    .requestMatchers(HttpMethod.PUT, "/api/customers/**")
+        .hasRole("ADMIN")
+    .requestMatchers(HttpMethod.DELETE, "/api/customers/**")
+        .hasRole("ADMIN")
+    .anyRequest()
+        .authenticated()
+)</code></pre>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- COMMON ERRORS                                                 -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="token-errors-title">
+
+        <span class="section-kicker">
+            Troubleshooting
+        </span>
+
+        <h2 id="token-errors-title"
+            class="fw-bold mt-2">
+            Common token mistakes
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-3"
+             id="tokenErrorsAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#tokenErrorOne"
+                            aria-expanded="true"
+                            aria-controls="tokenErrorOne">
+
+                        The JWT signature is valid, but the API should
+                        still reject it
+                    </button>
+
+                </h3>
+
+                <div id="tokenErrorOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#tokenErrorsAccordion">
+
+                    <div class="accordion-body">
+
+                        The token may have the wrong issuer, audience,
+                        token type, scope, roles, client, or lifetime.
+                        Cryptographic validity proves who signed the
+                        token and that it was not modified. It does not
+                        prove that the token is appropriate for every
+                        API.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#tokenErrorTwo"
+                            aria-expanded="false"
+                            aria-controls="tokenErrorTwo">
+
+                        The access token does not contain customer-api in
+                        aud
+                    </button>
+
+                </h3>
+
+                <div id="tokenErrorTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#tokenErrorsAccordion">
+
+                    <div class="accordion-body">
+
+                        Configure an appropriate Keycloak audience
+                        protocol mapper or client scope so the target API
+                        is represented in the access token's
+                        <code>aud</code> claim. Then configure the API to
+                        validate that expected audience.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#tokenErrorThree"
+                            aria-expanded="false"
+                            aria-controls="tokenErrorThree">
+
+                        Keycloak roles are visible, but Spring returns
+                        403 Forbidden
+                    </button>
+
+                </h3>
+
+                <div id="tokenErrorThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#tokenErrorsAccordion">
+
+                    <div class="accordion-body">
+
+                        Spring's default JWT converter primarily maps
+                        scopes. Keycloak realm and client roles require a
+                        custom converter. Also confirm the final
+                        authority name matches the authorization rule:
+                        <code>hasRole("ADMIN")</code> expects
+                        <code>ROLE_ADMIN</code>.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#tokenErrorFour"
+                            aria-expanded="false"
+                            aria-controls="tokenErrorFour">
+
+                        The ID token works in the UI but fails at the API
+                    </button>
+
+                </h3>
+
+                <div id="tokenErrorFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#tokenErrorsAccordion">
+
+                    <div class="accordion-body">
+
+                        This is expected. The ID token is intended for
+                        the OIDC client, while the API should receive an
+                        access token with the API's expected audience.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#tokenErrorFive"
+                            aria-expanded="false"
+                            aria-controls="tokenErrorFive">
+
+                        The refresh token was accidentally logged
+                    </button>
+
+                </h3>
+
+                <div id="tokenErrorFive"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#tokenErrorsAccordion">
+
+                    <div class="accordion-body">
+
+                        Treat the event as credential exposure. Protect
+                        the logs, invalidate the affected session or
+                        token family, rotate relevant credentials where
+                        necessary, investigate access, and remove token
+                        values from logging configurations.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL TAKEAWAY                                                -->
+    <!-- ============================================================= -->
+
+    <section class="token-takeaway mt-5">
+
+        <h2 class="h3 fw-bold">
+            Final training takeaway
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-md-4">
+
+                <div class="takeaway-item">
+
+                    <strong>
+                        Access Token
+                    </strong>
+
+                    <span>
+                        “May this caller perform this operation on this
+                        API?”
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="takeaway-item">
+
+                    <strong>
+                        ID Token
+                    </strong>
+
+                    <span>
+                        “Who did the identity provider authenticate for
+                        this client?”
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="takeaway-item">
+
+                    <strong>
+                        Refresh Token
+                    </strong>
+
+                    <span>
+                        “May this client obtain replacement tokens from
+                        the authorization server?”
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    function copyJson(elementId, button) {
+        const source = document.getElementById(elementId);
+
+        if (!source) {
+            return;
+        }
+
+        const originalLabel = button.textContent;
+
+        navigator.clipboard.writeText(source.innerText)
+            .then(() => {
+                button.textContent = "Copied";
+
+                window.setTimeout(() => {
+                    button.textContent = originalLabel;
+                }, 1400);
+            })
+            .catch(() => {
+                button.textContent = "Copy failed";
+
+                window.setTimeout(() => {
+                    button.textContent = originalLabel;
+                }, 1400);
+            });
+    }
+</script>
+
+</body>
+</html>
