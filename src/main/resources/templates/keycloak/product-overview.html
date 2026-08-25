@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Keycloak Open Source IAM Product | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-product-overview.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="kpo-hero">
+
+        <div class="container py-5 py-lg-6">
+
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-7">
+
+                    <span class="kpo-eyebrow">
+                        Open Source IAM · Enterprise Security · Portable Skills
+                    </span>
+
+                    <h1 class="display-4 fw-bold mt-3">
+                        Keycloak Explained in Plain English
+                    </h1>
+
+                    <p class="lead mt-4">
+                        Keycloak is an open-source Identity and Access
+                        Management platform. It gives applications a
+                        central place to answer three fundamental questions:
+                        <strong>Who are you?</strong>,
+                        <strong>how did you prove it?</strong>, and
+                        <strong>what are you allowed to access?</strong>
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <span class="kpo-pill">
+                            Single Sign-On
+                        </span>
+
+                        <span class="kpo-pill">
+                            OAuth 2.0 / OIDC
+                        </span>
+
+                        <span class="kpo-pill">
+                            SAML 2.0
+                        </span>
+
+                        <span class="kpo-pill">
+                            MFA / Passkeys
+                        </span>
+
+                        <span class="kpo-pill">
+                            Federation
+                        </span>
+
+                        <span class="kpo-pill">
+                            Authorization
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <article class="kpo-hero-card">
+
+                        <span class="kpo-card-label">
+                            LAYMAN'S ANALOGY
+                        </span>
+
+                        <h2 class="h3 fw-bold mt-2">
+                            Think of Keycloak as the digital security desk
+                            for many applications.
+                        </h2>
+
+                        <div class="kpo-security-desk mt-4">
+
+                            <div>
+                                <span>1</span>
+                                <strong>Verify identity</strong>
+                                <small>
+                                    “Are you really Alice?”
+                                </small>
+                            </div>
+
+                            <div class="kpo-security-arrow">
+                                ↓
+                            </div>
+
+                            <div>
+                                <span>2</span>
+                                <strong>Issue trusted proof</strong>
+                                <small>
+                                    Tokens and SSO session
+                                </small>
+                            </div>
+
+                            <div class="kpo-security-arrow">
+                                ↓
+                            </div>
+
+                            <div class="kpo-result">
+                                <span>3</span>
+                                <strong>Applications trust the result</strong>
+                                <small>
+                                    Instead of rebuilding login themselves
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- WHAT IS IAM                                               -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section"
+                 aria-labelledby="what-is-iam-title">
+
+            <span class="kpo-section-kicker">
+                Foundation
+            </span>
+
+            <h2 id="what-is-iam-title"
+                class="fw-bold mt-2">
+                What does Identity and Access Management actually do?
+            </h2>
+
+            <p class="text-secondary kpo-section-intro">
+                IAM is the enterprise discipline of making sure the right
+                human, application, service, device, or workload gets the
+                right access to the right resource under the right conditions.
+            </p>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-foundation-card h-100">
+
+                        <span class="kpo-card-number">
+                            01
+                        </span>
+
+                        <h3>
+                            Identity
+                        </h3>
+
+                        <p>
+                            Represent a user, service account, application,
+                            machine, partner, customer, or administrator.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-foundation-card h-100">
+
+                        <span class="kpo-card-number">
+                            02
+                        </span>
+
+                        <h3>
+                            Authentication
+                        </h3>
+
+                        <p>
+                            Prove who or what the caller is using passwords,
+                            MFA, passkeys, certificates, or another trusted
+                            identity provider.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-foundation-card h-100">
+
+                        <span class="kpo-card-number">
+                            03
+                        </span>
+
+                        <h3>
+                            Authorization
+                        </h3>
+
+                        <p>
+                            Decide what the authenticated identity may read,
+                            change, approve, administer, or invoke.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-foundation-card h-100">
+
+                        <span class="kpo-card-number">
+                            04
+                        </span>
+
+                        <h3>
+                            Lifecycle
+                        </h3>
+
+                        <p>
+                            Create, update, federate, disable, and remove
+                            access as people and systems join, move, and leave.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- KEYCLOAK ORIGIN                                           -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="origin-title">
+
+            <span class="kpo-section-kicker">
+                Product Origin &amp; Stewardship
+            </span>
+
+            <h2 id="origin-title"
+                class="fw-bold mt-2">
+                Where did Keycloak come from and who maintains it?
+            </h2>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-xl-7">
+
+                    <article class="kpo-story-card h-100">
+
+                        <div class="kpo-story-step">
+
+                            <span>
+                                ORIGIN
+                            </span>
+
+                            <div>
+                                <h3>
+                                    Born from the need to stop every application
+                                    from reinventing authentication
+                                </h3>
+
+                                <p>
+                                    Keycloak's governance document says the
+                                    project was founded to make it easy for
+                                    application developers to secure modern
+                                    applications and services. Historical Red Hat
+                                    material describes early project leadership
+                                    by Red Hat engineers including Stian
+                                    Thorgersen and Bill Burke.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="kpo-story-step">
+
+                            <span>
+                                TODAY
+                            </span>
+
+                            <div>
+                                <h3>
+                                    Governed by an open-source maintainer group
+                                </h3>
+
+                                <p>
+                                    The project publishes its governance model
+                                    and active maintainer list in the repository.
+                                    The current maintainer file identifies
+                                    Stian Thorgersen as project lead.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="kpo-story-step">
+
+                            <span>
+                                RED HAT
+                            </span>
+
+                            <div>
+                                <h3>
+                                    Open-source upstream plus a commercially
+                                    supported Red Hat build
+                                </h3>
+
+                                <p class="mb-0">
+                                    Red Hat offers <strong>Red Hat build of
+                                    Keycloak</strong>, a supported commercial
+                                    offering based on the open-source Keycloak
+                                    project. This is an important distinction:
+                                    community Keycloak is open source; Red Hat
+                                    build of Keycloak adds a vendor-supported
+                                    product lifecycle.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-xl-5">
+
+                    <article class="kpo-repo-card h-100">
+
+                        <span class="kpo-section-kicker">
+                            Source Code
+                        </span>
+
+                        <h3 class="h4 fw-bold mt-2">
+                            The product is developed in public
+                        </h3>
+
+                        <div class="kpo-repo-box mt-4">
+
+                            <span>
+                                GitHub Repository
+                            </span>
+
+                            <code>
+                                github.com/keycloak/keycloak
+                            </code>
+
+                        </div>
+
+                        <dl class="kpo-facts mt-4">
+
+                            <div>
+                                <dt>
+                                    License
+                                </dt>
+
+                                <dd>
+                                    Apache License 2.0
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>
+                                    Governance
+                                </dt>
+
+                                <dd>
+                                    Public maintainer model
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>
+                                    Product focus
+                                </dt>
+
+                                <dd>
+                                    Modern applications and services
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>
+                                    Commercial downstream
+                                </dt>
+
+                                <dd>
+                                    Red Hat build of Keycloak
+                                </dd>
+                            </div>
+
+                        </dl>
+
+                        <a href="https://github.com/keycloak/keycloak"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-primary mt-3">
+                            Open the Keycloak GitHub Repository
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ARCHITECTURE IN PLAIN ENGLISH                             -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="architecture-title">
+
+            <span class="kpo-section-kicker">
+                Enterprise Architecture
+            </span>
+
+            <h2 id="architecture-title"
+                class="fw-bold mt-2">
+                Keycloak sits between identities and the systems they need
+            </h2>
+
+            <p class="text-secondary kpo-section-intro">
+                Applications no longer need to individually own the entire
+                login problem. They redirect authentication to the identity
+                platform and then validate trusted protocol responses or
+                tokens.
+            </p>
+
+            <div class="kpo-architecture-flow mt-4">
+
+                <article class="kpo-flow-node">
+
+                    <span>
+                        IDENTITIES
+                    </span>
+
+                    <strong>
+                        People &amp; Workloads
+                    </strong>
+
+                    <small>
+                        Employees · Customers · Partners · APIs · Services
+                    </small>
+
+                </article>
+
+                <div class="kpo-flow-arrow">
+                    →
+                </div>
+
+                <article class="kpo-flow-node kpo-flow-keycloak">
+
+                    <span>
+                        TRUST CENTER
+                    </span>
+
+                    <strong>
+                        Keycloak
+                    </strong>
+
+                    <small>
+                        Authenticate · SSO · Tokens · Roles · Federation
+                    </small>
+
+                </article>
+
+                <div class="kpo-flow-arrow">
+                    →
+                </div>
+
+                <article class="kpo-flow-node">
+
+                    <span>
+                        RESOURCES
+                    </span>
+
+                    <strong>
+                        Applications &amp; APIs
+                    </strong>
+
+                    <small>
+                        Web · Mobile · SaaS · REST APIs · Microservices
+                    </small>
+
+                </article>
+
+            </div>
+
+            <div class="row g-4 mt-4">
+
+                <div class="col-lg-4">
+
+                    <div class="kpo-analogy-card h-100">
+
+                        <span>
+                            WITHOUT CENTRAL IAM
+                        </span>
+
+                        <h3>
+                            Every application becomes its own security desk
+                        </h3>
+
+                        <p>
+                            Each team builds password handling, MFA, reset
+                            flows, session logic, federation, and audit
+                            behavior separately.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <div class="kpo-analogy-card kpo-analogy-primary h-100">
+
+                        <span>
+                            WITH KEYCLOAK
+                        </span>
+
+                        <h3>
+                            Applications delegate identity work
+                        </h3>
+
+                        <p>
+                            Keycloak performs centralized authentication and
+                            issues standards-based proof that applications can
+                            validate.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <div class="kpo-analogy-card h-100">
+
+                        <span>
+                            ENTERPRISE RESULT
+                        </span>
+
+                        <h3>
+                            Consistent policy and less duplicated security code
+                        </h3>
+
+                        <p>
+                            Security teams gain a common control point while
+                            application teams integrate through standard
+                            protocols.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PROTOCOLS                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="protocols-title">
+
+            <span class="kpo-section-kicker">
+                Security Standards &amp; Integrations
+            </span>
+
+            <h2 id="protocols-title"
+                class="fw-bold mt-2">
+                Keycloak speaks the standards used by modern enterprise systems
+            </h2>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-lg-4">
+
+                    <article class="kpo-protocol-card h-100">
+
+                        <span class="kpo-protocol-badge">
+                            OIDC
+                        </span>
+
+                        <h3>
+                            OpenID Connect
+                        </h3>
+
+                        <p>
+                            The modern identity layer commonly used by web,
+                            mobile, SPA, backend, and cloud applications.
+                        </p>
+
+                        <div class="kpo-plain-language">
+                            <strong>Plain English:</strong>
+                            “Tell my application who successfully logged in.”
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="kpo-protocol-card h-100">
+
+                        <span class="kpo-protocol-badge">
+                            OAuth 2.0
+                        </span>
+
+                        <h3>
+                            OAuth 2.0
+                        </h3>
+
+                        <p>
+                            The authorization framework used to issue access
+                            tokens for APIs, applications, services, and
+                            delegated access.
+                        </p>
+
+                        <div class="kpo-plain-language">
+                            <strong>Plain English:</strong>
+                            “What is this caller allowed to invoke?”
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="kpo-protocol-card h-100">
+
+                        <span class="kpo-protocol-badge">
+                            SAML 2.0
+                        </span>
+
+                        <h3>
+                            SAML 2.0
+                        </h3>
+
+                        <p>
+                            A mature federation standard still heavily used
+                            for enterprise SaaS and browser-based SSO.
+                        </p>
+
+                        <div class="kpo-plain-language">
+                            <strong>Plain English:</strong>
+                            “Trust an identity assertion from another
+                            organization or identity provider.”
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+                <table class="table table-hover align-middle mb-0 bg-white">
+
+                    <thead class="table-primary">
+                    <tr>
+                        <th>Capability</th>
+                        <th>What Keycloak supports</th>
+                        <th>Why enterprises care</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Identity brokering</strong>
+                        </td>
+                        <td>
+                            External OpenID Connect and SAML identity providers
+                        </td>
+                        <td>
+                            Connect corporate IdPs, partner IdPs, and other
+                            trusted identity domains.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>User federation</strong>
+                        </td>
+                        <td>
+                            LDAP and Active Directory-style directory integration
+                        </td>
+                        <td>
+                            Reuse enterprise directories instead of duplicating
+                            every identity inside each application.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Strong authentication</strong>
+                        </td>
+                        <td>
+                            OTP, WebAuthn / passkey-style flows, configurable
+                            authentication flows
+                        </td>
+                        <td>
+                            Add MFA and phishing-resistant authentication
+                            without changing every application.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>SSO sessions</strong>
+                        </td>
+                        <td>
+                            Central browser SSO across participating clients
+                        </td>
+                        <td>
+                            One authentication event can serve multiple
+                            authorized applications.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Roles and authorization</strong>
+                        </td>
+                        <td>
+                            Realm roles, client roles, groups, scopes, and
+                            authorization services
+                        </td>
+                        <td>
+                            Applications can base access decisions on centrally
+                            managed identity context.
+                        </td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm mt-4 mb-0">
+
+                <strong>
+                    Important distinction:
+                </strong>
+
+                LDAP, Active Directory integration, WebAuthn, and MFA are not
+                the same kind of protocol as OAuth 2.0, OIDC, or SAML. They are
+                complementary directory, authentication, and federation
+                capabilities that participate in the larger IAM architecture.
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CORE CAPABILITIES                                         -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="capabilities-title">
+
+            <span class="kpo-section-kicker">
+                Product Capabilities
+            </span>
+
+            <h2 id="capabilities-title"
+                class="fw-bold mt-2">
+                What can an enterprise actually use Keycloak for?
+            </h2>
+
+            <div class="kpo-capability-grid mt-4">
+
+                <article>
+                    <span>01</span>
+                    <h3>Single Sign-On</h3>
+                    <p>
+                        Sign in once and reuse the trusted identity session
+                        across participating applications.
+                    </p>
+                </article>
+
+                <article>
+                    <span>02</span>
+                    <h3>Central Authentication</h3>
+                    <p>
+                        Keep password handling, MFA, passkeys, and login policy
+                        away from individual business applications.
+                    </p>
+                </article>
+
+                <article>
+                    <span>03</span>
+                    <h3>User Federation</h3>
+                    <p>
+                        Connect Keycloak to existing directories rather than
+                        forcing every organization to migrate all users.
+                    </p>
+                </article>
+
+                <article>
+                    <span>04</span>
+                    <h3>Identity Brokering</h3>
+                    <p>
+                        Let Keycloak trust upstream OIDC or SAML identity
+                        providers and translate that trust to downstream apps.
+                    </p>
+                </article>
+
+                <article>
+                    <span>05</span>
+                    <h3>Application &amp; API Security</h3>
+                    <p>
+                        Issue and validate standards-based tokens used by
+                        browser clients, APIs, microservices, and service accounts.
+                    </p>
+                </article>
+
+                <article>
+                    <span>06</span>
+                    <h3>Roles &amp; Permissions</h3>
+                    <p>
+                        Represent realm roles, client roles, groups, scopes,
+                        and policy-driven access.
+                    </p>
+                </article>
+
+                <article>
+                    <span>07</span>
+                    <h3>User Self-Service</h3>
+                    <p>
+                        Let users manage profile information, credentials,
+                        sessions, and security settings through the Account Console.
+                    </p>
+                </article>
+
+                <article>
+                    <span>08</span>
+                    <h3>Admin &amp; Automation APIs</h3>
+                    <p>
+                        Manage realms, clients, users, roles, and configuration
+                        through administrative interfaces and APIs.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- COMMERCIAL COMPARISON                                     -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="commercial-title">
+
+            <span class="kpo-section-kicker">
+                Market Context
+            </span>
+
+            <h2 id="commercial-title"
+                class="fw-bold mt-2">
+                Commercial products that operate in the same IAM landscape
+            </h2>
+
+            <p class="text-secondary">
+                These are not one-for-one feature equivalents. Enterprise IAM
+                platforms differ in workforce identity, CIAM, governance,
+                directories, privileged access, SaaS delivery, extensibility,
+                and commercial support. The important point is that they solve
+                overlapping identity and access problems using many of the same
+                standards.
+            </p>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-md-6 col-xl-4">
+
+                    <article class="kpo-market-card h-100">
+
+                        <span class="kpo-market-type">
+                            Microsoft
+                        </span>
+
+                        <h3>
+                            Microsoft Entra ID
+                        </h3>
+
+                        <p>
+                            Cloud IAM for workforce, workload, customer, and
+                            application access in Microsoft and multicloud
+                            environments.
+                        </p>
+
+                        <div class="kpo-market-overlap">
+                            SSO · MFA · OIDC/OAuth · SAML · App Access
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+
+                    <article class="kpo-market-card h-100">
+
+                        <span class="kpo-market-type">
+                            Okta
+                        </span>
+
+                        <h3>
+                            Okta Workforce Identity
+                        </h3>
+
+                        <p>
+                            Commercial identity platform covering SSO,
+                            adaptive MFA, lifecycle capabilities, and identity
+                            security for employees, contractors, and partners.
+                        </p>
+
+                        <div class="kpo-market-overlap">
+                            SSO · MFA · Lifecycle · Federation
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+
+                    <article class="kpo-market-card h-100">
+
+                        <span class="kpo-market-type">
+                            Ping Identity
+                        </span>
+
+                        <h3>
+                            Ping Identity Platform
+                        </h3>
+
+                        <p>
+                            Enterprise identity platform spanning cloud,
+                            mobile, on-premises applications, APIs, identity
+                            data, and orchestration.
+                        </p>
+
+                        <div class="kpo-market-overlap">
+                            Federation · SSO · CIAM · APIs · IAM
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+
+                    <article class="kpo-market-card h-100">
+
+                        <span class="kpo-market-type">
+                            IBM
+                        </span>
+
+                        <h3>
+                            IBM Verify
+                        </h3>
+
+                        <p>
+                            IAM portfolio for workforce and customer identity,
+                            authentication policy, governance, identity risk,
+                            and hybrid environments.
+                        </p>
+
+                        <div class="kpo-market-overlap">
+                            Workforce IAM · CIAM · MFA · Governance
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+
+                    <article class="kpo-market-card h-100">
+
+                        <span class="kpo-market-type">
+                            Red Hat
+                        </span>
+
+                        <h3>
+                            Red Hat build of Keycloak
+                        </h3>
+
+                        <p>
+                            A commercially supported Red Hat offering based on
+                            the open-source Keycloak project, with an enterprise
+                            support and lifecycle model.
+                        </p>
+
+                        <div class="kpo-market-overlap">
+                            Keycloak Technology · Enterprise Support
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+
+                    <article class="kpo-market-card kpo-market-open h-100">
+
+                        <span class="kpo-market-type">
+                            Open Source
+                        </span>
+
+                        <h3>
+                            Keycloak Community
+                        </h3>
+
+                        <p>
+                            Open-source IAM with public source code,
+                            extensibility, community governance, and the option
+                            to self-host in your own infrastructure.
+                        </p>
+
+                        <div class="kpo-market-overlap">
+                            Open Source · Self-Hosted · Standards-Based
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- WHY EVERY INDUSTRY NEEDS IAM                              -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="verticals-title">
+
+            <span class="kpo-section-kicker">
+                Cross-Industry Relevance
+            </span>
+
+            <h2 id="verticals-title"
+                class="fw-bold mt-2">
+                Why IAM cuts across life sciences, banking, retail,
+                healthcare, manufacturing—and everything in between
+            </h2>
+
+            <div class="kpo-universal-problem mt-4">
+
+                <div class="kpo-universal-center">
+
+                    <span>
+                        UNIVERSAL ENTERPRISE QUESTIONS
+                    </span>
+
+                    <h3>
+                        Every digital organization must continuously answer:
+                    </h3>
+
+                    <div>
+                        Who are you? · What can you access? · How do we prove
+                        it? · How do we revoke it? · How do applications trust
+                        one another?
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="kpo-industry-grid mt-4">
+
+                <article>
+                    <span>LS</span>
+                    <h3>Life Sciences</h3>
+                    <p>
+                        Researchers, laboratory systems, clinical platforms,
+                        partners, trial data, and regulated workflows all need
+                        controlled identity and access.
+                    </p>
+                </article>
+
+                <article>
+                    <span>BK</span>
+                    <h3>Banking</h3>
+                    <p>
+                        Employees, customers, payment services, administrators,
+                        APIs, and transaction systems require strong
+                        authentication and least-privilege access.
+                    </p>
+                </article>
+
+                <article>
+                    <span>HC</span>
+                    <h3>Healthcare</h3>
+                    <p>
+                        Clinicians, patients, insurers, portals, EHR systems,
+                        APIs, and sensitive health data depend on trustworthy
+                        identity boundaries.
+                    </p>
+                </article>
+
+                <article>
+                    <span>RT</span>
+                    <h3>Retail &amp; E-Commerce</h3>
+                    <p>
+                        Employees, store systems, customers, suppliers,
+                        fulfillment services, loyalty accounts, and APIs all
+                        need identity.
+                    </p>
+                </article>
+
+                <article>
+                    <span>MF</span>
+                    <h3>Manufacturing</h3>
+                    <p>
+                        Plant users, suppliers, ERP, MES, warehouse systems,
+                        service accounts, and industrial integrations need
+                        governed access.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TL</span>
+                    <h3>Telecommunications</h3>
+                    <p>
+                        Subscribers, engineers, partners, OSS/BSS systems,
+                        customer portals, and network APIs all operate across
+                        identity boundaries.
+                    </p>
+                </article>
+
+                <article>
+                    <span>GV</span>
+                    <h3>Government</h3>
+                    <p>
+                        Employees, citizens, contractors, digital services,
+                        sensitive records, and privileged administrators
+                        require traceable access control.
+                    </p>
+                </article>
+
+                <article>
+                    <span>LG</span>
+                    <h3>Logistics &amp; Supply Chain</h3>
+                    <p>
+                        Drivers, dispatchers, warehouses, suppliers, carriers,
+                        TMS/WMS platforms, and partner APIs depend on trusted
+                        identities.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SW</span>
+                    <h3>Technology &amp; SaaS</h3>
+                    <p>
+                        Multi-tenant users, administrators, APIs, workloads,
+                        developers, support teams, and customer identities must
+                        be separated and governed.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+                <strong>
+                    The business data changes; the IAM questions do not.
+                </strong>
+
+                A bank protects accounts, a hospital protects patient data,
+                a manufacturer protects plant and ERP access, and a life
+                sciences company protects research and clinical systems.
+                The identities and business assets differ, but authentication,
+                federation, least privilege, lifecycle, auditability, and
+                revocation remain common architectural needs.
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PORTABLE IAM SKILLS                                       -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="portable-skills-title">
+
+            <span class="kpo-section-kicker">
+                Career Portability
+            </span>
+
+            <h2 id="portable-skills-title"
+                class="fw-bold mt-2">
+                Why IAM skills travel across Fortune 500-scale employers
+            </h2>
+
+            <p class="text-secondary kpo-section-intro">
+                The most valuable IAM knowledge is not memorizing where a
+                checkbox sits in one vendor console. It is understanding the
+                protocols, trust boundaries, cryptography, session behavior,
+                lifecycle controls, and architectural patterns underneath the
+                products.
+            </p>
+
+            <div class="kpo-portability-callout mt-4">
+
+                <div>
+                    <span class="kpo-portability-label">
+                        KEY IDEA
+                    </span>
+
+                    <h3>
+                        Product knowledge may change. Identity principles travel.
+                    </h3>
+
+                    <p class="mb-0">
+                        A company may use Keycloak today, Microsoft Entra ID
+                        tomorrow, Okta for workforce identity, Ping for a
+                        customer platform, or several IAM products together.
+                        Understanding standards lets an IAM professional move
+                        between those environments much faster.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+                <table class="table table-hover align-middle mb-0 bg-white">
+
+                    <thead class="table-primary">
+                    <tr>
+                        <th>Skill</th>
+                        <th>Learn it in Keycloak</th>
+                        <th>Why it transfers</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>OAuth 2.0</strong>
+                        </td>
+                        <td>
+                            Authorization Code, PKCE, Client Credentials,
+                            scopes, tokens
+                        </td>
+                        <td>
+                            OAuth is a cross-vendor standard used throughout
+                            cloud, SaaS, mobile, API, and microservice systems.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>OpenID Connect</strong>
+                        </td>
+                        <td>
+                            ID tokens, discovery, issuer, nonce, login,
+                            logout
+                        </td>
+                        <td>
+                            OIDC is implemented across major enterprise
+                            identity platforms and application frameworks.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>SAML 2.0</strong>
+                        </td>
+                        <td>
+                            IdP/SP trust, metadata, assertions, ACS, SSO
+                        </td>
+                        <td>
+                            Thousands of enterprise SaaS integrations still
+                            depend on SAML federation.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>PKI &amp; TLS</strong>
+                        </td>
+                        <td>
+                            Certificates, signing, HTTPS, keys, trust
+                        </td>
+                        <td>
+                            Identity systems cannot be understood safely
+                            without cryptographic trust and transport security.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>JWT &amp; Claims</strong>
+                        </td>
+                        <td>
+                            Issuer, audience, signature, expiry, roles,
+                            scopes
+                        </td>
+                        <td>
+                            JWT-based tokens appear across IAM vendors,
+                            cloud platforms, API gateways, and frameworks.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>MFA &amp; Passwordless</strong>
+                        </td>
+                        <td>
+                            OTP, WebAuthn, passkeys, authentication flows
+                        </td>
+                        <td>
+                            Strong authentication is a universal enterprise
+                            security requirement.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Federation</strong>
+                        </td>
+                        <td>
+                            LDAP, Active Directory, external OIDC/SAML IdPs
+                        </td>
+                        <td>
+                            Large enterprises almost always integrate
+                            multiple identity stores and trust domains.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Authorization</strong>
+                        </td>
+                        <td>
+                            Roles, groups, scopes, client roles, policies
+                        </td>
+                        <td>
+                            Every business vertical must translate identity
+                            into access decisions.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Session &amp; Cookie Security</strong>
+                        </td>
+                        <td>
+                            SSO sessions, browser cookies, logout, CSRF
+                        </td>
+                        <td>
+                            Browser-based enterprise identity relies on the
+                            same HTTP fundamentals regardless of vendor.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Cloud Operations</strong>
+                        </td>
+                        <td>
+                            Containers, Kubernetes, HA, databases,
+                            observability
+                        </td>
+                        <td>
+                            Modern IAM is a production platform that must be
+                            patched, scaled, monitored, backed up, and recovered.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="alert alert-warning border-0 shadow-sm mt-4">
+
+                <strong>
+                    Important career distinction:
+                </strong>
+
+                Not every Fortune 500 company uses Keycloak. The portable
+                advantage comes from learning <em>IAM itself</em> through
+                Keycloak: OAuth 2.0, OIDC, SAML, PKI/TLS, JWT, federation,
+                MFA, RBAC, sessions, lifecycle, audit, and secure architecture.
+                Those concepts remain useful even when the employer uses a
+                different IAM product.
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- IAM SKILLS PYRAMID                                        -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="skills-title">
+
+            <span class="kpo-section-kicker">
+                Professional Development
+            </span>
+
+            <h2 id="skills-title"
+                class="fw-bold mt-2">
+                Build IAM expertise in layers
+            </h2>
+
+            <div class="kpo-skills-pyramid mt-4">
+
+                <div class="kpo-skill-layer kpo-skill-five">
+
+                    <span>
+                        Layer 5
+                    </span>
+
+                    <div>
+                        <strong>
+                            Enterprise IAM Architecture &amp; Governance
+                        </strong>
+
+                        <small>
+                            Zero Trust · lifecycle · compliance · risk ·
+                            architecture standards
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="kpo-skill-layer kpo-skill-four">
+
+                    <span>
+                        Layer 4
+                    </span>
+
+                    <div>
+                        <strong>
+                            Federation &amp; Application Integration
+                        </strong>
+
+                        <small>
+                            OIDC · OAuth 2.0 · SAML · LDAP · APIs · SaaS
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="kpo-skill-layer kpo-skill-three">
+
+                    <span>
+                        Layer 3
+                    </span>
+
+                    <div>
+                        <strong>
+                            Authentication &amp; Authorization
+                        </strong>
+
+                        <small>
+                            MFA · WebAuthn · RBAC · scopes · claims · policy
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="kpo-skill-layer kpo-skill-two">
+
+                    <span>
+                        Layer 2
+                    </span>
+
+                    <div>
+                        <strong>
+                            Cryptography &amp; Web Security
+                        </strong>
+
+                        <small>
+                            PKI · TLS · signatures · cookies · sessions · CSRF
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="kpo-skill-layer kpo-skill-one">
+
+                    <span>
+                        Foundation
+                    </span>
+
+                    <div>
+                        <strong>
+                            HTTP · DNS · APIs · Linux · Networking
+                        </strong>
+
+                        <small>
+                            The technical substrate underneath modern IAM
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CAREER ROLES                                               -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="roles-title">
+
+            <span class="kpo-section-kicker">
+                Career Paths
+            </span>
+
+            <h2 id="roles-title"
+                class="fw-bold mt-2">
+                IAM knowledge contributes to many enterprise roles
+            </h2>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-role-card h-100">
+
+                        <span>IAM</span>
+                        <h3>IAM Engineer</h3>
+                        <p>
+                            Configure identity platforms, federation,
+                            authentication, lifecycle, roles, and integrations.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-role-card h-100">
+
+                        <span>SEC</span>
+                        <h3>Security Architect</h3>
+                        <p>
+                            Design trust boundaries, authentication standards,
+                            Zero Trust controls, and enterprise access patterns.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-role-card h-100">
+
+                        <span>APP</span>
+                        <h3>Application Architect</h3>
+                        <p>
+                            Integrate applications and APIs with enterprise
+                            identity while keeping security out of business code.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <article class="kpo-role-card h-100">
+
+                        <span>CLD</span>
+                        <h3>Cloud / Platform Engineer</h3>
+                        <p>
+                            Operate identity platforms securely through
+                            containers, Kubernetes, secrets, observability,
+                            resilience, and automation.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- EXECUTIVE TAKEAWAYS                                       -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5">
+
+            <div class="kpo-final-callout">
+
+                <span class="kpo-section-kicker">
+                    Final Perspective
+                </span>
+
+                <h2 class="fw-bold mt-2">
+                    Keycloak is a product. IAM is the durable professional domain.
+                </h2>
+
+                <div class="row g-4 mt-2">
+
+                    <div class="col-lg-4">
+                        <strong>
+                            Learn the product
+                        </strong>
+                        <p>
+                            Realms, clients, users, roles, themes,
+                            authentication flows, federation, deployment.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <strong>
+                            Understand the standards
+                        </strong>
+                        <p>
+                            OAuth 2.0, OIDC, SAML, PKI, TLS, JWT, cookies,
+                            sessions, MFA, federation, authorization.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <strong>
+                            Apply them to business
+                        </strong>
+                        <p>
+                            Banking, healthcare, life sciences, retail,
+                            manufacturing, government, logistics, SaaS,
+                            and any other digital enterprise.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SOURCES                                                    -->
+        <!-- ========================================================= -->
+
+        <section class="kpo-section mt-5"
+                 aria-labelledby="sources-title">
+
+            <span class="kpo-section-kicker">
+                Primary Sources &amp; Further Reading
+            </span>
+
+            <h2 id="sources-title"
+                class="fw-bold mt-2">
+                Official references
+            </h2>
+
+            <div class="kpo-source-grid mt-4">
+
+                <a href="https://www.keycloak.org/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Keycloak Project</strong>
+                    <span>Official project website and documentation</span>
+                </a>
+
+                <a href="https://github.com/keycloak/keycloak"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Keycloak GitHub</strong>
+                    <span>Source code, license, issues, releases, governance</span>
+                </a>
+
+                <a href="https://github.com/keycloak/keycloak/blob/main/GOVERNANCE.md"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Keycloak Governance</strong>
+                    <span>Project vision and maintainer model</span>
+                </a>
+
+                <a href="https://github.com/keycloak/keycloak/blob/main/MAINTAINERS.md"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Keycloak Maintainers</strong>
+                    <span>Current active maintainer list</span>
+                </a>
+
+                <a href="https://www.keycloak.org/docs/latest/server_admin/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Server Administration Guide</strong>
+                    <span>OIDC, OAuth 2.0, SAML, federation, brokering</span>
+                </a>
+
+                <a href="https://access.redhat.com/products/red-hat-build-keycloak/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Red Hat build of Keycloak</strong>
+                    <span>Commercial Red Hat product based on Keycloak</span>
+                </a>
+
+                <a href="https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Microsoft Entra ID</strong>
+                    <span>Commercial IAM market comparison</span>
+                </a>
+
+                <a href="https://www.okta.com/products/workforce-identity/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Okta Workforce Identity</strong>
+                    <span>Commercial IAM market comparison</span>
+                </a>
+
+                <a href="https://www.pingidentity.com/en/platform.html"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>Ping Identity Platform</strong>
+                    <span>Commercial IAM market comparison</span>
+                </a>
+
+                <a href="https://www.ibm.com/products/verify"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <strong>IBM Verify</strong>
+                    <span>Commercial IAM market comparison</span>
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

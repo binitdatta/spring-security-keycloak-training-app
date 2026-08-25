@@ -1,0 +1,1220 @@
+/* ================================================================ */
+/* Architecture Principles and Governance                           */
+/* Page-specific styles                                             */
+/* ================================================================ */
+
+.eapg-hero {
+    padding: 3.25rem 2.75rem;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at 88% 14%,
+            rgba(255, 255, 255, 0.21),
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 8% 90%,
+            rgba(55, 164, 255, 0.23),
+            transparent 31%
+        ),
+        linear-gradient(
+            135deg,
+            #053b84,
+            #087df5
+        );
+    border-radius: 1.55rem;
+    box-shadow: 0 20px 44px rgba(5, 68, 145, 0.2);
+}
+
+.eapg-hero .module-number {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.17);
+}
+
+.eapg-eyebrow {
+    display: inline-block;
+    padding: 0.36rem 0.72rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.21);
+    border-radius: 999px;
+}
+
+.eapg-hero p {
+    max-width: 1050px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+/* ================================================================ */
+/* Hero Card                                                        */
+/* ================================================================ */
+
+.eapg-hero-card {
+    padding: 1.5rem;
+    color: #173d61;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 1.15rem;
+    box-shadow: 0 18px 34px rgba(4, 41, 89, 0.22);
+}
+
+.eapg-hero-card-label {
+    color: #0870d7;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.eapg-hero-card h2 {
+    margin: 0.7rem 0 1rem;
+    color: #063f85;
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.eapg-hero-equation {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.eapg-hero-equation span {
+    padding: 0.65rem;
+    color: #084a89;
+    text-align: center;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.7rem;
+}
+
+.eapg-hero-equation b {
+    color: var(--app-blue);
+    text-align: center;
+}
+
+/* ================================================================ */
+/* Session Roadmap                                                  */
+/* ================================================================ */
+
+.eapg-session-roadmap {
+    display: grid;
+    grid-template-columns:
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+}
+
+.eapg-roadmap-step {
+    display: flex;
+    min-width: 0;
+    min-height: 165px;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+.eapg-roadmap-step:hover,
+.eapg-roadmap-step:focus {
+    color: inherit;
+    transform: translateY(-4px);
+    border-color: #8fc6f5;
+    box-shadow: 0 14px 28px rgba(22, 79, 135, 0.13);
+}
+
+.eapg-roadmap-step > span {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eapg-roadmap-step strong,
+.eapg-roadmap-step small {
+    display: block;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.eapg-roadmap-step strong {
+    color: var(--app-blue-dark);
+}
+
+.eapg-roadmap-step small {
+    margin-top: 0.4rem;
+    color: var(--app-muted);
+}
+
+.eapg-roadmap-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-blue);
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Value Cards                                                      */
+/* ================================================================ */
+
+.eapg-value-card {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid var(--app-blue);
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eapg-value-number {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.75rem;
+}
+
+.eapg-value-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.eapg-value-card p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Definitions                                                      */
+/* ================================================================ */
+
+.eapg-definition-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eapg-definition-card {
+    min-width: 0;
+    padding: 1.3rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid var(--app-blue);
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.policy-card {
+    border-top-color: #6f42c1;
+}
+
+.standard-card {
+    border-top-color: #198754;
+}
+
+.guideline-card {
+    border-top-color: #d67d00;
+}
+
+.eapg-definition-code {
+    display: inline-flex;
+    min-width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.45rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.7rem;
+}
+
+.policy-card .eapg-definition-code {
+    background: #6f42c1;
+}
+
+.standard-card .eapg-definition-code {
+    background: #198754;
+}
+
+.guideline-card .eapg-definition-code {
+    background: #d67d00;
+}
+
+.eapg-definition-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.eapg-definition-card p {
+    color: var(--app-muted);
+}
+
+.eapg-definition-example {
+    padding: 0.75rem;
+    color: #084a89;
+    font-size: 0.85rem;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Direction Hierarchy                                              */
+/* ================================================================ */
+
+.eapg-hierarchy-panel {
+    display: grid;
+    max-width: 920px;
+    gap: 0.55rem;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.eapg-hierarchy-level {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 0.9rem;
+    box-shadow: 0 7px 18px rgba(22, 79, 135, 0.06);
+}
+
+.eapg-hierarchy-level > span {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eapg-hierarchy-level strong,
+.eapg-hierarchy-level small {
+    display: block;
+}
+
+.eapg-hierarchy-level strong {
+    color: var(--app-blue-dark);
+}
+
+.eapg-hierarchy-level small {
+    margin-top: 0.25rem;
+    color: var(--app-muted);
+}
+
+.eapg-hierarchy-arrow {
+    color: var(--app-blue);
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+/* ================================================================ */
+/* Principle Anatomy                                                */
+/* ================================================================ */
+
+.eapg-principle-anatomy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.eapg-principle-example {
+    padding: 1.6rem;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(255, 255, 255, 0.14),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+    border-radius: 1rem;
+    box-shadow: 0 12px 28px rgba(5, 68, 145, 0.17);
+}
+
+.eapg-example-label {
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    opacity: 0.82;
+}
+
+.eapg-principle-example h3 {
+    margin: 0.8rem 0;
+    font-size: 1.45rem;
+    font-weight: 900;
+}
+
+.eapg-principle-example p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.eapg-anatomy-grid {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.eapg-anatomy-grid article {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.85rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 0.75rem;
+}
+
+.eapg-anatomy-grid article > span {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eapg-anatomy-grid strong {
+    color: var(--app-blue-dark);
+}
+
+.eapg-anatomy-grid p {
+    grid-column: 2;
+    margin: -0.3rem 0 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Enterprise Principles                                            */
+/* ================================================================ */
+
+.eapg-principles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eapg-principle-card {
+    min-width: 0;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.eapg-principle-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(22, 79, 135, 0.12);
+}
+
+.eapg-principle-number {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.75rem;
+}
+
+.eapg-principle-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.eapg-principle-card p {
+    color: var(--app-muted);
+}
+
+.eapg-principle-card > div {
+    padding: 0.7rem;
+    color: #075cae;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Image Placeholder                                                */
+/* ================================================================ */
+
+.eapg-image-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 260px;
+    padding: 2rem;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(237, 246, 255, 0.96),
+            rgba(255, 255, 255, 0.96)
+        ),
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 14px,
+            rgba(8, 120, 239, 0.04) 14px,
+            rgba(8, 120, 239, 0.04) 28px
+        );
+    border: 2px dashed #8fc6f5;
+    border-radius: 1.2rem;
+}
+
+.eapg-placeholder-icon {
+    display: inline-flex;
+    width: 112px;
+    height: 112px;
+    flex: 0 0 112px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 900;
+    background:
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+    border-radius: 1.2rem;
+    box-shadow: 0 12px 28px rgba(5, 68, 145, 0.18);
+}
+
+.eapg-image-placeholder p {
+    color: var(--app-muted);
+}
+
+.eapg-image-placeholder code {
+    display: inline-block;
+    padding: 0.55rem 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: #084a89;
+    background: #ffffff;
+    border-radius: 0.6rem;
+}
+
+/* ================================================================ */
+/* Governance Lifecycle                                             */
+/* ================================================================ */
+
+.eapg-governance-lifecycle {
+    display: grid;
+    grid-template-columns:
+        minmax(135px, 1fr)
+        28px
+        minmax(135px, 1fr)
+        28px
+        minmax(135px, 1fr)
+        28px
+        minmax(135px, 1fr)
+        28px
+        minmax(135px, 1fr)
+        28px
+        minmax(135px, 1fr);
+    align-items: stretch;
+    gap: 0.45rem;
+}
+
+.eapg-governance-lifecycle article {
+    display: flex;
+    min-width: 0;
+    min-height: 190px;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 0.9rem;
+    box-shadow: 0 7px 18px rgba(22, 79, 135, 0.06);
+}
+
+.eapg-governance-lifecycle article > span {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.7rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eapg-governance-lifecycle strong,
+.eapg-governance-lifecycle small {
+    display: block;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.eapg-governance-lifecycle strong {
+    color: var(--app-blue-dark);
+}
+
+.eapg-governance-lifecycle small {
+    margin-top: 0.4rem;
+    color: var(--app-muted);
+}
+
+.eapg-governance-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-blue);
+    font-size: 1.4rem;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Good and Poor Governance                                         */
+/* ================================================================ */
+
+.eapg-governance-card {
+    padding: 1.4rem;
+    background: #ffffff;
+    border: 2px solid #a3cfbb;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.poor-governance-card {
+    border-color: #f1aeb5;
+}
+
+.eapg-governance-label {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    color: #0f5132;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: #d1e7dd;
+    border-radius: 999px;
+}
+
+.poor-governance-card .eapg-governance-label {
+    color: #842029;
+    background: #f8d7da;
+}
+
+.eapg-governance-card h3 {
+    margin: 0.8rem 0;
+    color: var(--app-blue-dark);
+    font-weight: 800;
+}
+
+.eapg-governance-card ul {
+    margin-bottom: 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.eapg-governance-card li {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding-left: 1.65rem;
+}
+
+.good-governance-card li::before {
+    position: absolute;
+    left: 0;
+    content: "✓";
+    color: #198754;
+    font-weight: 900;
+}
+
+.poor-governance-card li::before {
+    position: absolute;
+    left: 0;
+    content: "✕";
+    color: #dc3545;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Risk Levels                                                      */
+/* ================================================================ */
+
+.eapg-risk-levels {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eapg-risk-card {
+    min-width: 0;
+    padding: 1.3rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 6px solid #198754;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.medium-risk-card {
+    border-top-color: #d6a100;
+}
+
+.high-risk-card {
+    border-top-color: #dc6a35;
+}
+
+.strategic-risk-card {
+    border-top-color: #6f42c1;
+}
+
+.eapg-risk-level {
+    display: inline-block;
+    padding: 0.28rem 0.55rem;
+    color: #075b3c;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: #dff5e9;
+    border-radius: 999px;
+}
+
+.medium-risk-card .eapg-risk-level {
+    color: #684500;
+    background: #fff1bf;
+}
+
+.high-risk-card .eapg-risk-level {
+    color: #842029;
+    background: #f8d7da;
+}
+
+.strategic-risk-card .eapg-risk-level {
+    color: #51308c;
+    background: #eee7fa;
+}
+
+.eapg-risk-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-weight: 800;
+}
+
+.eapg-risk-card p {
+    color: var(--app-muted);
+}
+
+.eapg-risk-card > div {
+    padding: 0.7rem;
+    color: #084a89;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Architecture Decision Record                                     */
+/* ================================================================ */
+
+.eapg-adr-card {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 9px 24px rgba(22, 79, 135, 0.08);
+}
+
+.eapg-adr-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    color: #ffffff;
+    background:
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+}
+
+.eapg-adr-header span:first-child {
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+}
+
+.eapg-adr-header h3 {
+    margin: 0.4rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.eapg-adr-section {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e2eaf3;
+}
+
+.eapg-adr-section:last-child {
+    border-bottom: 0;
+}
+
+.eapg-adr-section strong {
+    color: var(--app-blue-dark);
+}
+
+.eapg-adr-section p {
+    margin: 0.35rem 0 0;
+    color: var(--app-muted);
+}
+
+.eapg-adr-benefits {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eapg-adr-benefits ul {
+    padding-left: 0;
+    list-style: none;
+}
+
+.eapg-adr-benefits li {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding-left: 1.65rem;
+}
+
+.eapg-adr-benefits li::before {
+    position: absolute;
+    left: 0;
+    content: "✓";
+    color: #198754;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Exception Flow                                                   */
+/* ================================================================ */
+
+.eapg-exception-flow {
+    display: grid;
+    grid-template-columns:
+        minmax(150px, 1fr)
+        30px
+        minmax(150px, 1fr)
+        30px
+        minmax(150px, 1fr)
+        30px
+        minmax(150px, 1fr)
+        30px
+        minmax(150px, 1fr);
+    align-items: stretch;
+    gap: 0.5rem;
+}
+
+.eapg-exception-flow article {
+    min-width: 0;
+    padding: 1rem;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 0.9rem;
+    box-shadow: 0 7px 18px rgba(22, 79, 135, 0.06);
+}
+
+.eapg-exception-flow article > span {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.7rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: #d67d00;
+    border-radius: 50%;
+}
+
+.eapg-exception-flow strong,
+.eapg-exception-flow small {
+    display: block;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.eapg-exception-flow strong {
+    color: var(--app-blue-dark);
+}
+
+.eapg-exception-flow small {
+    margin-top: 0.4rem;
+    color: var(--app-muted);
+}
+
+.eapg-exception-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d67d00;
+    font-size: 1.4rem;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Governance Artifacts                                             */
+/* ================================================================ */
+
+.eapg-artifacts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eapg-artifacts-grid article {
+    min-width: 0;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eapg-artifacts-grid article > span {
+    display: inline-flex;
+    min-width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.45rem;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.7rem;
+}
+
+.eapg-artifacts-grid h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.eapg-artifacts-grid p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Maturity Ladder                                                  */
+/* ================================================================ */
+
+.eapg-maturity-ladder {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.8rem;
+}
+
+.eapg-maturity-ladder article {
+    min-width: 0;
+    padding: 1.15rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid var(--app-blue);
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eapg-maturity-ladder article:nth-child(1) {
+    min-height: 170px;
+}
+
+.eapg-maturity-ladder article:nth-child(2) {
+    min-height: 200px;
+}
+
+.eapg-maturity-ladder article:nth-child(3) {
+    min-height: 230px;
+}
+
+.eapg-maturity-ladder article:nth-child(4) {
+    min-height: 260px;
+}
+
+.eapg-maturity-ladder article:nth-child(5) {
+    min-height: 290px;
+    color: #ffffff;
+    background:
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+}
+
+.eapg-maturity-ladder article > span {
+    display: inline-block;
+    padding: 0.28rem 0.55rem;
+    color: #075cae;
+    font-size: 0.68rem;
+    font-weight: 900;
+    background: #dceeff;
+    border-radius: 999px;
+}
+
+.eapg-maturity-ladder h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.eapg-maturity-ladder p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+.eapg-maturity-ladder article:nth-child(5) > span {
+    color: #075cae;
+    background: #ffffff;
+}
+
+.eapg-maturity-ladder article:nth-child(5) h3,
+.eapg-maturity-ladder article:nth-child(5) p {
+    color: #ffffff;
+}
+
+/* ================================================================ */
+/* Final Takeaway                                                   */
+/* ================================================================ */
+
+.eapg-final-takeaway {
+    padding: 2.6rem;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(255, 255, 255, 0.14),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #10243b,
+            #075cae
+        );
+    border-radius: 1.35rem;
+    box-shadow: 0 16px 34px rgba(16, 36, 59, 0.2);
+}
+
+.eapg-final-flow {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+}
+
+.eapg-final-flow > div {
+    min-width: 0;
+    padding: 1rem;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.8rem;
+}
+
+.eapg-final-flow span {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.6rem;
+    color: #075cae;
+    font-weight: 900;
+    background: #ffffff;
+    border-radius: 50%;
+}
+
+.eapg-final-flow strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.eapg-final-flow > b {
+    display: flex;
+    align-items: center;
+}
+
+/* ================================================================ */
+/* Responsive                                                       */
+/* ================================================================ */
+
+@media (max-width: 1399.98px) {
+
+    .eapg-session-roadmap,
+    .eapg-governance-lifecycle,
+    .eapg-exception-flow,
+    .eapg-final-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .eapg-roadmap-step,
+    .eapg-governance-lifecycle article {
+        min-height: auto;
+    }
+
+    .eapg-roadmap-arrow,
+    .eapg-governance-arrow,
+    .eapg-exception-arrow,
+    .eapg-final-flow > b {
+        min-height: 28px;
+        justify-content: center;
+        transform: rotate(90deg);
+    }
+}
+
+@media (max-width: 1199.98px) {
+
+    .eapg-definition-grid,
+    .eapg-risk-levels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eapg-principles-grid,
+    .eapg-artifacts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eapg-maturity-ladder {
+        grid-template-columns: 1fr;
+    }
+
+    .eapg-maturity-ladder article,
+    .eapg-maturity-ladder article:nth-child(1),
+    .eapg-maturity-ladder article:nth-child(2),
+    .eapg-maturity-ladder article:nth-child(3),
+    .eapg-maturity-ladder article:nth-child(4),
+    .eapg-maturity-ladder article:nth-child(5) {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 991.98px) {
+
+    .eapg-principle-anatomy {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    .eapg-hero {
+        padding: 2rem 1.25rem;
+    }
+
+    .eapg-definition-grid,
+    .eapg-principles-grid,
+    .eapg-risk-levels,
+    .eapg-artifacts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .eapg-image-placeholder {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem;
+    }
+
+    .eapg-placeholder-icon {
+        width: 82px;
+        height: 82px;
+        flex-basis: 82px;
+    }
+
+    .eapg-adr-header {
+        flex-direction: column;
+    }
+
+    .eapg-final-takeaway {
+        padding: 1.5rem;
+    }
+}

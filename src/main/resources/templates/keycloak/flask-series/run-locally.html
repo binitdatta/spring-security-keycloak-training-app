@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Run VendorGate Locally | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-run-locally.css}">
+</head>
+
+<body class="run-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="run-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="page-badge">VENDORGATE · LOCAL SETUP GUIDE</span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Run the Keycloak-Secured Python Flask Application Locally
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        This guide starts with a clean Mac development machine and walks through the
+                        complete local setup: developer tools, repository cloning, PyCharm, Python
+                        virtual environment, MySQL schema and seed data, Keycloak realm import,
+                        environment configuration, and finally starting VendorGate on port 5000.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Local Runtime</div>
+                        <div class="hero-flow mt-3">
+                            <div>Browser</div>
+                            <span>↓</span>
+                            <div>VendorGate Flask :5000</div>
+                            <span>↔</span>
+                            <div>Keycloak :8080</div>
+                            <span>↔</span>
+                            <div>MySQL :3306</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · INSTALL THE REQUIRED TOOLS</span>
+
+            <h2 class="mt-2 fw-bold">Prepare the local development workstation</h2>
+
+            <p class="section-intro mt-3">
+                VendorGate needs Git for source control, Python 3.12 or later, pip, PyCharm,
+                MySQL 8 with MySQL Workbench, Java 21 for Keycloak, and a standalone Keycloak 26.x installation.
+            </p>
+
+            <div class="tool-grid mt-4">
+                <article>
+                    <span class="tool-number">01</span>
+                    <h3>Git SCM</h3>
+                    <p>Used to clone the source repository.</p>
+                    <pre><code>brew install git
+git --version</code></pre>
+                </article>
+
+                <article>
+                    <span class="tool-number">02</span>
+                    <h3>Python 3.12+</h3>
+                    <p>Runs the Flask application and creates the virtual environment.</p>
+                    <pre><code>brew install python@3.12
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+                </article>
+
+                <article>
+                    <span class="tool-number">03</span>
+                    <h3>MySQL 8</h3>
+                    <p>Stores VendorGate vendors, contacts, purchase orders, invoices, and audit data.</p>
+                    <pre><code>brew install mysql
+brew services start mysql
+mysql --version</code></pre>
+                </article>
+
+                <article>
+                    <span class="tool-number">04</span>
+                    <h3>MySQL Workbench</h3>
+                    <p>Provides a convenient UI for running the supplied DDL and seed scripts.</p>
+                    <pre><code>brew install --cask mysqlworkbench</code></pre>
+                </article>
+
+                <article>
+                    <span class="tool-number">05</span>
+                    <h3>PyCharm</h3>
+                    <p>Open the VendorGate Python project and work with its virtual environment.</p>
+                    <pre><code>brew install --cask pycharm</code></pre>
+                </article>
+
+                <article>
+                    <span class="tool-number">06</span>
+                    <h3>Java 21</h3>
+                    <p>Keycloak 26 runs on a modern Java runtime.</p>
+                    <pre><code>brew install openjdk@21
+java -version</code></pre>
+                </article>
+            </div>
+
+            <div class="security-note mt-4">
+                If Homebrew is not used on the machine, install the equivalent current packages from
+                the official vendor distributions. The important requirement is that each command is
+                available from the Terminal before continuing.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · INSTALL KEYCLOAK 26 STANDALONE</span>
+
+            <h2 class="mt-2 fw-bold">Download and unpack Keycloak</h2>
+
+            <p class="section-intro">
+                Download a Keycloak 26.x distribution, unzip it into a stable local directory,
+                and start it in development mode on port 8080.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Example local Keycloak startup</div>
+<pre><code>cd /path/to/keycloak-26.x
+
+export KC_BOOTSTRAP_ADMIN_USERNAME=admin
+export KC_BOOTSTRAP_ADMIN_PASSWORD=change-this-local-admin-password
+
+bin/kc.sh start-dev --http-port=8080</code></pre>
+            </div>
+
+            <div class="expected-card mt-3">
+                <strong>Expected:</strong>
+                Keycloak becomes available at <code>http://localhost:8080</code>.
+                Keep this Terminal window running.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · CLONE THE SOURCE REPOSITORY</span>
+
+            <h2 class="mt-2 fw-bold">Download the VendorGate source code from GitHub</h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Clone repository</div>
+<pre><code>cd ~/Development
+
+git clone https://github.com/binitdatta/keycloak-sample-application-repository
+
+cd keycloak-sample-application-repository</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                Locate the <code>vendorgate</code> project directory inside the cloned repository.
+                The project root should contain files such as <code>pyproject.toml</code>,
+                <code>requirements.txt</code>, <code>run_dev.sh</code>, <code>wsgi.py</code>,
+                <code>database/</code>, <code>keycloak/</code>, and <code>src/vendorgate/</code>.
+            </p>
+
+            <div class="code-card mt-3">
+                <div class="code-title">Locate VendorGate if needed</div>
+<pre><code>find . -maxdepth 3 -type d -name vendorgate</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · OPEN VENDORGATE IN PYCHARM</span>
+
+            <h2 class="mt-2 fw-bold">Open the application project, not just an individual Python file</h2>
+
+            <div class="step-grid mt-4">
+                <article>
+                    <span>1</span>
+                    <strong>Start PyCharm</strong>
+                    <p>Select <em>Open</em>.</p>
+                </article>
+
+                <article>
+                    <span>2</span>
+                    <strong>Select the VendorGate root</strong>
+                    <p>Choose the directory containing <code>pyproject.toml</code> and <code>run_dev.sh</code>.</p>
+                </article>
+
+                <article>
+                    <span>3</span>
+                    <strong>Open in current/new window</strong>
+                    <p>Allow PyCharm to index the Python project.</p>
+                </article>
+            </div>
+
+            <div class="project-tree mt-4">
+<pre><code>vendorgate/
+├── database/
+│   ├── ddl.sql
+│   └── seed_data.sql
+├── keycloak/
+│   └── vendorgate-realm.json
+├── src/
+│   └── vendorgate/
+├── .env.example
+├── gunicorn.conf.py
+├── pyproject.toml
+├── requirements.txt
+├── requirements-dev.txt
+├── run_dev.sh
+└── wsgi.py</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · CREATE THE PYTHON VIRTUAL ENVIRONMENT</span>
+
+            <h2 class="mt-2 fw-bold">Isolate VendorGate's Python dependencies</h2>
+
+            <p class="section-intro">
+                Run these commands from the VendorGate project root.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Create and activate .venv</div>
+<pre><code>python3.12 -m venv .venv
+
+source .venv/bin/activate
+
+python -m pip install --upgrade pip</code></pre>
+            </div>
+
+            <div class="expected-card mt-3">
+                Your shell prompt should now show <code>(.venv)</code>. In PyCharm, select
+                <code>.venv/bin/python</code> as the project interpreter if PyCharm does not detect it automatically.
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Install dependencies</div>
+<pre><code>pip install -r requirements-dev.txt
+
+pip check</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                The supplied <code>run_dev.sh</code> also performs an editable development install
+                using <code>python -m pip install -e ".[dev]"</code> before launching Flask, so the
+                local runner can refresh the project installation as needed.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · CREATE THE MYSQL DATABASE</span>
+
+            <h2 class="mt-2 fw-bold">Use the DBA-owned DDL supplied with the project</h2>
+
+            <p class="section-intro">
+                The application does not create or alter its schema. The supplied
+                <code>database/ddl.sql</code> creates the <code>vendorgate</code> database and the
+                <code>vendors</code>, <code>vendor_contacts</code>, <code>purchase_orders</code>,
+                <code>invoices</code>, and <code>audit_log</code> tables.
+            </p>
+
+            <div class="warning-card mt-4">
+                <strong>Important:</strong>
+                the supplied DDL grants privileges to <code>'vendorgate_app'@'%'</code>, but the
+                <code>CREATE USER</code> statement is intentionally commented out. Create the local
+                runtime user first, or the final GRANT statements can fail.
+            </div>
+
+            <h3 class="h5 fw-bold mt-4">6.1 Create the local runtime database user</h3>
+
+            <p class="section-intro">
+                Open MySQL Workbench, connect to the local MySQL server as an administrative user,
+                open a SQL tab, and run:
+            </p>
+
+            <div class="code-card mt-3">
+                <div class="code-title">Local-only MySQL runtime user</div>
+<pre><code>CREATE USER IF NOT EXISTS 'vendorgate_app'@'%'
+IDENTIFIED BY 'Choose-A-Local-Password-Here!';</code></pre>
+            </div>
+
+            <h3 class="h5 fw-bold mt-4">6.2 Run the schema DDL</h3>
+
+            <div class="workflow-card mt-3">
+                <div>MySQL Workbench</div>
+                <span>→</span>
+                <div>File → Open SQL Script</div>
+                <span>→</span>
+                <div><code>database/ddl.sql</code></div>
+                <span>→</span>
+                <div>Execute</div>
+            </div>
+
+            <div class="code-card mt-3">
+                <div class="code-title">Verify schema</div>
+<pre><code>USE vendorgate;
+
+SHOW TABLES;</code></pre>
+            </div>
+
+            <div class="expected-card mt-3">
+                Expected tables: <code>vendors</code>, <code>vendor_contacts</code>,
+                <code>purchase_orders</code>, <code>invoices</code>, and <code>audit_log</code>.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · LOAD THE SEED DATA</span>
+
+            <h2 class="mt-2 fw-bold">Populate local vendors, contacts, POs, and invoices</h2>
+
+            <div class="workflow-card mt-4">
+                <div>MySQL Workbench</div>
+                <span>→</span>
+                <div>File → Open SQL Script</div>
+                <span>→</span>
+                <div><code>database/seed_data.sql</code></div>
+                <span>→</span>
+                <div>Execute</div>
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Verify seed data</div>
+<pre><code>USE vendorgate;
+
+SELECT vendor_id, vendor_code, legal_name, status
+FROM vendors;
+
+SELECT contact_id, vendor_id, keycloak_subject, email, portal_role, is_active
+FROM vendor_contacts;
+
+SELECT po_number, vendor_id, total_amount, status
+FROM purchase_orders;
+
+SELECT invoice_number, vendor_id, amount, status
+FROM invoices;</code></pre>
+            </div>
+
+            <div class="expected-card mt-3">
+                The supplied seed file creates 3 vendors, 4 vendor contacts, 4 purchase orders,
+                and 4 invoices for the local training environment.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · ALIGN KEYCLOAK USER IDs WITH THE SEED DATA</span>
+
+            <h2 class="mt-2 fw-bold">
+                The OIDC <code>sub</code> must match <code>vendor_contacts.keycloak_subject</code>
+            </h2>
+
+            <p class="section-intro">
+                The seed data uses four fixed Keycloak subject UUIDs, but the supplied realm JSON
+                does not contain explicit user <code>id</code> fields. For a deterministic local lab,
+                add the matching IDs to a local copy of the realm JSON before importing it.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Run from the VendorGate project root before Keycloak import</div>
+<pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+
+path = Path("keycloak/vendorgate-realm.json")
+data = json.loads(path.read_text())
+
+ids = {
+    "ana.reyes":  "11111111-1111-1111-1111-111111111111",
+    "sam.tucker": "22222222-2222-2222-2222-222222222222",
+    "lena.ortiz": "33333333-3333-3333-3333-333333333333",
+    "raj.patel":  "44444444-4444-4444-4444-444444444444",
+}
+
+for user in data["users"]:
+    user["id"] = ids[user["username"]]
+
+path.write_text(json.dumps(data, indent=2) + "\n")
+
+print("Updated:", path)
+PY</code></pre>
+            </div>
+
+            <div class="security-note mt-3">
+                This step is specific to the supplied local training dataset. In a real enterprise
+                deployment, the application's provisioning process would persist the actual identity
+                provider subject rather than relying on predetermined demonstration UUIDs.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · IMPORT THE KEYCLOAK REALM</span>
+
+            <h2 class="mt-2 fw-bold">Create the VendorGate realm from the supplied JSON</h2>
+
+            <p class="section-intro">
+                With Keycloak already running at <code>http://localhost:8080</code>, open the
+                Keycloak Admin Console and sign in with the bootstrap administrator.
+            </p>
+
+            <div class="step-grid mt-4">
+                <article>
+                    <span>1</span>
+                    <strong>Open Admin Console</strong>
+                    <p>Navigate to <code>http://localhost:8080/admin</code>.</p>
+                </article>
+
+                <article>
+                    <span>2</span>
+                    <strong>Create Realm</strong>
+                    <p>Open the realm selector and choose <em>Create realm</em>.</p>
+                </article>
+
+                <article>
+                    <span>3</span>
+                    <strong>Import Resource File</strong>
+                    <p>Select <code>keycloak/vendorgate-realm.json</code>.</p>
+                </article>
+
+                <article>
+                    <span>4</span>
+                    <strong>Create / Import</strong>
+                    <p>Confirm the realm name is <code>vendorgate</code> and complete the import.</p>
+                </article>
+            </div>
+
+            <div class="realm-summary mt-4">
+                <div><span>REALM</span><strong>vendorgate</strong></div>
+                <div><span>CLIENT</span><strong>vendorgate-webapp</strong></div>
+                <div><span>FLOW</span><strong>Authorization Code + PKCE S256</strong></div>
+                <div><span>CALLBACK</span><strong>http://localhost:5000/auth/callback</strong></div>
+                <div><span>ACCESS TOKEN</span><strong>300 seconds</strong></div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · VERIFY KEYCLOAK USERS AND ROLES</span>
+
+            <h2 class="mt-2 fw-bold">Confirm the four local training identities</h2>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 setup-table">
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Realm Role</th>
+                        <th>Vendor Example</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>ana.reyes</code></td>
+                        <td><code>vendor_admin</code></td>
+                        <td>Nimbus Industrial Supply</td>
+                    </tr>
+                    <tr>
+                        <td><code>sam.tucker</code></td>
+                        <td><code>vendor_user</code></td>
+                        <td>Nimbus Industrial Supply</td>
+                    </tr>
+                    <tr>
+                        <td><code>lena.ortiz</code></td>
+                        <td><code>vendor_admin</code></td>
+                        <td>BlueRiver Logistics</td>
+                    </tr>
+                    <tr>
+                        <td><code>raj.patel</code></td>
+                        <td><code>portal_viewer</code></td>
+                        <td>Alcove Packaging</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warning-card mt-3">
+                The realm JSON contains temporary demonstration passwords. They are for local training
+                only and must never be reused for a real environment.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · CREATE THE LOCAL .env FILE</span>
+
+            <h2 class="mt-2 fw-bold">Connect Flask to Keycloak and MySQL</h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Create local configuration</div>
+<pre><code>cp .env.example .env</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                Edit <code>.env</code> so the local values agree with the imported realm and the
+                MySQL user created earlier.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Local .env example</div>
+<pre><code>FLASK_ENV=development
+FLASK_SECRET_KEY=replace-with-a-long-random-local-value
+FLASK_DEBUG=1
+SESSION_COOKIE_SECURE=0
+
+OIDC_ISSUER=http://localhost:8080/realms/vendorgate
+OIDC_CLIENT_ID=vendorgate-webapp
+OIDC_CLIENT_SECRET=change-me-client-secret
+OIDC_REDIRECT_URI=http://localhost:5000/auth/callback
+OIDC_POST_LOGOUT_REDIRECT_URI=http://localhost:5000/
+OIDC_SCOPES=openid profile email roles
+
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_DB=vendorgate
+MYSQL_USER=vendorgate_app
+MYSQL_PASSWORD=Choose-A-Local-Password-Here!
+SQLALCHEMY_ECHO=0
+
+OIDC_API_AUDIENCE=vendorgate-api
+CORS_ORIGINS=http://localhost:4200</code></pre>
+            </div>
+
+            <div class="security-note mt-3">
+                The MySQL password must exactly match the password used when the local
+                <code>vendorgate_app</code> user was created. Never commit the populated
+                <code>.env</code> file.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · IMPORTANT REST API AUDIENCE NOTE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Browser login can work before the API audience is configured
+            </h2>
+
+            <p class="section-intro">
+                The supplied Flask configuration expects REST API bearer tokens to contain
+                <code>aud=vendorgate-api</code>. The supplied realm export defines
+                <code>vendorgate-webapp</code>, but it does not define a
+                <code>vendorgate-api</code> client or audience mapper.
+            </p>
+
+            <div class="audience-flow mt-4">
+                <div>Browser OIDC Login</div>
+                <span>✓</span>
+                <div>vendorgate-webapp</div>
+                <span class="gap">|</span>
+                <div>/api/* JWT Validation</div>
+                <span>expects</span>
+                <div>aud = vendorgate-api</div>
+            </div>
+
+            <div class="warning-card mt-3">
+                You can complete the Flask browser login and UI setup first. Before testing the
+                JWT-secured <code>/api/*</code> endpoints, configure Keycloak so access tokens
+                actually carry the <code>vendorgate-api</code> audience.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · RUN VENDORGATE IN DEVELOPMENT MODE</span>
+
+            <h2 class="mt-2 fw-bold">Use the supplied local development runner</h2>
+
+            <p class="section-intro">
+                The provided <code>run_dev.sh</code> sets <code>FLASK_APP=vendorgate:create_app</code>,
+                defaults <code>FLASK_ENV</code> to development, performs an editable development install,
+                and launches Flask on <code>0.0.0.0:5000</code> with reload enabled.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Start VendorGate</div>
+<pre><code>source .venv/bin/activate
+
+chmod +x run_dev.sh
+
+./run_dev.sh</code></pre>
+            </div>
+
+            <div class="expected-card mt-3">
+                Expected local URL: <code>http://localhost:5000</code>.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · TEST THE BROWSER LOGIN</span>
+
+            <h2 class="mt-2 fw-bold">Confirm the end-to-end identity flow</h2>
+
+            <div class="end-to-end mt-4">
+                <div>http://localhost:5000</div>
+                <span>→</span>
+                <div>Protected Page</div>
+                <span>→</span>
+                <div>/auth/login</div>
+                <span>→</span>
+                <div>Keycloak :8080</div>
+                <span>→</span>
+                <div>/auth/callback</div>
+                <span>→</span>
+                <div>VendorContact Lookup</div>
+                <span>→</span>
+                <div>Dashboard</div>
+            </div>
+
+            <div class="check-grid mt-4">
+                <article>
+                    <span>✓</span>
+                    <strong>Keycloak redirect occurs</strong>
+                    <p>The application should send unauthenticated users to Keycloak.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>Authentication succeeds</strong>
+                    <p>Keycloak returns the browser to <code>/auth/callback</code>.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>Provisioning succeeds</strong>
+                    <p>The token subject must match an active <code>vendor_contacts</code> row.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>Vendor isolation works</strong>
+                    <p>The dashboard queries only the authenticated user's vendor ID.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">15 · OPTIONAL PRODUCTION-STYLE GUNICORN RUN</span>
+
+            <h2 class="mt-2 fw-bold">Use the supplied WSGI entry point and Gunicorn configuration</h2>
+
+            <p class="section-intro">
+                The supplied <code>wsgi.py</code> loads environment variables, creates the Flask app,
+                and is designed to be launched as <code>wsgi:app</code>. The supplied
+                <code>gunicorn.conf.py</code> binds Gunicorn to port 8000 with threaded workers.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Gunicorn</div>
+<pre><code>source .venv/bin/activate
+
+gunicorn -c gunicorn.conf.py wsgi:app</code></pre>
+            </div>
+
+            <div class="expected-card mt-3">
+                Gunicorn binds to <code>0.0.0.0:8000</code>. If you use this mode for browser OIDC
+                testing, the Keycloak redirect URI and corresponding environment configuration must
+                also be changed from port 5000 to port 8000.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">16 · TROUBLESHOOTING CHECKLIST</span>
+
+            <h2 class="mt-2 fw-bold">If the application does not start or login fails</h2>
+
+            <div class="trouble-grid mt-4">
+                <article>
+                    <strong>Python</strong>
+                    <pre><code>python --version
+pip check</code></pre>
+                </article>
+
+                <article>
+                    <strong>MySQL</strong>
+                    <pre><code>mysqladmin ping</code></pre>
+                </article>
+
+                <article>
+                    <strong>Keycloak</strong>
+                    <pre><code>curl http://localhost:8080/realms/vendorgate/.well-known/openid-configuration</code></pre>
+                </article>
+
+                <article>
+                    <strong>Flask</strong>
+                    <pre><code>curl -I http://localhost:5000/</code></pre>
+                </article>
+
+                <article>
+                    <strong>Database Rows</strong>
+                    <pre><code>SELECT COUNT(*) FROM vendorgate.vendors;
+SELECT COUNT(*) FROM vendorgate.vendor_contacts;</code></pre>
+                </article>
+
+                <article>
+                    <strong>Subject Mapping</strong>
+                    <pre><code>SELECT email, keycloak_subject
+FROM vendorgate.vendor_contacts;</code></pre>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">17 · FINAL LOCAL ARCHITECTURE</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">At this point the complete local stack is running</h2>
+
+                <div class="final-stack mt-4">
+                    <div>
+                        <span>BROWSER</span>
+                        <strong>localhost</strong>
+                    </div>
+                    <div class="final-arrow">↓</div>
+                    <div>
+                        <span>PYTHON / FLASK</span>
+                        <strong>VendorGate :5000</strong>
+                    </div>
+                    <div class="final-arrow">↙ ↘</div>
+                    <div class="final-two">
+                        <div>
+                            <span>IDENTITY</span>
+                            <strong>Keycloak :8080</strong>
+                        </div>
+                        <div>
+                            <span>DATA</span>
+                            <strong>MySQL :3306</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="mt-4 mb-0">
+                    VendorGate now has the three enterprise foundations required by the rest of the
+                    training series: a Python/Flask application runtime, a dedicated Keycloak identity
+                    provider, and a relational MySQL persistence layer populated with vendor-scoped
+                    demonstration data.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

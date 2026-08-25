@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise SaaS Platforms | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-saas-platforms.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="hero-shell"><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8"><div class="eyebrow-row"><span class="ea-index">EA 08</span><span class="hero-pill">SAAS PLATFORMS</span></div>
+<h1 class="hero-title mt-4">Enterprise Architecture Must Govern SaaS as Part of the Application Portfolio</h1><p class="hero-copy mt-4">SaaS reduces the burden of running application infrastructure, but it does not remove enterprise responsibility for business fit, IAM, data, integration, cybersecurity, compliance, continuity, cost, vendor dependency, and lifecycle.</p></div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span><h2 class="mental-title mt-3">SaaS shifts operations to a vendor — not accountability away from the enterprise.</h2><div class="mental-stack mt-4"><div class="m1">Business Capability</div><span>↓</span><div class="m2">SaaS Platform</div><span>↓</span><div class="m3">Enterprise Integration</div><span>↓</span><div class="m4">Governance & Lifecycle</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span><h2 class="section-heading mt-2">A structured walkthrough of saas platforms</h2><div class="roadmap mt-4"><article><span>1</span><h3>Assess Business Fit</h3><p>Capability, process and roadmap</p></article><b>→</b><article><span>2</span><h3>Assess Enterprise Fit</h3><p>IAM, data and integration</p></article><b>→</b><article><span>3</span><h3>Assess Risk</h3><p>Security, compliance and continuity</p></article><b>→</b><article><span>4</span><h3>Integrate Deliberately</h3><p>APIs, events and analytics</p></article><b>→</b><article><span>5</span><h3>Plan the Lifecycle</h3><p>Operate, govern and exit</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY SAAS ARCHITECTURE MATTERS</span><h2 class="section-heading">Buying software does not eliminate architecture responsibility</h2></div></div>
+<p class="section-intro mt-4">SaaS shifts application operations to a provider, but the enterprise still owns identity integration, data governance, security requirements, integration design, lifecycle, compliance, business continuity, vendor concentration and exit planning.</p>
+<div class="grid4 mt-4">
+<article><span>BUSINESS FIT</span><h3>Capability alignment</h3><p>Does the SaaS product support the business capability without excessive customization?</p></article>
+<article><span>IDENTITY</span><h3>Enterprise IAM integration</h3><p>SSO, MFA, lifecycle provisioning, authorization and offboarding must fit enterprise standards.</p></article>
+<article><span>DATA</span><h3>Ownership and portability</h3><p>Know where data lives, how it is exported, retained, deleted, encrypted and integrated.</p></article>
+<article><span>OPERATIONS</span><h3>Vendor dependency</h3><p>Availability, support, release cadence, incidents and roadmap are partly outside your control.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">SAAS RESPONSIBILITY MODEL</span><h2 class="section-heading">Provider-operated application, customer-governed enterprise use</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>PROVIDER</span><h3>Runs the SaaS platform</h3><p>Application runtime, infrastructure, product upgrades, base platform security and provider operations.</p></article>
+<article><span>CUSTOMER</span><h3>Governs how SaaS enters the enterprise</h3><p>Identity, roles, data usage, configuration, integration, legal/compliance requirements, vendor risk, continuity and exit.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">EVALUATION LAYERS</span><h2 class="section-heading">Assess SaaS horizontally across enterprise concerns</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>BUSINESS</span><strong>Capability Fit · Process Fit · User Experience · Roadmap</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Configuration · Extensibility · APIs · Release Model</strong></div>
+<div class="layer l3"><span>DATA</span><strong>Ownership · Residency · Export · Retention · Analytics</strong></div>
+<div class="layer l4"><span>SECURITY &amp; COMPLIANCE</span><strong>SSO · MFA · RBAC · Encryption · Audit · Certifications</strong></div>
+<div class="layer l5"><span>OPERATIONS &amp; COMMERCIAL</span><strong>SLA · Support · DR · Cost · Contract · Exit</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">IDENTITY & ACCESS</span><h2 class="section-heading">SSO is an enterprise control, not a convenience feature</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>SSO</span><h3>Federate to enterprise IdP</h3><p>Avoid unmanaged local accounts where enterprise federation is feasible.</p></article>
+<article><span>MFA</span><h3>Use enterprise authentication policy</h3><p>Centralize strong authentication instead of fragmenting it across vendors.</p></article>
+<article><span>LIFECYCLE</span><h3>Automate joiner/mover/leaver</h3><p>Provision and deprovision SaaS access when employment or role changes.</p></article>
+<article><span>AUTHORIZATION</span><h3>Map enterprise roles carefully</h3><p>Understand local SaaS roles, privileged access and segregation-of-duties implications.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">DATA GOVERNANCE</span><h2 class="section-heading">Know exactly what business data the SaaS vendor holds</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>CLASSIFICATION</span><h3>What data is stored?</h3><p>PII, financial, customer, supplier, health, confidential or regulated data.</p></article>
+<article><span>LOCATION</span><h3>Where is it processed?</h3><p>Regions, subprocessors, backups, support access and cross-border transfer.</p></article>
+<article><span>PORTABILITY</span><h3>Can you retrieve it?</h3><p>APIs, bulk export, metadata, attachments, audit history and deletion evidence.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">INTEGRATION</span><h2 class="section-heading">SaaS rarely operates in isolation</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>ENTERPRISE USERS</span><strong>SSO / Provisioning</strong></div><b>→</b>
+<div class="flow-node f2"><span>SAAS</span><strong>Business Platform</strong></div><b>→</b>
+<div class="flow-node f3"><span>ENTERPRISE SYSTEMS</span><strong>ERP · CRM · Data</strong></div><b>→</b>
+<div class="flow-node f4"><span>ANALYTICS</span><strong>Warehouse / Lakehouse</strong></div>
+</div><div class="note mt-4">Prefer vendor-supported APIs and events over fragile screen scraping or undocumented database access. Integration contracts should survive vendor release cycles.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">SECURITY EVIDENCE</span><h2 class="section-heading">Certifications are inputs, not substitutes for architecture review</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>ASSURANCE</span><h3>SOC / ISO / regulatory evidence</h3><p>Use provider assurance reports to understand control coverage and exceptions.</p></article>
+<article><span>TECHNICAL</span><h3>IAM and API behavior</h3><p>Validate the actual implementation, not only marketing claims.</p></article>
+<article><span>OPERATIONS</span><h3>Incident and vulnerability process</h3><p>Understand notification, patching, support escalation and security contacts.</p></article>
+<article><span>CONTRACT</span><h3>Security obligations</h3><p>Align breach, audit, deletion, data use and subprocessor terms with risk requirements.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">BUSINESS CONTINUITY</span><h2 class="section-heading">SaaS availability is still your business dependency</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>SLA</span><h3>Measure meaningful availability</h3><p>Understand exclusions, credits, support response and dependency assumptions.</p></article>
+<article><span>DR</span><h3>Ask for recovery characteristics</h3><p>RTO/RPO, backup, region strategy and major-incident recovery.</p></article>
+<article><span>CONTINGENCY</span><h3>Plan for prolonged outage</h3><p>Define manual processes, data extracts, alternate channels or operational workarounds where needed.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">EXIT STRATEGY</span><h2 class="section-heading">Architect the end of the relationship before the contract begins</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>DATA EXPORT</span><h3>What can be extracted?</h3><p>Structured data, files, metadata, audit records and configuration.</p></article>
+<article><span>FORMAT</span><h3>Is the export usable?</h3><p>Document schemas, semantics and dependencies before migration pressure arrives.</p></article>
+<article><span>DELETION</span><h3>How is residual data removed?</h3><p>Primary systems, backups, subprocessors and retention windows.</p></article>
+<article><span>TRANSITION</span><h3>How long will migration take?</h3><p>Plan integration replacement, parallel run, validation and user transition.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common SaaS architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Buying before architecture review</h3><p>Teams discover IAM, data or integration limitations after contract signature.</p></article>
+<article><span>02</span><h3>Local accounts forever</h3><p>Offboarding and MFA become inconsistent with enterprise policy.</p></article>
+<article><span>03</span><h3>No data exit plan</h3><p>Vendor lock-in becomes a surprise during replacement or dispute.</p></article>
+<article><span>04</span><h3>Trusting certifications blindly</h3><p>Control reports do not guarantee strong implementation of your use case.</p></article>
+<article><span>05</span><h3>Uncontrolled integrations</h3><p>Point-to-point connections proliferate without ownership or contracts.</p></article>
+<article><span>06</span><h3>No ownership after go-live</h3><p>SaaS becomes orphaned across business, IT, security and procurement.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">11</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain for SaaS</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>SaaS Architecture Assessment</strong><p>Business, application, data, security and operational fit.</p></article>
+<article><span>02</span><strong>IAM Integration Plan</strong><p>SSO, MFA, provisioning, roles and offboarding.</p></article>
+<article><span>03</span><strong>Data Flow Map</strong><p>Inbound/outbound data, subprocessors and analytics flows.</p></article>
+<article><span>04</span><strong>Integration Architecture</strong><p>APIs, events, middleware and ownership.</p></article>
+<article><span>05</span><strong>Continuity Plan</strong><p>SLA, outage contingencies, backup/export and escalation.</p></article>
+<article><span>06</span><strong>Exit Plan</strong><p>Data retrieval, migration sequence, deletion and replacement.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway"><span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">The enterprise still owns the architecture of how SaaS is used</h2><p class="mt-3">SaaS should be treated as an external application platform inside the enterprise architecture, with the same discipline applied to identity, data, integration, risk, continuity and lifecycle that would be applied to internally built systems.</p><div class="final-flow mt-4"><div>Business Fit</div><b>→</b><div>Enterprise Fit</div><b>→</b><div>Integration</div><b>→</b><div>Governance</div><b>→</b><div>Exit</div></div></div></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

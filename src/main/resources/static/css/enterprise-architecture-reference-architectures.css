@@ -1,0 +1,1345 @@
+/* ================================================================ */
+/* Reference Architectures                                          */
+/* Page-specific styles                                             */
+/* ================================================================ */
+
+.eara-hero {
+    padding: 3.25rem 2.75rem;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at 88% 14%,
+            rgba(255, 255, 255, 0.21),
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 8% 90%,
+            rgba(55, 164, 255, 0.23),
+            transparent 31%
+        ),
+        linear-gradient(
+            135deg,
+            #053b84,
+            #087df5
+        );
+    border-radius: 1.55rem;
+    box-shadow: 0 20px 44px rgba(5, 68, 145, 0.2);
+}
+
+.eara-hero .module-number {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.17);
+}
+
+.eara-eyebrow {
+    display: inline-block;
+    padding: 0.36rem 0.72rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.21);
+    border-radius: 999px;
+}
+
+.eara-hero p {
+    max-width: 1050px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+/* ================================================================ */
+/* Hero Card                                                        */
+/* ================================================================ */
+
+.eara-hero-card {
+    padding: 1.5rem;
+    color: #173d61;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 1.15rem;
+    box-shadow: 0 18px 34px rgba(4, 41, 89, 0.22);
+}
+
+.eara-hero-label {
+    color: #0870d7;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.eara-hero-card h2 {
+    margin: 0.7rem 0 1rem;
+    color: #063f85;
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.eara-hero-flow {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.eara-hero-flow span {
+    padding: 0.62rem;
+    color: #084a89;
+    text-align: center;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.68rem;
+}
+
+.eara-hero-flow b {
+    color: var(--app-blue);
+    text-align: center;
+}
+
+/* ================================================================ */
+/* Session Roadmap                                                  */
+/* ================================================================ */
+
+.eara-session-roadmap {
+    display: grid;
+    grid-template-columns:
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+}
+
+.eara-roadmap-step {
+    display: flex;
+    min-width: 0;
+    min-height: 165px;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+.eara-roadmap-step:hover,
+.eara-roadmap-step:focus {
+    color: inherit;
+    transform: translateY(-4px);
+    border-color: #8fc6f5;
+    box-shadow: 0 14px 28px rgba(22, 79, 135, 0.13);
+}
+
+.eara-roadmap-step > span {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eara-roadmap-step strong,
+.eara-roadmap-step small {
+    display: block;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.eara-roadmap-step strong {
+    color: var(--app-blue-dark);
+}
+
+.eara-roadmap-step small {
+    margin-top: 0.4rem;
+    color: var(--app-muted);
+}
+
+.eara-roadmap-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-blue);
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Definitions                                                      */
+/* ================================================================ */
+
+.eara-definition-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eara-definition-card {
+    min-width: 0;
+    padding: 1.3rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid #087df5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-standard-card {
+    border-top-color: #6f42c1;
+}
+
+.eara-reference-card {
+    border-top-color: #198754;
+}
+
+.eara-solution-card {
+    border-top-color: #d67d00;
+}
+
+.eara-definition-code {
+    display: inline-flex;
+    min-width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: #087df5;
+    border-radius: 0.7rem;
+}
+
+.eara-standard-card .eara-definition-code {
+    background: #6f42c1;
+}
+
+.eara-reference-card .eara-definition-code {
+    background: #198754;
+}
+
+.eara-solution-card .eara-definition-code {
+    background: #d67d00;
+}
+
+.eara-definition-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.eara-definition-card p {
+    color: var(--app-muted);
+}
+
+.eara-definition-card > div {
+    padding: 0.72rem;
+    color: #084a89;
+    font-size: 0.83rem;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Direction Stack                                                  */
+/* ================================================================ */
+
+.eara-direction-stack {
+    display: grid;
+    max-width: 930px;
+    gap: 0.55rem;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.eara-direction-stack article {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 0.9rem;
+    box-shadow: 0 7px 18px rgba(22, 79, 135, 0.06);
+}
+
+.eara-direction-stack article > span {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eara-direction-stack strong,
+.eara-direction-stack small {
+    display: block;
+}
+
+.eara-direction-stack strong {
+    color: var(--app-blue-dark);
+}
+
+.eara-direction-stack small {
+    margin-top: 0.3rem;
+    color: var(--app-muted);
+}
+
+.eara-direction-arrow {
+    color: var(--app-blue);
+    font-size: 1.45rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+/* ================================================================ */
+/* Value Cards                                                      */
+/* ================================================================ */
+
+.eara-value-card {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid var(--app-blue);
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-value-number {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.75rem;
+}
+
+.eara-value-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.eara-value-card p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Problem and Solution Comparison                                   */
+/* ================================================================ */
+
+.eara-problem-solution {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        80px
+        minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.eara-without-reference,
+.eara-with-reference {
+    padding: 1.4rem;
+    background: #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-without-reference {
+    border: 2px solid #f1aeb5;
+}
+
+.eara-with-reference {
+    border: 2px solid #a3cfbb;
+}
+
+.eara-comparison-label {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    color: #842029;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: #f8d7da;
+    border-radius: 999px;
+}
+
+.eara-with-reference .eara-comparison-label {
+    color: #0f5132;
+    background: #d1e7dd;
+}
+
+.eara-problem-solution ul {
+    margin: 1rem 0 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.eara-problem-solution li {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding-left: 1.65rem;
+}
+
+.eara-without-reference li::before {
+    position: absolute;
+    left: 0;
+    content: "✕";
+    color: #dc3545;
+    font-weight: 900;
+}
+
+.eara-with-reference li::before {
+    position: absolute;
+    left: 0;
+    content: "✓";
+    color: #198754;
+    font-weight: 900;
+}
+
+.eara-comparison-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-blue);
+    font-size: 2.2rem;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Image Placeholders                                               */
+/* ================================================================ */
+
+.eara-image-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 260px;
+    padding: 2rem;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(237, 246, 255, 0.96),
+            rgba(255, 255, 255, 0.96)
+        ),
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 14px,
+            rgba(8, 120, 239, 0.04) 14px,
+            rgba(8, 120, 239, 0.04) 28px
+        );
+    border: 2px dashed #8fc6f5;
+    border-radius: 1.2rem;
+}
+
+.eara-governance-placeholder {
+    border-color: #8fd0ad;
+}
+
+.eara-placeholder-icon {
+    display: inline-flex;
+    width: 112px;
+    height: 112px;
+    flex: 0 0 112px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 900;
+    background:
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+    border-radius: 1.2rem;
+    box-shadow: 0 12px 28px rgba(5, 68, 145, 0.18);
+}
+
+.eara-image-placeholder p {
+    color: var(--app-muted);
+}
+
+.eara-image-placeholder code {
+    display: inline-block;
+    padding: 0.55rem 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: #084a89;
+    background: #ffffff;
+    border-radius: 0.6rem;
+}
+
+/* ================================================================ */
+/* Anatomy                                                          */
+/* ================================================================ */
+
+.eara-anatomy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eara-anatomy-grid article {
+    min-width: 0;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-anatomy-number {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.75rem;
+}
+
+.eara-anatomy-grid h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.eara-anatomy-grid p {
+    color: var(--app-muted);
+}
+
+.eara-anatomy-grid article > div {
+    padding: 0.7rem;
+    color: #075cae;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Requirements and Flexibility                                      */
+/* ================================================================ */
+
+.eara-requirement-card {
+    padding: 1.4rem;
+    background: #ffffff;
+    border: 2px solid #f0c36a;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-adaptable-card {
+    border-color: #8bc9f5;
+}
+
+.eara-requirement-label {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    color: #684500;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: #fff1bf;
+    border-radius: 999px;
+}
+
+.eara-adaptable-card .eara-requirement-label {
+    color: #075cae;
+    background: #dceeff;
+}
+
+.eara-requirement-card h3 {
+    margin: 0.8rem 0;
+    color: var(--app-blue-dark);
+    font-weight: 800;
+}
+
+.eara-requirement-card ul {
+    margin-bottom: 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.eara-requirement-card li {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding-left: 1.65rem;
+}
+
+.eara-mandatory-card li::before {
+    position: absolute;
+    left: 0;
+    content: "!";
+    color: #d67d00;
+    font-weight: 900;
+}
+
+.eara-adaptable-card li::before {
+    position: absolute;
+    left: 0;
+    content: "✓";
+    color: var(--app-blue);
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Reference Architecture Types                                      */
+/* ================================================================ */
+
+.eara-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eara-type-card {
+    min-width: 0;
+    padding: 1.3rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid var(--app-blue);
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-type-code {
+    display: inline-flex;
+    min-width: 48px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.7rem;
+}
+
+.eara-type-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.eara-type-card p {
+    color: var(--app-muted);
+}
+
+.eara-type-card > div {
+    padding: 0.7rem;
+    color: #075cae;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: #edf6ff;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Example Architecture Stack                                        */
+/* ================================================================ */
+
+.eara-example-stack {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.35rem;
+    background:
+        radial-gradient(
+            circle at 90% 8%,
+            rgba(13, 110, 253, 0.08),
+            transparent 28%
+        ),
+        #f7fbff;
+    border: 1px solid #d6e7f7;
+    border-radius: 1.2rem;
+}
+
+.eara-example-layer {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.9rem;
+}
+
+.eara-channel-layer {
+    color: #074b82;
+    background: #e8f5ff;
+    border: 1px solid #8bc9f5;
+}
+
+.eara-edge-layer {
+    color: #51308c;
+    background: #f0eafa;
+    border: 1px solid #b9a0e5;
+}
+
+.eara-identity-layer {
+    color: #075b3c;
+    background: #e9f9f1;
+    border: 1px solid #7fd2a9;
+}
+
+.eara-application-layer {
+    color: #684500;
+    background: #fff1bf;
+    border: 1px solid #edca70;
+}
+
+.eara-data-layer {
+    color: #7b2942;
+    background: #fdebf1;
+    border: 1px solid #e6a9bc;
+}
+
+.eara-platform-layer {
+    color: #173755;
+    background: #eaf0f6;
+    border: 1px solid #a7bfd4;
+}
+
+.eara-example-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    color: #ffffff;
+    background: var(--app-blue);
+    border-radius: 0.7rem;
+}
+
+.eara-edge-layer .eara-example-heading {
+    background: #6f42c1;
+}
+
+.eara-identity-layer .eara-example-heading {
+    background: #198754;
+}
+
+.eara-application-layer .eara-example-heading {
+    background: #d67d00;
+}
+
+.eara-data-layer .eara-example-heading {
+    background: #b23c61;
+}
+
+.eara-platform-layer .eara-example-heading {
+    background: #173755;
+}
+
+.eara-example-heading > span {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-blue);
+    font-weight: 900;
+    background: #ffffff;
+    border-radius: 50%;
+}
+
+.eara-edge-layer .eara-example-heading > span {
+    color: #6f42c1;
+}
+
+.eara-identity-layer .eara-example-heading > span {
+    color: #198754;
+}
+
+.eara-application-layer .eara-example-heading > span {
+    color: #d67d00;
+}
+
+.eara-data-layer .eara-example-heading > span {
+    color: #b23c61;
+}
+
+.eara-platform-layer .eara-example-heading > span {
+    color: #173755;
+}
+
+.eara-example-components {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(150px, 1fr)
+    );
+    gap: 0.6rem;
+}
+
+.eara-example-components span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 0.65rem;
+    text-align: center;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: #ffffff;
+    border-radius: 0.65rem;
+}
+
+.eara-example-relationship {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--app-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.eara-example-relationship b {
+    color: var(--app-blue);
+    font-size: 1.4rem;
+}
+
+.eara-cross-cutting-controls {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(165px, 1fr)
+    );
+    gap: 0.65rem;
+    padding: 1rem;
+    color: #ffffff;
+    background:
+        linear-gradient(
+            135deg,
+            #10243b,
+            #075cae
+        );
+    border-radius: 0.9rem;
+}
+
+.eara-cross-cutting-controls span {
+    padding: 0.7rem;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Lifecycle                                                         */
+/* ================================================================ */
+
+.eara-lifecycle {
+    display: grid;
+    grid-template-columns:
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr);
+    align-items: stretch;
+    gap: 0.45rem;
+}
+
+.eara-lifecycle article {
+    min-width: 0;
+    padding: 1rem;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 0.9rem;
+    box-shadow: 0 7px 18px rgba(22, 79, 135, 0.06);
+}
+
+.eara-lifecycle article > span {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.65rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eara-lifecycle strong,
+.eara-lifecycle small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.eara-lifecycle strong {
+    color: var(--app-blue-dark);
+}
+
+.eara-lifecycle small {
+    margin-top: 0.35rem;
+    color: var(--app-muted);
+}
+
+.eara-lifecycle-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-blue);
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Adoption and Governance                                           */
+/* ================================================================ */
+
+.eara-adoption-card,
+.eara-governance-card {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-adoption-label {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    color: #075cae;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: #dceeff;
+    border-radius: 999px;
+}
+
+.eara-adoption-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.eara-adoption-grid > div {
+    padding: 0.85rem;
+    background: #edf6ff;
+    border-radius: 0.7rem;
+}
+
+.eara-adoption-grid strong,
+.eara-adoption-grid span {
+    display: block;
+}
+
+.eara-adoption-grid strong {
+    color: var(--app-blue-dark);
+}
+
+.eara-adoption-grid span {
+    margin-top: 0.3rem;
+    color: var(--app-muted);
+    font-size: 0.85rem;
+}
+
+.eara-governance-card ul {
+    margin: 1rem 0 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.eara-governance-card li {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding-left: 1.55rem;
+}
+
+.eara-governance-card li::before {
+    position: absolute;
+    left: 0;
+    content: "?";
+    color: var(--app-blue);
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Anti-Patterns                                                     */
+/* ================================================================ */
+
+.eara-antipattern-card {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #f1c0c5;
+    border-top: 5px solid #dc3545;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-antipattern-label {
+    color: #842029;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+}
+
+.eara-antipattern-card h3 {
+    margin: 0.75rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.eara-antipattern-card p {
+    color: var(--app-muted);
+}
+
+.eara-antipattern-card > div {
+    padding: 0.75rem;
+    color: #842029;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: #f8d7da;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Architecture Artifacts                                            */
+/* ================================================================ */
+
+.eara-artifact-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eara-artifact-grid article {
+    min-width: 0;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-artifact-grid article > span {
+    display: inline-flex;
+    min-width: 46px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.45rem;
+    color: #ffffff;
+    font-size: 0.67rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.7rem;
+}
+
+.eara-artifact-grid h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.04rem;
+    font-weight: 800;
+}
+
+.eara-artifact-grid p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Maturity Ladder                                                   */
+/* ================================================================ */
+
+.eara-maturity-ladder {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.8rem;
+}
+
+.eara-maturity-ladder article {
+    min-width: 0;
+    padding: 1.15rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid var(--app-blue);
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eara-maturity-ladder article:nth-child(1) {
+    min-height: 170px;
+}
+
+.eara-maturity-ladder article:nth-child(2) {
+    min-height: 200px;
+}
+
+.eara-maturity-ladder article:nth-child(3) {
+    min-height: 230px;
+}
+
+.eara-maturity-ladder article:nth-child(4) {
+    min-height: 260px;
+}
+
+.eara-maturity-ladder article:nth-child(5) {
+    min-height: 290px;
+    color: #ffffff;
+    background:
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+}
+
+.eara-maturity-ladder article > span {
+    display: inline-block;
+    padding: 0.28rem 0.55rem;
+    color: #075cae;
+    font-size: 0.68rem;
+    font-weight: 900;
+    background: #dceeff;
+    border-radius: 999px;
+}
+
+.eara-maturity-ladder h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.eara-maturity-ladder p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+.eara-maturity-ladder article:nth-child(5) > span {
+    color: #075cae;
+    background: #ffffff;
+}
+
+.eara-maturity-ladder article:nth-child(5) h3,
+.eara-maturity-ladder article:nth-child(5) p {
+    color: #ffffff;
+}
+
+/* ================================================================ */
+/* Final Takeaway                                                    */
+/* ================================================================ */
+
+.eara-final-takeaway {
+    padding: 2.6rem;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(255, 255, 255, 0.14),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #10243b,
+            #075cae
+        );
+    border-radius: 1.35rem;
+    box-shadow: 0 16px 34px rgba(16, 36, 59, 0.2);
+}
+
+.eara-final-flow {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+}
+
+.eara-final-flow > div {
+    min-width: 0;
+    padding: 1rem;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.8rem;
+}
+
+.eara-final-flow span {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.6rem;
+    color: #075cae;
+    font-weight: 900;
+    background: #ffffff;
+    border-radius: 50%;
+}
+
+.eara-final-flow strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.eara-final-flow > b {
+    display: flex;
+    align-items: center;
+}
+
+/* ================================================================ */
+/* Responsive                                                        */
+/* ================================================================ */
+
+@media (max-width: 1399.98px) {
+
+    .eara-session-roadmap,
+    .eara-lifecycle,
+    .eara-final-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .eara-roadmap-step {
+        min-height: auto;
+    }
+
+    .eara-roadmap-arrow,
+    .eara-lifecycle-arrow,
+    .eara-final-flow > b {
+        min-height: 28px;
+        justify-content: center;
+        transform: rotate(90deg);
+    }
+
+    .eara-artifact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1199.98px) {
+
+    .eara-definition-grid,
+    .eara-type-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eara-anatomy-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eara-maturity-ladder {
+        grid-template-columns: 1fr;
+    }
+
+    .eara-maturity-ladder article,
+    .eara-maturity-ladder article:nth-child(1),
+    .eara-maturity-ladder article:nth-child(2),
+    .eara-maturity-ladder article:nth-child(3),
+    .eara-maturity-ladder article:nth-child(4),
+    .eara-maturity-ladder article:nth-child(5) {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 991.98px) {
+
+    .eara-problem-solution {
+        grid-template-columns: 1fr;
+    }
+
+    .eara-comparison-arrow {
+        min-height: 32px;
+        transform: rotate(90deg);
+    }
+
+    .eara-example-layer {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    .eara-hero {
+        padding: 2rem 1.25rem;
+    }
+
+    .eara-definition-grid,
+    .eara-anatomy-grid,
+    .eara-type-grid,
+    .eara-artifact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .eara-image-placeholder {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem;
+    }
+
+    .eara-placeholder-icon {
+        width: 82px;
+        height: 82px;
+        flex-basis: 82px;
+    }
+
+    .eara-adoption-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .eara-final-takeaway {
+        padding: 1.5rem;
+    }
+}

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Computing Architecture | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-distributed-computing.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+
+<section class="hero-shell">
+<div class="container py-5">
+<div class="hero-panel">
+<div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row">
+<span class="ea-index">EA 06</span>
+<span class="hero-pill">DISTRIBUTED COMPUTING ARCHITECTURE</span>
+</div>
+<h1 class="hero-title mt-4">Distributed Systems Trade Simplicity for Scale, Resilience, Autonomy and Reach</h1>
+<p class="hero-copy mt-4">
+A distributed system is composed of independently running components that collaborate across network
+boundaries. This architecture enables horizontal scale, workload isolation, team autonomy, geographic
+distribution and fault containment — but it also introduces latency, partial failure, message duplication,
+consistency tradeoffs, coordination complexity, security boundaries, and observability challenges.
+</p>
+</div>
+<div class="col-lg-4">
+<div class="mental-card">
+<span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">The network is part of the architecture.</h2>
+<div class="mental-stack mt-4">
+<div class="m-blue">Independent Components</div><span>↓</span>
+<div class="m-purple">Network Communication</div><span>↓</span>
+<div class="m-green">Partial Failure</div><span>↓</span>
+<div class="m-orange">Resilience &amp; Observability</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="container pb-5">
+<span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A practical walkthrough of distributed computing design</h2>
+<div class="roadmap mt-4">
+<article><span>1</span><h3>Understand the Drivers</h3><p>Scale, resilience, autonomy and geography</p></article><b>→</b>
+<article><span>2</span><h3>Choose Boundaries</h3><p>Services, ownership and data domains</p></article><b>→</b>
+<article><span>3</span><h3>Choose Communication</h3><p>REST, gRPC, messaging and events</p></article><b>→</b>
+<article><span>4</span><h3>Design for Failure</h3><p>Timeouts, retries, idempotency and recovery</p></article><b>→</b>
+<article><span>5</span><h3>Operate the System</h3><p>Security, telemetry and capacity</p></article>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHAT IS DISTRIBUTED COMPUTING?</span><h2 class="section-heading">Multiple independent runtimes cooperating over a network</h2></div></div>
+<div class="definition mt-4">
+<div class="quote">“</div>
+<div>
+<p class="definition-text">
+A distributed system is a collection of components running in separate processes, hosts, containers,
+clusters, zones, or regions that coordinate through network communication to provide one business capability
+or end-user experience.
+</p>
+<p class="mb-0 text-secondary">The key architectural fact is not that there are many services. It is that communication crosses unreliable boundaries and individual components can fail independently.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">WHY DISTRIBUTE?</span><h2 class="section-heading">Use distribution only when the benefits justify the complexity</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>SCALE</span><h3>Scale workloads independently</h3><p>Add capacity only where demand requires it rather than scaling the entire application.</p></article>
+<article><span>RESILIENCE</span><h3>Contain failures</h3><p>Separate components can degrade or recover independently when boundaries are designed well.</p></article>
+<article><span>AUTONOMY</span><h3>Independent ownership</h3><p>Teams can own business-aligned services, deployment pipelines, data and operational outcomes.</p></article>
+<article><span>GEOGRAPHY</span><h3>Place workloads closer to users or data</h3><p>Distribution can support latency, residency, sovereignty, availability and disaster-recovery goals.</p></article>
+</div>
+<div class="warning mt-4"><strong>Architecture discipline:</strong> do not adopt distributed systems because microservices or event-driven architecture are fashionable. A modular monolith is often the better choice when independent scale, deployment or ownership are not required.</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">DISTRIBUTED SYSTEM LAYERS</span><h2 class="section-heading">Think in connected horizontal architecture layers</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer layer-1"><span>EXPERIENCE &amp; EDGE</span><strong>Web · Mobile · CDN · API Gateway · Edge Routing</strong></div>
+<div class="layer layer-2"><span>BUSINESS SERVICES</span><strong>Domain Services · Microservices · Workflow · Orchestration</strong></div>
+<div class="layer layer-3"><span>INTEGRATION</span><strong>REST · gRPC · Messaging · Events · Streaming</strong></div>
+<div class="layer layer-4"><span>DATA</span><strong>Transactional Stores · Caches · Search · Lakehouse · Event Log</strong></div>
+<div class="layer layer-5"><span>PLATFORM &amp; OPERATIONS</span><strong>Containers · Kubernetes · IAM · Service Mesh · Observability · DR</strong></div>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">SERVICE BOUNDARIES</span><h2 class="section-heading">Distribute around business responsibility, not arbitrary technical layers</h2></div></div>
+<div class="horizontal-flow mt-4">
+<div class="flow-node f-blue"><span>ORDER DOMAIN</span><strong>Order Service</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-purple"><span>INVENTORY DOMAIN</span><strong>Inventory Service</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-green"><span>FULFILLMENT DOMAIN</span><strong>Warehouse Service</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-orange"><span>TRANSPORT DOMAIN</span><strong>Transportation Service</strong></div>
+</div>
+<div class="note mt-4"><strong>Good boundary:</strong> a service owns a coherent business responsibility and the data required to perform it. <strong>Weak boundary:</strong> splitting every controller, table or technical layer into a separate network service.</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">COMMUNICATION STYLES</span><h2 class="section-heading">Synchronous and asynchronous communication solve different problems</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>SYNCHRONOUS</span><h3>REST / gRPC</h3><p>Caller waits for a response. Useful when the user or workflow requires an immediate answer.</p><ul><li>Simple request/response semantics</li><li>Direct dependency on downstream availability</li><li>Latency accumulates across call chains</li></ul></article>
+<article><span>ASYNCHRONOUS</span><h3>Messaging / Events</h3><p>Producer and consumer are decoupled in time. Useful for workflows, integration and high-volume processing.</p><ul><li>Absorbs bursts through queues or logs</li><li>Supports independent consumer scaling</li><li>Requires idempotency, ordering and replay design</li></ul></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">REQUEST CHAINS</span><h2 class="section-heading">Every remote call adds latency and another failure mode</h2></div></div>
+<div class="horizontal-flow mt-4">
+<div class="flow-node f-blue"><span>CLIENT</span><strong>Checkout</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-purple"><span>SERVICE</span><strong>Order</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-green"><span>SERVICE</span><strong>Inventory</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-orange"><span>SERVICE</span><strong>Payment</strong></div>
+</div>
+<div class="warning mt-4">Long synchronous call chains create cascading latency and availability risk. Minimize chatty interactions, use timeouts, and decide deliberately which steps truly require synchronous confirmation.</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">DATA OWNERSHIP</span><h2 class="section-heading">Service autonomy is weakened when every service shares one database schema</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>OWNERSHIP</span><h3>One authoritative owner per business data domain</h3><p>The service responsible for the capability governs writes and invariants for that domain.</p></article>
+<article><span>INTEGRATION</span><h3>Share data through contracts</h3><p>Use APIs, events, change streams or curated analytical pipelines instead of uncontrolled cross-schema writes.</p></article>
+<article><span>ANALYTICS</span><h3>Separate operational and analytical consumption</h3><p>Replicate or publish data for reporting rather than coupling analytics directly to transactional service internals.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">CONSISTENCY</span><h2 class="section-heading">Not every distributed workflow can use one ACID transaction</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>LOCAL TRANSACTION</span><h3>Keep invariants local</h3><p>Use ACID transactions inside the service and database boundary whenever possible.</p></article>
+<article><span>SAGA</span><h3>Coordinate multi-service workflows</h3><p>Model a sequence of local transactions with compensating actions when needed.</p></article>
+<article><span>EVENTUAL CONSISTENCY</span><h3>Accept temporary divergence</h3><p>Use when the business can tolerate convergence after asynchronous propagation.</p></article>
+<article><span>IDEMPOTENCY</span><h3>Make retries safe</h3><p>Repeated delivery of the same command or event should not create duplicate business effects.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">DESIGN FOR FAILURE</span><h2 class="section-heading">Partial failure is normal in a distributed system</h2></div></div>
+<div class="table-shell mt-4">
+<table class="table ea-table align-middle">
+<thead><tr><th>Failure Control</th><th>Purpose</th><th>Architecture Concern</th></tr></thead>
+<tbody>
+<tr><td><span class="pill blue">Timeout</span></td><td>Stop waiting indefinitely for a dependency.</td><td>Set according to end-to-end latency budget.</td></tr>
+<tr><td><span class="pill green">Retry</span></td><td>Recover from transient failure.</td><td>Use backoff/jitter and only retry safe operations.</td></tr>
+<tr><td><span class="pill purple">Circuit Breaker</span></td><td>Stop hammering a failing dependency.</td><td>Protect callers and allow recovery.</td></tr>
+<tr><td><span class="pill amber">Bulkhead</span></td><td>Isolate resource pools.</td><td>Prevent one dependency/workload from consuming all capacity.</td></tr>
+<tr><td><span class="pill red">Dead Letter / Recovery</span></td><td>Retain failed asynchronous work.</td><td>Enable diagnosis, replay and operational recovery.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">SCALABILITY</span><h2 class="section-heading">Scale the bottleneck, not the entire system</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>HORIZONTAL SCALE</span><h3>Add service instances</h3><p>Stateless request handlers are easier to scale behind load balancing.</p></article>
+<article><span>PARTITIONING</span><h3>Split work by key</h3><p>Shard data or streams when one storage/processing node is insufficient.</p></article>
+<article><span>CACHING</span><h3>Reduce repeated expensive work</h3><p>Cache deliberately with ownership, freshness and invalidation rules.</p></article>
+<article><span>BACKPRESSURE</span><h3>Protect overloaded consumers</h3><p>Queues, rate limits and flow control prevent producers from overwhelming downstream systems.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">11</span><div><span class="section-eyebrow">SECURITY</span><h2 class="section-heading">Every service boundary is also a trust boundary</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>IDENTITY</span><h3>Authenticate users and workloads</h3><p>Use enterprise IAM, workload identity and strong service credentials.</p></article>
+<article><span>AUTHORIZATION</span><h3>Enforce least privilege</h3><p>Do not assume internal network location equals trust.</p></article>
+<article><span>TRANSPORT</span><h3>Protect data in motion</h3><p>Use TLS/mTLS where the trust model and regulatory posture require it.</p></article>
+<article><span>SECRETS</span><h3>Centralize credential management</h3><p>Rotate secrets and avoid embedding them in images, repositories or source code.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">12</span><div><span class="section-eyebrow">OBSERVABILITY</span><h2 class="section-heading">You cannot operate what you cannot trace across boundaries</h2></div></div>
+<div class="horizontal-flow mt-4">
+<div class="flow-node f-blue"><span>METRICS</span><strong>Health · Capacity · SLOs</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-purple"><span>LOGS</span><strong>Events · Errors · Audit</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-green"><span>TRACES</span><strong>End-to-End Request Path</strong></div><span class="flow-arrow">→</span>
+<div class="flow-node f-orange"><span>ALERTING</span><strong>User Impact · Recovery</strong></div>
+</div>
+<div class="note mt-4">Correlation IDs, distributed traces and service-level telemetry are essential when one user request crosses many independent runtimes.</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">13</span><div><span class="section-eyebrow">DEPLOYMENT TOPOLOGY</span><h2 class="section-heading">Distribution can occur across processes, clusters, zones and regions</h2></div></div>
+<div class="matrix mt-4">
+<div>Process Boundary</div>
+<div>Container Boundary</div>
+<div>Node Boundary</div>
+<div>Cluster Boundary</div>
+<div>Region Boundary</div>
+</div>
+<p class="section-intro mt-4">
+Each additional boundary changes failure characteristics, latency, networking, security, observability,
+data consistency and recovery design. A region-to-region call is not merely a “slower local call.”
+</p>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">14</span><div><span class="section-eyebrow">COMMON ANTI-PATTERNS</span><h2 class="section-heading">What makes distributed systems fragile</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Distributed monolith</h3><p>Many services that must deploy, change or fail together provide complexity without autonomy.</p></article>
+<article><span>02</span><h3>Chatty service calls</h3><p>Fine-grained network interactions amplify latency and failure probability.</p></article>
+<article><span>03</span><h3>Shared database writes</h3><p>Services lose ownership and become tightly coupled through shared schemas.</p></article>
+<article><span>04</span><h3>Infinite retries</h3><p>Unbounded retries can turn a dependency failure into a traffic storm.</p></article>
+<article><span>05</span><h3>No idempotency</h3><p>Duplicate messages or retries create duplicate orders, payments or side effects.</p></article>
+<article><span>06</span><h3>No end-to-end telemetry</h3><p>Teams see individual service health but cannot diagnose the user journey.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">15</span><div><span class="section-eyebrow">ARCHITECTURE DECISION CHECKLIST</span><h2 class="section-heading">Before introducing another distributed boundary, answer these questions</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Business Boundary</strong><p>What cohesive capability or domain owns this service?</p></article>
+<article><span>02</span><strong>Data Ownership</strong><p>What data is authoritative here, and how is it shared?</p></article>
+<article><span>03</span><strong>Communication</strong><p>Which interactions truly require synchronous response?</p></article>
+<article><span>04</span><strong>Failure Strategy</strong><p>Timeouts, retries, idempotency, compensation and recovery?</p></article>
+<article><span>05</span><strong>Security Boundary</strong><p>How are user and workload identities authenticated and authorized?</p></article>
+<article><span>06</span><strong>Operational Model</strong><p>Who owns SLOs, telemetry, capacity, on-call and lifecycle?</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section final">
+<div class="container">
+<div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span>
+<h2 class="section-heading mt-2">Distributed computing is an operational architecture, not just a code-organization style</h2>
+<p class="mt-3">
+The benefits of distribution — scale, autonomy, resilience and geographic reach — are real.
+So are the costs: network latency, partial failure, consistency complexity, security boundaries,
+operational ownership and telemetry requirements. Strong Enterprise Architecture makes those tradeoffs
+explicit before the system is fragmented into independently running parts.
+</p>
+<div class="final-flow mt-4"><div>Boundaries</div><b>→</b><div>Communication</div><b>→</b><div>Failure Design</div><b>→</b><div>Security</div><b>→</b><div>Operability</div></div>
+</div>
+</div>
+</section>
+
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

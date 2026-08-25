@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIPAA Architecture | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-hipaa.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 17</span><span class="hero-pill">HIPAA</span></div>
+<h1 class="hero-title mt-4">HIPAA Compliance Requires Architecture Around PHI, Identity, Auditability and Contingency</h1><p class="hero-copy mt-4">HIPAA architecture is not a checkbox attached at deployment time. It requires organizations to understand where PHI flows, who can access it, which vendors handle it, how actions are audited, and how critical systems and data recover from failure.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Know the PHI. Limit access. Audit use. Recover safely.</h2><div class="mental-stack mt-4"><div class="m1">PHI Scope</div><span>↓</span><div class="m2">Safeguards</div><span>↓</span><div class="m3">Third Parties</div><span>↓</span><div class="m4">Audit & Recovery</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of hipaa</h2><div class="roadmap mt-4"><article><span>1</span><h3>Map PHI</h3><p>Systems, users and flows</p></article><b>→</b><article><span>2</span><h3>Apply Safeguards</h3><p>Administrative, physical, technical</p></article><b>→</b><article><span>3</span><h3>Limit Access</h3><p>Minimum necessary</p></article><b>→</b><article><span>4</span><h3>Govern Vendors</h3><p>BAAs and technical controls</p></article><b>→</b><article><span>5</span><h3>Prove Operations</h3><p>Audit, incident and recovery</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">SCOPE</span><h2 class="section-heading">HIPAA architecture begins by identifying where PHI/ePHI exists</h2></div></div>
+<p class="section-intro mt-4">HIPAA applies to covered entities and their business associates in defined circumstances. Architecture work should identify systems and flows involving protected health information, determine organizational roles, and map safeguards to the actual environment.</p>
+<div class="warning mt-4"><strong>Training note:</strong> this page provides architecture guidance, not legal advice. Organizations should validate applicability and current requirements with qualified privacy/compliance counsel.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">SAFEGUARD CATEGORIES</span><h2 class="section-heading">Design around administrative, physical and technical safeguards</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>ADMINISTRATIVE</span><h3>Governance and risk management</h3><p>Risk analysis, workforce controls, policies, training, contingency planning and vendor management.</p></article>
+<article><span>PHYSICAL</span><h3>Facilities and devices</h3><p>Physical access, workstation use, media controls and disposal.</p></article>
+<article><span>TECHNICAL</span><h3>System protections</h3><p>Access control, audit controls, integrity, authentication and transmission security.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">HIPAA ARCHITECTURE LAYERS</span><h2 class="section-heading">Map safeguards horizontally across the stack</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>IDENTITY &amp; ACCESS</span><strong>Unique Users · MFA · Roles · Privileged Access</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Minimum Necessary · Session Security · Audit</strong></div>
+<div class="layer l3"><span>DATA</span><strong>PHI Classification · Encryption · Retention · Backup</strong></div>
+<div class="layer l4"><span>NETWORK &amp; PLATFORM</span><strong>TLS · Segmentation · Hardening · Secrets</strong></div>
+<div class="layer l5"><span>OPERATIONS</span><strong>Monitoring · Incident Response · Contingency · Evidence</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">MINIMUM NECESSARY</span><h2 class="section-heading">Do not expose more PHI than the task requires</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>ROLE</span><h3>Need-based access</h3><p>Users should access only the PHI required for their duties.</p></article>
+<article><span>API</span><h3>Minimize payloads</h3><p>Do not return entire records when only selected fields are needed.</p></article>
+<article><span>ANALYTICS</span><h3>De-identify where appropriate</h3><p>Reduce use of identifiable data when the business purpose does not require it.</p></article>
+<article><span>AI</span><h3>Control prompts and grounding</h3><p>Do not send PHI to third parties unless contractual, technical and compliance requirements are satisfied.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">BAA & THIRD PARTIES</span><h2 class="section-heading">A SaaS or AI vendor handling PHI may become part of the HIPAA trust chain</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>CONTRACT</span><h3>Business Associate Agreement</h3><p>Confirm whether the vendor will sign an appropriate BAA when required.</p></article>
+<article><span>TECHNICAL</span><h3>Validate actual controls</h3><p>IAM, encryption, auditability, deletion, subprocessors and incident response.</p></article>
+<article><span>DATA MINIMIZATION</span><h3>Avoid unnecessary PHI sharing</h3><p>Architect the system so external services receive only what they truly need.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">AUDIT & MONITORING</span><h2 class="section-heading">Access to PHI should be attributable</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>IDENTITY</span><strong>Who?</strong></div><b>→</b>
+<div class="flow-node f2"><span>ACTION</span><strong>Viewed / Changed / Exported</strong></div><b>→</b>
+<div class="flow-node f3"><span>RESOURCE</span><strong>Which PHI?</strong></div><b>→</b>
+<div class="flow-node f4"><span>AUDIT</span><strong>When / Why / From Where</strong></div>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">CONTINGENCY</span><h2 class="section-heading">Availability and recoverability matter to ePHI</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>BACKUP</span><h3>Recover protected data</h3><p>Maintain restorable backups consistent with business and regulatory needs.</p></article>
+<article><span>DR</span><h3>Restore critical systems</h3><p>Define recovery procedures and dependencies.</p></article>
+<article><span>TESTING</span><h3>Exercise the plan</h3><p>Validate restore and continuity procedures periodically.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">AI DESIGN OPTIONS</span><h2 class="section-heading">Two common architecture approaches for LLM-enabled workflows</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>BAA-ENABLED MODEL</span><h3>Vendor is approved to handle PHI</h3><p>Use only where contractual, security, configuration and data-governance requirements are satisfied.</p></article>
+<article><span>NO-PHI EXTERNAL MODEL</span><h3>Keep PHI inside enterprise boundary</h3><p>Use the model for intent detection, orchestration metadata or final response generation without sending PHI externally.</p></article>
+</div><div class="note mt-4">The second pattern can reduce third-party exposure by ensuring protected health information remains inside controlled enterprise services and databases.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common HIPAA architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Shared user accounts</h3><p>Destroy attribution and minimum-necessary enforcement.</p></article>
+<article><span>02</span><h3>PHI in logs</h3><p>Diagnostic pipelines become uncontrolled PHI stores.</p></article>
+<article><span>03</span><h3>Unreviewed SaaS/AI use</h3><p>Protected data leaves the enterprise without contractual or technical controls.</p></article>
+<article><span>04</span><h3>No role-based access</h3><p>Any authenticated user can see broad patient information.</p></article>
+<article><span>05</span><h3>Backups never restored</h3><p>Contingency capability is assumed rather than proven.</p></article>
+<article><span>06</span><h3>Compliance treated as a checklist</h3><p>Controls are documented but not integrated into architecture and operations.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>PHI Data Flow Map</strong><p>Systems, integrations, vendors and storage locations.</p></article>
+<article><span>02</span><strong>HIPAA Control Architecture</strong><p>Administrative, physical and technical safeguards.</p></article>
+<article><span>03</span><strong>Vendor / BAA Register</strong><p>Third parties handling PHI.</p></article>
+<article><span>04</span><strong>Access Model</strong><p>Roles, minimum necessary and privileged access.</p></article>
+<article><span>05</span><strong>Audit Architecture</strong><p>PHI access, admin actions and retention.</p></article>
+<article><span>06</span><strong>Contingency Architecture</strong><p>Backup, DR, recovery and exercises.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">HIPAA-safe architecture starts by reducing unnecessary PHI exposure</h2>
+<p class="mt-3">The most defensible architecture makes protected data flows explicit, limits access to legitimate need, preserves auditability, controls third parties, and proves that critical services can recover.</p><div class="final-flow mt-4"><div>PHI Scope</div><b>→</b><div>Access</div><b>→</b><div>Protection</div><b>→</b><div>Audit</div><b>→</b><div>Recovery</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

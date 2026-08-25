@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 11 - Keycloak Realm Configuration | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-11-keycloak-realm.css}">
+</head>
+
+<body class="realm-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="realm-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 11 · KEYCLOAK REALM CONFIGURATION
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding <code>vendorgate-realm.json</code>
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        The realm export defines the identity boundary for VendorGate: the realm itself,
+                        security timeouts, realm roles, the confidential Flask OIDC client, PKCE behavior,
+                        allowed redirect URIs, role claims, and the sample users used to demonstrate
+                        vendor-specific access.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Identity Configuration</div>
+                        <div class="hero-flow mt-3">
+                            <div>Realm</div>
+                            <span>↓</span>
+                            <div>Realm Roles</div>
+                            <span>↓</span>
+                            <div>OIDC Client</div>
+                            <span>↓</span>
+                            <div>Protocol Mapper</div>
+                            <span>↓</span>
+                            <div>Users + Role Assignments</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · WHAT THIS FILE REPRESENTS</span>
+
+            <h2 class="mt-2 fw-bold">
+                A portable Keycloak configuration for the VendorGate security domain
+            </h2>
+
+            <p class="section-intro mt-3">
+                The JSON export describes a Keycloak realm named <code>vendorgate</code>. It is not
+                application source code; it is identity-platform configuration that Keycloak can import.
+                The Flask application then references this realm through its OIDC issuer configuration.
+            </p>
+
+            <div class="purpose-grid mt-4">
+                <article>
+                    <span class="card-number">01</span>
+                    <h3>Identity Boundary</h3>
+                    <p>
+                        The realm separates VendorGate users, roles, sessions, and client configuration
+                        from other applications hosted by the same Keycloak server.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">02</span>
+                    <h3>OAuth2 / OIDC Client</h3>
+                    <p>
+                        The realm contains the confidential <code>vendorgate-webapp</code> client used by
+                        the Flask browser application.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">03</span>
+                    <h3>Authorization Model</h3>
+                    <p>
+                        Three realm roles represent vendor administration, normal portal usage, and
+                        read-only portal access.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">04</span>
+                    <h3>Training Identities</h3>
+                    <p>
+                        Four sample users demonstrate how different identities receive different
+                        Keycloak realm roles.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · REALM SETTINGS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Core realm configuration
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Realm definition</div>
+<pre><code>{
+  "realm": "vendorgate",
+  "enabled": true,
+  "displayName": "VendorGate",
+  "displayNameHtml": "&lt;strong&gt;VendorGate&lt;/strong&gt; Vendor Access Portal",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginTheme": "keycloak",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800
+}</code></pre>
+            </div>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 realm-table">
+                    <thead>
+                    <tr>
+                        <th>Setting</th>
+                        <th>Value</th>
+                        <th>Meaning</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>realm</code></td>
+                        <td><code>vendorgate</code></td>
+                        <td>Logical Keycloak security domain used by the application.</td>
+                    </tr>
+                    <tr>
+                        <td><code>enabled</code></td>
+                        <td><code>true</code></td>
+                        <td>The realm accepts authentication requests.</td>
+                    </tr>
+                    <tr>
+                        <td><code>registrationAllowed</code></td>
+                        <td><code>false</code></td>
+                        <td>Users cannot self-register from the Keycloak login interface.</td>
+                    </tr>
+                    <tr>
+                        <td><code>sslRequired</code></td>
+                        <td><code>external</code></td>
+                        <td>HTTPS is required for external access; local development may still use HTTP.</td>
+                    </tr>
+                    <tr>
+                        <td><code>loginTheme</code></td>
+                        <td><code>keycloak</code></td>
+                        <td>Uses the standard Keycloak login theme.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · TOKEN + SESSION LIFETIMES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Short-lived access tokens, longer-lived SSO sessions
+            </h2>
+
+            <div class="lifetime-grid mt-4">
+                <article>
+                    <span>ACCESS TOKEN</span>
+                    <strong>300 seconds</strong>
+                    <p>5-minute access token lifetime.</p>
+                </article>
+
+                <article>
+                    <span>SSO IDLE</span>
+                    <strong>1800 seconds</strong>
+                    <p>30-minute SSO idle timeout.</p>
+                </article>
+
+                <article>
+                    <span>SSO MAX</span>
+                    <strong>28800 seconds</strong>
+                    <p>8-hour maximum SSO session lifespan.</p>
+                </article>
+            </div>
+
+            <div class="timeline mt-4">
+                <div class="timeline-item">
+                    <span>5 min</span>
+                    <strong>Access token expires</strong>
+                </div>
+                <div class="timeline-arrow">→</div>
+                <div class="timeline-item">
+                    <span>30 min idle</span>
+                    <strong>SSO idle boundary</strong>
+                </div>
+                <div class="timeline-arrow">→</div>
+                <div class="timeline-item">
+                    <span>8 hr max</span>
+                    <strong>SSO maximum session boundary</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · REALM ROLES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak roles represent application authorization levels
+            </h2>
+
+            <div class="role-grid mt-4">
+                <article>
+                    <span class="role-badge admin">vendor_admin</span>
+                    <h3>Vendor Administrator</h3>
+                    <p>
+                        Full access to the vendor's own contacts, purchase orders, and invoices.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="role-badge user">vendor_user</span>
+                    <h3>Standard Vendor User</h3>
+                    <p>
+                        Standard portal access such as viewing purchase orders and submitting invoices.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="role-badge viewer">portal_viewer</span>
+                    <h3>Read-Only Viewer</h3>
+                    <p>
+                        Read-only access to the vendor's portal data.
+                    </p>
+                </article>
+            </div>
+
+            <div class="security-note mt-3">
+                These are <strong>realm roles</strong>. The Flask decorators from Episode 07 consume
+                the resulting <code>realm_access.roles</code> claim for route authorization.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · THE FLASK OIDC CLIENT</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>vendorgate-webapp</code> is a confidential server-side client
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Core client configuration</div>
+<pre><code>{
+  "clientId": "vendorgate-webapp",
+  "name": "VendorGate Web Application",
+  "protocol": "openid-connect",
+  "publicClient": false,
+  "bearerOnly": false,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "clientAuthenticatorType": "client-secret"
+}</code></pre>
+            </div>
+
+            <div class="client-grid mt-4">
+                <article>
+                    <span>CONFIDENTIAL</span>
+                    <h3><code>publicClient=false</code></h3>
+                    <p>
+                        The Flask backend is treated as a confidential client capable of protecting
+                        a client credential.
+                    </p>
+                </article>
+
+                <article>
+                    <span>AUTH CODE</span>
+                    <h3><code>standardFlowEnabled=true</code></h3>
+                    <p>
+                        Enables the Authorization Code Flow used by the browser login sequence.
+                    </p>
+                </article>
+
+                <article>
+                    <span>NO IMPLICIT</span>
+                    <h3><code>implicitFlowEnabled=false</code></h3>
+                    <p>
+                        The older implicit flow is disabled.
+                    </p>
+                </article>
+
+                <article>
+                    <span>NO PASSWORD GRANT</span>
+                    <h3><code>directAccessGrantsEnabled=false</code></h3>
+                    <p>
+                        Resource Owner Password Credentials / direct access grant is disabled.
+                    </p>
+                </article>
+
+                <article>
+                    <span>NO SERVICE ACCOUNT</span>
+                    <h3><code>serviceAccountsEnabled=false</code></h3>
+                    <p>
+                        This client is intended for user-facing browser authentication, not
+                        client-credentials service-account usage.
+                    </p>
+                </article>
+
+                <article>
+                    <span>CLIENT SECRET</span>
+                    <h3><code>clientAuthenticatorType=client-secret</code></h3>
+                    <p>
+                        Token-endpoint client authentication uses a client secret.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · PKCE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authorization Code Flow is strengthened with S256 PKCE
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Client attribute</div>
+<pre><code>"attributes": {
+  "pkce.code.challenge.method": "S256"
+}</code></pre>
+            </div>
+
+            <div class="pkce-flow mt-4">
+                <div>Flask/Authlib creates code_verifier</div>
+                <span>→</span>
+                <div>S256 code_challenge</div>
+                <span>→</span>
+                <div>Challenge sent to Keycloak</div>
+                <span>→</span>
+                <div>Authorization code returned</div>
+                <span>→</span>
+                <div>Verifier presented at token endpoint</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · REDIRECT URIS + WEB ORIGINS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak restricts where the browser may return
+            </h2>
+
+            <div class="endpoint-grid mt-4">
+                <article>
+                    <span>LOGIN CALLBACK</span>
+                    <code>http://localhost:5000/auth/callback</code>
+                    <p>
+                        The authorization response is allowed to return only to this configured
+                        Flask callback URI in the supplied realm definition.
+                    </p>
+                </article>
+
+                <article>
+                    <span>WEB ORIGIN</span>
+                    <code>http://localhost:5000</code>
+                    <p>
+                        The Flask application's local browser origin is registered with the client.
+                    </p>
+                </article>
+
+                <article>
+                    <span>POST-LOGOUT</span>
+                    <code>http://localhost:5000/*</code>
+                    <p>
+                        Keycloak may redirect the browser back under this local Flask origin after logout.
+                    </p>
+                </article>
+            </div>
+
+            <div class="security-note mt-3">
+                Redirect URI restrictions are a critical OAuth2 control. Production configuration should
+                use explicit HTTPS application URLs and avoid unnecessarily broad wildcard patterns.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · CLIENT SCOPES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Default scopes shape the identity information made available to the client
+            </h2>
+
+            <div class="scope-grid mt-4">
+                <span>web-origins</span>
+                <span>profile</span>
+                <span>email</span>
+                <span>roles</span>
+            </div>
+
+            <p class="section-intro mt-3">
+                The realm export configures these scopes as defaults for the
+                <code>vendorgate-webapp</code> client. The Flask application also requests
+                <code>openid profile email roles</code>, tying the client configuration back to the
+                OIDC settings explained earlier in this series.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · REALM ROLE PROTOCOL MAPPER</span>
+
+            <h2 class="mt-2 fw-bold">
+                Putting Keycloak realm roles into token claims
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Realm role mapper</div>
+<pre><code>{
+  "name": "realm roles",
+  "protocol": "openid-connect",
+  "protocolMapper": "oidc-usermodel-realm-role-mapper",
+  "config": {
+    "multivalued": "true",
+    "userinfo.token.claim": "true",
+    "id.token.claim": "true",
+    "access.token.claim": "true",
+    "claim.name": "realm_access.roles",
+    "jsonType.label": "String"
+  }
+}</code></pre>
+            </div>
+
+            <div class="mapper-flow mt-4">
+                <div>Keycloak User Realm Roles</div>
+                <span>→</span>
+                <div>OIDC Realm Role Mapper</div>
+                <span>→</span>
+                <div><code>realm_access.roles</code></div>
+                <span>→</span>
+                <div>ID Token + Access Token + UserInfo</div>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why this mapper matters to the Flask code</h3>
+                <p class="mb-0">
+                    <code>auth/routes.py</code> reads <code>realm_access.roles</code> while creating
+                    the browser session, and <code>jwt_roles_required()</code> reads the same claim
+                    from validated REST API bearer tokens. This mapper therefore defines a direct
+                    contract between Keycloak and the application.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · SAMPLE USERS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Four training identities demonstrate role assignment
+            </h2>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 realm-table">
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Sample Organization Domain</th>
+                        <th>Realm Role</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>ana.reyes</code></td>
+                        <td><code>nimbusindustrial.example</code></td>
+                        <td><span class="role-badge admin">vendor_admin</span></td>
+                        <td>Administrative VendorGate scenario.</td>
+                    </tr>
+                    <tr>
+                        <td><code>sam.tucker</code></td>
+                        <td><code>nimbusindustrial.example</code></td>
+                        <td><span class="role-badge user">vendor_user</span></td>
+                        <td>Standard vendor portal user scenario.</td>
+                    </tr>
+                    <tr>
+                        <td><code>lena.ortiz</code></td>
+                        <td><code>blueriverlogistics.example</code></td>
+                        <td><span class="role-badge admin">vendor_admin</span></td>
+                        <td>Administrator for a different vendor organization.</td>
+                    </tr>
+                    <tr>
+                        <td><code>raj.patel</code></td>
+                        <td><code>alcovepkg.example</code></td>
+                        <td><span class="role-badge viewer">portal_viewer</span></td>
+                        <td>Read-only portal scenario.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="training-warning mt-3">
+                The realm file uses temporary training credentials. Real credentials and client secrets
+                must never be committed to a public repository or shown in a production configuration export.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · KEYCLOAK IDENTITY VS VENDORGATE PROVISIONING</span>
+
+            <h2 class="mt-2 fw-bold">
+                A realm user still needs an active application record
+            </h2>
+
+            <div class="identity-flow mt-4">
+                <div>Keycloak User</div>
+                <span>→</span>
+                <div>Successful OIDC Login</div>
+                <span>→</span>
+                <div><code>sub</code> Claim</div>
+                <span>→</span>
+                <div>VendorContact Lookup</div>
+                <span>→</span>
+                <div>Active Application Identity</div>
+                <span>→</span>
+                <div>Vendor-Scoped Access</div>
+            </div>
+
+            <p class="section-intro mt-3">
+                The realm proves identity and supplies roles, but VendorGate still checks the
+                <code>VendorContact</code> table. This prevents an arbitrary valid realm user from
+                automatically gaining access to the vendor portal.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · HOW THIS CONNECTS TO EARLIER EPISODES</span>
+
+            <h2 class="mt-2 fw-bold">
+                One Keycloak configuration supports both browser and API security
+            </h2>
+
+            <div class="integration-grid mt-4">
+                <article>
+                    <span>EPISODE 06</span>
+                    <h3><code>config.py</code></h3>
+                    <p>
+                        Reads <code>OIDC_ISSUER</code>, client ID, redirect URI, JWKS URL,
+                        and expected API audience.
+                    </p>
+                </article>
+
+                <article>
+                    <span>EPISODE 07</span>
+                    <h3><code>decorators.py</code></h3>
+                    <p>
+                        Consumes roles from session state and validated JWT claims.
+                    </p>
+                </article>
+
+                <article>
+                    <span>EPISODE 08</span>
+                    <h3><code>api/</code></h3>
+                    <p>
+                        Validates Keycloak JWT signatures and claims before exposing vendor data.
+                    </p>
+                </article>
+
+                <article>
+                    <span>EPISODE 09</span>
+                    <h3><code>auth/</code></h3>
+                    <p>
+                        Uses Authlib to run Authorization Code Flow with PKCE against this realm.
+                    </p>
+                </article>
+
+                <article>
+                    <span>EPISODE 10</span>
+                    <h3><code>main/</code></h3>
+                    <p>
+                        Uses the authenticated session identity to protect and scope browser pages.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · SECURITY POSTURE</span>
+
+            <h2 class="mt-2 fw-bold">
+                What the realm configuration is deliberately enforcing
+            </h2>
+
+            <div class="posture-grid mt-4">
+                <article>
+                    <span>✓</span>
+                    <strong>Self-registration disabled</strong>
+                    <p>Portal identities are provisioned rather than self-created.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>Authorization Code Flow enabled</strong>
+                    <p>Browser login uses the standard code-based OIDC flow.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>PKCE S256 enabled</strong>
+                    <p>Adds proof-of-possession protection to the authorization code exchange.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>Implicit flow disabled</strong>
+                    <p>Avoids exposing tokens through the older browser implicit-flow model.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>Direct access grants disabled</strong>
+                    <p>The web client does not collect user passwords for an OAuth password grant.</p>
+                </article>
+
+                <article>
+                    <span>✓</span>
+                    <strong>Short access-token lifetime</strong>
+                    <p>The realm configures a 5-minute access token lifetime.</p>
+                </article>
+            </div>
+        </section>
+
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · IMPORTANT API AUDIENCE GAP</span>
+
+            <h2 class="mt-2 fw-bold">
+                The supplied realm export does not define <code>vendorgate-api</code> as an audience
+            </h2>
+
+            <p class="section-intro">
+                Earlier VendorGate configuration expects REST API access tokens to contain the audience
+                <code>vendorgate-api</code>. However, this realm export contains only one explicit client:
+                <code>vendorgate-webapp</code>. It also does not contain an audience protocol mapper that
+                adds <code>vendorgate-api</code> to the access token's <code>aud</code> claim.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Application-side expectation</div>
+<pre><code>OIDC_API_AUDIENCE=vendorgate-api
+
+jwt.decode(
+    token,
+    signing_key.key,
+    algorithms=["RS256"],
+    audience=current_app.config["OIDC_API_AUDIENCE"],
+    issuer=current_app.config["OIDC_ISSUER"],
+    ...
+)</code></pre>
+            </div>
+
+            <div class="audience-gap mt-4">
+                <div>
+                    <span>REALM EXPORT</span>
+                    <strong>vendorgate-webapp</strong>
+                    <small>Only explicit client in the supplied JSON</small>
+                </div>
+                <div class="audience-arrow">≠</div>
+                <div>
+                    <span>API EXPECTATION</span>
+                    <strong>vendorgate-api</strong>
+                    <small>Expected JWT audience in Flask configuration</small>
+                </div>
+            </div>
+
+            <div class="training-warning mt-3">
+                Before relying on <code>audience="vendorgate-api"</code> validation, Keycloak must be
+                configured so the access token actually carries that audience. A common design is to
+                model the API as its own client/resource and add an audience mapper or equivalent
+                client-scope configuration so <code>vendorgate-api</code> appears in <code>aud</code>.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">15 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    <code>vendorgate-realm.json</code> is the identity-platform side of the VendorGate architecture.
+                </h2>
+
+                <p>
+                    It defines the realm boundary, OIDC client behavior, PKCE, session and token
+                    lifetimes, realm roles, role claims, redirect restrictions, and the sample
+                    identities used by the training application.
+                </p>
+
+                <p class="mb-0">
+                    The application and Keycloak are intentionally complementary:
+                    <strong>Keycloak authenticates the identity and issues trusted claims</strong>,
+                    while <strong>VendorGate maps that identity into its own business domain and
+                    applies vendor-level data isolation</strong>.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

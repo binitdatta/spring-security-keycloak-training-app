@@ -35,7 +35,7 @@ public class TrainingController {
 
     @GetMapping("/http-login-logout")
     String httpLoginLogout() {
-        return "training/http-login-logout";
+        return "training/http-login-logout-with-keycloak-cookies";
     }
 
     @GetMapping("/cryptography-pki-tls")
@@ -62,4 +62,6 @@ public class TrainingController {
     String globalDns() {
         return "training/global-dns";
     }
+
+
 }

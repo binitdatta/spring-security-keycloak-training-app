@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 13 - Production Hardening | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-13-production-hardening.css}">
+</head>
+
+<body class="hardening-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="ph-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+
+                    <span class="episode-badge">
+                        EPISODE 13 · PRODUCTION HARDENING
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Move the Keycloak-Secured Resource Server from Local Lab to Production
+                    </h1>
+
+                    <p class="lead mt-3">
+                        A working OAuth2 demo is not yet a production security
+                        architecture. Production hardening adds HTTPS, secret
+                        management, strict token validation, least privilege,
+                        controlled CORS, operational logging, database credential
+                        protection, health/metrics governance, Keycloak availability,
+                        patching, and repeatable deployment controls.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">HTTPS</span>
+                        <span class="tech-chip">Secrets Manager</span>
+                        <span class="tech-chip">Audience Validation</span>
+                        <span class="tech-chip">Least Privilege</span>
+                        <span class="tech-chip">Keycloak HA</span>
+                        <span class="tech-chip">Observability</span>
+                        <span class="tech-chip">Zero-Trust API Boundary</span>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="hero-card">
+                        <span class="hero-label">PRODUCTION PRINCIPLE</span>
+
+                        <div class="hero-flow mt-3">
+                            <div>Identity</div>
+                            <span>+</span>
+                            <div>Token Trust</div>
+                            <span>+</span>
+                            <div>Authorization</div>
+                            <span>+</span>
+                            <div>Secrets</div>
+                            <span>+</span>
+                            <div>Operations</div>
+                        </div>
+                    </article>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · Local Lab vs Production</span>
+
+            <h2 class="mt-2 fw-bold">
+                Preserve the architecture while replacing development shortcuts.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table ph-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Concern</th>
+                        <th>Local Lab</th>
+                        <th>Production Direction</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr><td>Keycloak URL</td><td><code>http://localhost:8080</code></td><td>Trusted HTTPS hostname</td></tr>
+                    <tr><td>API URL</td><td><code>http://localhost:8093</code></td><td>HTTPS behind governed ingress / API edge</td></tr>
+                    <tr><td>DB password</td><td>Plain local YAML</td><td>Secrets manager / workload secret injection</td></tr>
+                    <tr><td>Client secret</td><td>Demo value in realm JSON</td><td>Generated, rotated, never committed</td></tr>
+                    <tr><td>CORS</td><td><code>http://localhost:*</code></td><td>Explicit approved HTTPS origins</td></tr>
+                    <tr><td>Logging</td><td>Application DEBUG</td><td>INFO + targeted diagnostics + SIEM</td></tr>
+                    <tr><td>Keycloak</td><td>Single local process</td><td>HA deployment + external DB + backups</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · TLS Everywhere</span>
+
+            <h2 class="mt-2 fw-bold">
+                Production tokens and credentials should not travel over plain HTTP.
+            </h2>
+
+            <div class="hardening-grid mt-4">
+                <article><span>KEYCLOAK</span><strong>HTTPS issuer</strong><p>Use an externally trusted realm issuer such as <code>https://iam.example.com/realms/keycloak-ecommerce</code>.</p></article>
+                <article><span>RESOURCE SERVER</span><strong>HTTPS API</strong><p>Terminate TLS at a trusted ingress/load balancer or at the application according to platform standards.</p></article>
+                <article><span>DATABASE</span><strong>Encrypted connection where required</strong><p>Use platform-supported TLS for database traffic according to your deployment model.</p></article>
+                <article><span>CALLERS</span><strong>No token leakage</strong><p>Bearer access tokens must never be exposed over unencrypted transport.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · Externalize Secrets</span>
+
+            <h2 class="mt-2 fw-bold">
+                Configuration may live in Git; production secrets should not.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Production-oriented configuration pattern</div>
+                <pre th:inline="none"><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+logging:
+  level:
+    root: INFO
+    com.keycloak.ecommerce: INFO
+    org.springframework.security: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Examples of secret material:</strong>
+                database passwords, Keycloak confidential-client secrets, signing
+                material, external API credentials, and private keys. Inject them
+                at runtime from an approved platform secret store rather than
+                embedding them in source-controlled configuration.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · Strict Issuer Validation</span>
+
+            <h2 class="mt-2 fw-bold">
+                Trust only the exact Keycloak realm issuer expected by the API.
+            </h2>
+
+            <div class="trust-flow mt-4">
+                <div>JWT <code>iss</code></div>
+                <span>→</span>
+                <div>Configured issuer URI</div>
+                <span>→</span>
+                <div>Exact match?</div>
+                <span>→</span>
+                <div>Accept / Reject</div>
+            </div>
+
+            <p class="section-intro mt-3">
+                Issuer validation prevents a token produced by some other realm or
+                authorization server from being accepted merely because its
+                structure looks valid.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · Add Explicit Audience Validation</span>
+
+            <h2 class="mt-2 fw-bold">
+                Verify that the token was actually intended for <code>keycloak-ecommerce-api</code>.
+            </h2>
+
+            <div class="important-note mt-4">
+                Your current Resource Server configuration validates issuer and JWT
+                signature but does not yet add an explicit audience validator.
+                Production hardening is an appropriate place to add it.
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Illustrative explicit audience validator</div>
+                <pre th:inline="none"><code>@Bean
+JwtDecoder jwtDecoder(
+        @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+        String issuerUri) {
+
+    NimbusJwtDecoder decoder =
+            JwtDecoders.fromIssuerLocation(issuerUri);
+
+    OAuth2TokenValidator&lt;Jwt&gt; withIssuer =
+            JwtValidators.createDefaultWithIssuer(issuerUri);
+
+    OAuth2TokenValidator&lt;Jwt&gt; audienceValidator = jwt -&gt; {
+        if (jwt.getAudience().contains("keycloak-ecommerce-api")) {
+            return OAuth2TokenValidatorResult.success();
+        }
+
+        OAuth2Error error = new OAuth2Error(
+                "invalid_token",
+                "Required audience is missing",
+                null
+        );
+
+        return OAuth2TokenValidatorResult.failure(error);
+    };
+
+    decoder.setJwtValidator(
+            new DelegatingOAuth2TokenValidator&lt;&gt;(
+                    withIssuer,
+                    audienceValidator
+            )
+    );
+
+    return decoder;
+}</code></pre>
+            </div>
+
+            <div class="trust-pair mt-4">
+                <article>
+                    <span>ISSUER</span>
+                    <strong>Who issued this token?</strong>
+                </article>
+                <div>+</div>
+                <article>
+                    <span>AUDIENCE</span>
+                    <strong>Was this token intended for this API?</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · Minimize Token Lifetime</span>
+
+            <h2 class="mt-2 fw-bold">
+                Short-lived access tokens reduce exposure if a Bearer token is stolen.
+            </h2>
+
+            <div class="token-lifetime-card mt-4">
+                <div>
+                    <span>YOUR REALM</span>
+                    <strong>accessTokenLifespan = 900 seconds</strong>
+                    <small>15 minutes</small>
+                </div>
+                <div>
+                    <span>DESIGN GOAL</span>
+                    <strong>Balance usability and exposure</strong>
+                    <small>Short enough to constrain risk; long enough for workload practicality</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · Least Privilege for Users and Service Accounts</span>
+
+            <h2 class="mt-2 fw-bold">
+                Roles should describe exactly what each identity is allowed to do.
+            </h2>
+
+            <div class="role-grid mt-4">
+                <article><span>CUSTOMER</span><strong>Customer workflows only</strong><p>Own cart, own checkout, own orders.</p></article>
+                <article><span>ADMIN</span><strong>Administrative mutation</strong><p>Catalog and operational administration.</p></article>
+                <article><span>MANAGER</span><strong>Future reporting scope</strong><p>Do not grant broadly until the business use case exists.</p></article>
+                <article><span>SERVICE ACCOUNT</span><strong>Workload-specific privilege</strong><p>A machine identity should receive only the role set its workload requires.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · Harden CORS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Replace localhost wildcards with explicit trusted frontend origins.
+            </h2>
+
+            <div class="code-compare mt-4">
+                <article>
+                    <span>LOCAL DEVELOPMENT</span>
+                    <pre th:inline="none"><code>configuration.setAllowedOriginPatterns(
+    List.of("http://localhost:*")
+);</code></pre>
+                </article>
+
+                <article>
+                    <span>PRODUCTION DIRECTION</span>
+                    <pre th:inline="none"><code>configuration.setAllowedOrigins(
+    List.of(
+        "https://shop.example.com",
+        "https://admin.example.com"
+    )
+);</code></pre>
+                </article>
+            </div>
+
+            <div class="warning-note mt-4">
+                CORS is a browser-enforced cross-origin policy. It is not a
+                replacement for authentication or authorization.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · Secure Actuator &amp; API Documentation</span>
+
+            <h2 class="mt-2 fw-bold">
+                Operational endpoints should expose only what production consumers need.
+            </h2>
+
+            <div class="hardening-grid mt-4">
+                <article><span>HEALTH</span><strong>Expose minimal health</strong><p>Allow infrastructure probes while limiting sensitive details.</p></article>
+                <article><span>METRICS</span><strong>Controlled access</strong><p>Restrict metrics to monitoring infrastructure or internal networks.</p></article>
+                <article><span>SWAGGER</span><strong>Decide intentionally</strong><p>Public API docs, authenticated docs, or disabled UI depending on policy.</p></article>
+                <article><span>MANAGEMENT PORT</span><strong>Optional isolation</strong><p>Separate management traffic if platform standards require it.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · Logging Without Leaking Secrets</span>
+
+            <h2 class="mt-2 fw-bold">
+                Security telemetry is essential, but tokens and credentials are sensitive.
+            </h2>
+
+            <div class="security-check-grid mt-4">
+                <div>✓ Log authentication/authorization outcomes</div>
+                <div>✓ Log request correlation IDs</div>
+                <div>✓ Log actor/service identity where appropriate</div>
+                <div>✓ Do not log client secrets</div>
+                <div>✓ Do not log passwords</div>
+                <div>✓ Avoid logging complete Bearer JWTs</div>
+                <div>✓ Forward security events to enterprise logging/SIEM</div>
+                <div>✓ Define retention and access controls for security logs</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · Database Credential &amp; Schema Hardening</span>
+
+            <h2 class="mt-2 fw-bold">
+                IAM security does not compensate for weak database controls.
+            </h2>
+
+            <div class="hardening-grid mt-4">
+                <article><span>DB USER</span><strong>Dedicated application identity</strong><p>Do not run the production application as MySQL <code>root</code>.</p></article>
+                <article><span>DB PASSWORD</span><strong>Secret injection</strong><p>Store outside source-controlled YAML.</p></article>
+                <article><span>DDL</span><strong>Keep application DDL disabled</strong><p>Your existing <code>ddl-auto=validate</code> model is appropriate for controlled schema ownership.</p></article>
+                <article><span>NETWORK</span><strong>Restrict database reachability</strong><p>Only approved application/network identities should reach MySQL.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · Keycloak Production Availability</span>
+
+            <h2 class="mt-2 fw-bold">
+                Identity infrastructure becomes part of the application's availability architecture.
+            </h2>
+
+            <div class="availability-flow mt-4">
+                <div>Load Balancer / Ingress</div>
+                <span>→</span>
+                <div>Keycloak Instance A</div>
+                <div>Keycloak Instance B</div>
+                <span>→</span>
+                <div>Production Database</div>
+            </div>
+
+            <p class="section-intro mt-3">
+                Production Keycloak should be deployed according to the platform's
+                availability, database, cache, backup, rollout, monitoring, and
+                recovery standards. A single developer process is not the production
+                topology.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · Reverse Proxy / Hostname Correctness</span>
+
+            <h2 class="mt-2 fw-bold">
+                The issuer seen by clients and the issuer validated by APIs must remain consistent.
+            </h2>
+
+            <div class="important-note mt-4">
+                If Keycloak sits behind an ingress, reverse proxy, or global
+                application gateway, configure hostname/proxy behavior correctly so
+                the realm advertises the intended external HTTPS issuer. A mismatch
+                between the JWT <code>iss</code> claim and the Resource Server's
+                configured <code>issuer-uri</code> causes authentication failure.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · Patch &amp; Upgrade Discipline</span>
+
+            <h2 class="mt-2 fw-bold">
+                Security architecture includes lifecycle management.
+            </h2>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><p>Track supported Keycloak and Spring Boot/Spring Security versions.</p></article>
+                <article><span>2</span><p>Review security advisories and release notes.</p></article>
+                <article><span>3</span><p>Test upgrades in non-production environments.</p></article>
+                <article><span>4</span><p>Run authentication and authorization regression tests.</p></article>
+                <article><span>5</span><p>Validate realm/client exports and custom extensions/themes.</p></article>
+                <article><span>6</span><p>Roll out through controlled deployment and rollback procedures.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">15 · Rate Limiting &amp; Abuse Protection</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication endpoints and business APIs need abuse controls too.
+            </h2>
+
+            <div class="hardening-grid mt-4">
+                <article><span>KEYCLOAK</span><strong>Brute-force protection</strong><p>Your realm already has <code>bruteForceProtected=true</code>.</p></article>
+                <article><span>EDGE</span><strong>Rate limiting</strong><p>Use API gateway / ingress controls where appropriate.</p></article>
+                <article><span>APPLICATION</span><strong>Idempotency</strong><p>Keep duplicate state-changing requests from causing repeated business effects.</p></article>
+                <article><span>MONITORING</span><strong>Anomaly detection</strong><p>Alert on unusual token failures, login failures, or API abuse patterns.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">16 · Production Verification Checklist</span>
+
+            <h2 class="mt-2 fw-bold">
+                Before go-live, verify the complete trust chain.
+            </h2>
+
+            <div class="security-check-grid mt-4">
+                <div>✓ HTTPS issuer configured</div>
+                <div>✓ Resource Server validates exact issuer</div>
+                <div>✓ Explicit API audience validation enabled</div>
+                <div>✓ Production secrets removed from Git</div>
+                <div>✓ Service accounts follow least privilege</div>
+                <div>✓ CORS restricted to approved origins</div>
+                <div>✓ Database uses dedicated application credentials</div>
+                <div>✓ Actuator/docs exposure reviewed</div>
+                <div>✓ Keycloak HA/recovery model documented</div>
+                <div>✓ Security logs flow to enterprise monitoring</div>
+                <div>✓ 401/403 regression tests automated</div>
+                <div>✓ Patch/upgrade runbook exists</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">17 · Final Production Architecture</span>
+
+            <h2 class="mt-2 fw-bold">
+                Production security is a chain, not one Spring Security class.
+            </h2>
+
+            <div class="prod-flow mt-4">
+                <article><span>EDGE</span><strong>TLS / WAF / Rate Limits</strong></article>
+                <div>→</div>
+                <article><span>IAM</span><strong>HA Keycloak</strong></article>
+                <div>→</div>
+                <article><span>TOKEN</span><strong>Issuer + Signature + Audience</strong></article>
+                <div>→</div>
+                <article><span>API</span><strong>Spring Security Authorization</strong></article>
+                <div>→</div>
+                <article><span>DATA</span><strong>Protected MySQL</strong></article>
+                <div>→</div>
+                <article><span>OPS</span><strong>Logs / Metrics / Alerts</strong></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <div class="takeaway-card">
+                <span class="section-kicker">Episode 13 Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    Production IAM security is the combination of protocol correctness, least privilege, secret protection, availability, and operations.
+                </h2>
+
+                <p class="mb-0">
+                    Keycloak and Spring Security establish the core OAuth2 trust
+                    model, but production readiness depends on everything around
+                    that model: HTTPS, exact issuer and audience validation,
+                    controlled credentials, service-account governance, restricted
+                    CORS, protected management endpoints, safe logging, hardened
+                    database access, highly available identity infrastructure,
+                    patching, monitoring, and repeatable security testing.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

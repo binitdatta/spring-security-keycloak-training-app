@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High Availability & Disaster Recovery | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-high-availability-disaster-recovery.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="hero-shell"><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8"><div class="eyebrow-row"><span class="ea-index">EA 12</span><span class="hero-pill">HIGH AVAILABILITY & DISASTER RECOVERY</span></div>
+<h1 class="hero-title mt-4">Resilience Architecture Must Be Driven by Business Recovery Objectives</h1><p class="hero-copy mt-4">High Availability keeps critical services running through routine component failures. Disaster Recovery restores business service after major outages or data loss. Both require explicit failure domains, data protection, dependency analysis, automated recovery where safe, and regular testing.</p></div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span><h2 class="mental-title mt-3">HA keeps service running. DR restores service after major loss.</h2><div class="mental-stack mt-4"><div class="m1">Business Criticality</div><span>↓</span><div class="m2">HA Design</div><span>↓</span><div class="m3">DR Strategy</div><span>↓</span><div class="m4">Exercises & Recovery</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span><h2 class="section-heading mt-2">A structured walkthrough of high availability & disaster recovery</h2><div class="roadmap mt-4"><article><span>1</span><h3>Classify the Workload</h3><p>Business impact and criticality</p></article><b>→</b><article><span>2</span><h3>Set RTO / RPO</h3><p>Recovery objectives</p></article><b>→</b><article><span>3</span><h3>Design HA</h3><p>Local failure domains</p></article><b>→</b><article><span>4</span><h3>Design DR</h3><p>Major-site/region recovery</p></article><b>→</b><article><span>5</span><h3>Prove It</h3><p>Tests, exercises and measured recovery</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">HA VS DR</span><h2 class="section-heading">Availability and disaster recovery solve different failure scopes</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>HIGH AVAILABILITY</span><h3>Keep service running through local failure</h3><p>Handles instance, node, zone, component or limited infrastructure failures with automated redundancy and failover.</p></article>
+<article><span>DISASTER RECOVERY</span><h3>Restore service after major loss</h3><p>Handles region, site, platform, data corruption or catastrophic events through secondary environments, backups and recovery procedures.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">BUSINESS REQUIREMENTS</span><h2 class="section-heading">Architecture starts with business impact</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>RTO</span><h3>Recovery Time Objective</h3><p>How long can the business tolerate service unavailability?</p></article>
+<article><span>RPO</span><h3>Recovery Point Objective</h3><p>How much committed data loss can the business tolerate?</p></article>
+<article><span>SLA/SLO</span><h3>Normal availability target</h3><p>Expected service availability during routine operations.</p></article>
+<article><span>CRITICALITY</span><h3>Business tier</h3><p>Not every application deserves the same resilience cost.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">HORIZONTAL RESILIENCE LAYERS</span><h2 class="section-heading">Every layer must survive or recover</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>EDGE</span><strong>DNS · CDN · Global Load Balancing · WAF</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Multiple Instances · Health Checks · Auto Scaling · Stateless Design</strong></div>
+<div class="layer l3"><span>DATA</span><strong>Replication · Standby · Backup · Point-in-Time Recovery</strong></div>
+<div class="layer l4"><span>DEPENDENCIES</span><strong>Messaging · Identity · Secrets · APIs · Third Parties</strong></div>
+<div class="layer l5"><span>OPERATIONS</span><strong>Monitoring · Runbooks · Automation · Exercises · Communications</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">FAILURE DOMAINS</span><h2 class="section-heading">Design to explicit boundaries</h2></div></div>
+<div class="matrix mt-4">
+<div>Process</div><div>VM / Container</div><div>Node</div><div>Availability Zone</div><div>Region</div>
+</div><div class="note mt-4">Redundancy inside one failure domain does not protect against loss of that domain. Two application instances on one node are not node-level HA; two zones in one region are not region-level DR.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">HA PATTERNS</span><h2 class="section-heading">Automate recovery from common component failures</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>N+1</span><h3>Redundant instances</h3><p>Additional capacity absorbs instance loss.</p></article>
+<article><span>HEALTH CHECK</span><h3>Remove failed instances</h3><p>Load balancers route around unhealthy components.</p></article>
+<article><span>STATELESS</span><h3>Externalize session/state</h3><p>Requests can move between healthy application instances.</p></article>
+<article><span>DATABASE HA</span><h3>Standby / replication</h3><p>Use managed or engineered database failover appropriate to workload requirements.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">DR STRATEGIES</span><h2 class="section-heading">Recovery cost rises as RTO/RPO become tighter</h2></div></div>
+<div class="table-shell mt-4">
+<table class="table ea-table align-middle">
+<thead><tr><th>Pattern</th><th>Typical Characteristics</th><th>Tradeoff</th></tr></thead>
+<tbody>
+<tr><td><span class="pill gray">Backup & Restore</span></td><td>Rebuild infrastructure and restore data after disaster.</td><td>Lowest steady-state cost; longest recovery.</td></tr>
+<tr><td><span class="pill amber">Pilot Light</span></td><td>Critical data/core components remain ready in secondary region.</td><td>Moderate cost and recovery time.</td></tr>
+<tr><td><span class="pill blue">Warm Standby</span></td><td>Reduced-capacity environment runs continuously.</td><td>Faster recovery with ongoing cost.</td></tr>
+<tr><td><span class="pill green">Multi-Site / Active-Active</span></td><td>Multiple sites serve production traffic.</td><td>Fastest failover, highest complexity and cost.</td></tr>
+</tbody>
+</table></div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">DATA PROTECTION</span><h2 class="section-heading">Replication is not backup</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>REPLICATION</span><h3>Continuity</h3><p>Copies changes to another instance/zone/region, including potentially bad changes.</p></article>
+<article><span>BACKUP</span><h3>Recovery history</h3><p>Provides restorable historical copies for deletion, corruption or ransomware scenarios.</p></article>
+<article><span>RESTORE TEST</span><h3>Proof</h3><p>A backup is only useful if it can be restored within the required business objective.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">DEPENDENCY ANALYSIS</span><h2 class="section-heading">Your availability cannot exceed critical dependencies</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>USER</span><strong>Application</strong></div><b>→</b>
+<div class="flow-node f2"><span>IDENTITY</span><strong>SSO / IAM</strong></div><b>→</b>
+<div class="flow-node f3"><span>DATA</span><strong>Database / Storage</strong></div><b>→</b>
+<div class="flow-node f4"><span>EXTERNAL</span><strong>SaaS / Partner API</strong></div>
+</div><div class="warning mt-4">A highly available application tier does not create an available business service if identity, database, network, messaging or mandatory third-party dependencies have no equivalent resilience plan.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">FAILOVER</span><h2 class="section-heading">Automatic failover must be safe, observable and reversible</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>DETECTION</span><h3>Know failure is real</h3><p>Avoid flapping caused by weak health checks.</p></article>
+<article><span>DECISION</span><h3>When should failover occur?</h3><p>Balance automatic recovery against split-brain or data-consistency risk.</p></article>
+<article><span>ROUTING</span><h3>Send users to recovery target</h3><p>DNS, global routing, load balancers or application-level redirection.</p></article>
+<article><span>FAILBACK</span><h3>Return deliberately</h3><p>Recovery is not complete until stable ownership and data synchronization are restored.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">DR TESTING</span><h2 class="section-heading">Untested recovery is a hypothesis</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>TABLETOP</span><h3>Walk through the plan</h3><p>Validate roles, dependencies, communications and decision rights.</p></article>
+<article><span>RESTORE</span><h3>Recover data</h3><p>Test backup restoration and integrity.</p></article>
+<article><span>FAILOVER</span><h3>Exercise traffic movement</h3><p>Prove alternate environments can serve real workloads.</p></article>
+<article><span>GAME DAY</span><h3>Practice controlled failure</h3><p>Measure detection, response, recovery and business impact.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">11</span><div><span class="section-eyebrow">OPERATIONS</span><h2 class="section-heading">Recovery is a people-and-process capability</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>RUNBOOK</span><h3>Document executable steps</h3><p>Commands, owners, prerequisites, rollback and validation.</p></article>
+<article><span>COMMUNICATION</span><h3>Coordinate stakeholders</h3><p>Business, operations, vendors, security, support and customers.</p></article>
+<article><span>POST-INCIDENT</span><h3>Improve the system</h3><p>Capture failure causes, recovery gaps and architectural remediation.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">12</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common resilience failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Same-zone redundancy</h3><p>Multiple instances share one failure domain.</p></article>
+<article><span>02</span><h3>Replication mistaken for backup</h3><p>Corruption or deletion propagates everywhere.</p></article>
+<article><span>03</span><h3>DR environment never tested</h3><p>Dependencies or credentials fail during the real incident.</p></article>
+<article><span>04</span><h3>Impossible RTO/RPO</h3><p>Business objectives are declared without funding the architecture.</p></article>
+<article><span>05</span><h3>Ignoring third parties</h3><p>Mandatory SaaS or partner dependencies become hidden single points of failure.</p></article>
+<article><span>06</span><h3>No failback plan</h3><p>Teams recover to secondary site but cannot safely return.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">13</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Business Criticality Tiers</strong><p>RTO, RPO and availability targets by workload.</p></article>
+<article><span>02</span><strong>HA Architecture</strong><p>Failure domains, redundancy and failover.</p></article>
+<article><span>03</span><strong>DR Architecture</strong><p>Secondary region/site, data recovery and routing.</p></article>
+<article><span>04</span><strong>Dependency Map</strong><p>Identity, data, messaging, SaaS and network dependencies.</p></article>
+<article><span>05</span><strong>Recovery Runbooks</strong><p>Executable recovery and failback steps.</p></article>
+<article><span>06</span><strong>Exercise Evidence</strong><p>Test results, measured RTO/RPO and remediation backlog.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway"><span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Resilience is credible only when recovery objectives are funded, engineered and tested</h2><p class="mt-3">Redundancy, replication and backups are ingredients — not proof. A resilient enterprise service requires clear RTO/RPO, failure-domain design, dependency coverage, executable runbooks, tested restores, tested failover and measured recovery results.</p><div class="final-flow mt-4"><div>Criticality</div><b>→</b><div>RTO/RPO</div><b>→</b><div>HA</div><b>→</b><div>DR</div><b>→</b><div>Tested Recovery</div></div></div></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

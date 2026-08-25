@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 07 - Route Protection Decorators | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-07-route-protection-decorators.css}">
+</head>
+
+<body class="decorator-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="decorator-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 07 · ROUTE PROTECTION DECORATORS
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding VendorGate <code>decorators.py</code>
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        VendorGate deliberately separates browser-session security from REST API
+                        bearer-token security. The decorators in this module make that contract
+                        explicit: browser pages rely on authenticated Flask session state, while
+                        <code>/api/*</code> routes require independently validated Keycloak access tokens.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Two Security Planes</div>
+                        <div class="hero-flow mt-3">
+                            <div>Browser Session</div>
+                            <span>↔</span>
+                            <div>Flask UI Routes</div>
+                            <div class="hero-divider"></div>
+                            <div>Bearer Access Token</div>
+                            <span>↔</span>
+                            <div>Flask REST API</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · PURPOSE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Why hand-written decorators?
+            </h2>
+
+            <p class="section-intro mt-3">
+                The file states the design goal directly: route-protection behavior is intentionally
+                implemented in application code so the identity and claims contract stays
+                <strong>explicit and auditable</strong>. The developer can see exactly what constitutes
+                an authenticated browser session, where roles come from, how bearer tokens are required,
+                and why a request receives HTTP 401 or 403.
+            </p>
+
+            <div class="purpose-grid mt-4">
+                <article>
+                    <span class="card-number">01</span>
+                    <h3>Explicit Identity Contract</h3>
+                    <p>
+                        The application clearly documents which session keys and token claims are trusted.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">02</span>
+                    <h3>Reusable Route Security</h3>
+                    <p>
+                        Authentication and role checks can be applied declaratively above Flask views.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">03</span>
+                    <h3>Session and JWT Separation</h3>
+                    <p>
+                        A logged-in browser session does not automatically authorize a REST API request.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">04</span>
+                    <h3>Auditable Failure Behavior</h3>
+                    <p>
+                        Missing authentication maps to login redirect or HTTP 401; insufficient role maps to HTTP 403.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · MODULE STRUCTURE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Four decorators, two authentication models
+            </h2>
+
+            <div class="security-plane-grid mt-4">
+                <article class="session-plane">
+                    <span class="plane-label">BROWSER / SESSION</span>
+                    <h3><code>login_required</code></h3>
+                    <p>Requires <code>session["user"]</code>.</p>
+
+                    <h3><code>roles_required(...)</code></h3>
+                    <p>Requires an authenticated session plus at least one allowed role.</p>
+                </article>
+
+                <article class="jwt-plane">
+                    <span class="plane-label">REST API / JWT</span>
+                    <h3><code>jwt_required</code></h3>
+                    <p>Requires a valid Keycloak bearer access token.</p>
+
+                    <h3><code>jwt_roles_required(...)</code></h3>
+                    <p>Requires a valid access token plus at least one allowed realm role.</p>
+                </article>
+            </div>
+
+            <div class="separation-note mt-4">
+                <strong>Core architectural rule:</strong>
+                authentication state from the confidential browser web client and authentication state
+                from a bearer token presented to <code>/api/*</code> are treated as independent security contexts.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · PYTHON DECORATOR MECHANICS</span>
+
+            <h2 class="mt-2 fw-bold">
+                What <code>@wraps(view)</code> is doing
+            </h2>
+
+            <p class="section-intro">
+                Each protection function receives a Flask view and returns a wrapped function.
+                <code>functools.wraps</code> preserves metadata such as the original function name
+                and docstring, which is important for Flask routing and debugging.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Decorator pattern</div>
+<pre><code>def login_required(view):
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+
+        # security checks happen first
+
+        return view(*args, **kwargs)
+
+    return wrapped</code></pre>
+            </div>
+
+            <div class="decorator-flow mt-4">
+                <div>Incoming Request</div>
+                <span>→</span>
+                <div>Decorator Wrapper</div>
+                <span>→</span>
+                <div>Authentication / Authorization Check</div>
+                <span>→</span>
+                <div>Original Flask View</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · login_required</span>
+
+            <h2 class="mt-2 fw-bold">
+                Protecting browser routes with Flask session state
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">login_required</div>
+<pre><code>def login_required(view):
+    """Redirect to Keycloak login if there's no authenticated session."""
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+
+        if not session.get("user"):
+            flash("Please sign in to continue.", "warning")
+            return redirect(
+                url_for("auth.login", next=request.path)
+            )
+
+        return view(*args, **kwargs)
+
+    return wrapped</code></pre>
+            </div>
+
+            <div class="browser-flow mt-4">
+                <div class="flow-box">
+                    <span>1</span>
+                    <strong>Request UI Route</strong>
+                    <small>Browser asks for protected page</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>2</span>
+                    <strong>Check session["user"]</strong>
+                    <small>Was OIDC login completed?</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>3A</span>
+                    <strong>User Missing</strong>
+                    <small>Flash + redirect to auth.login</small>
+                </div>
+                <div class="flow-arrow">OR</div>
+                <div class="flow-box">
+                    <span>3B</span>
+                    <strong>User Present</strong>
+                    <small>Execute protected view</small>
+                </div>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why pass <code>next=request.path</code>?</h3>
+                <p class="mb-0">
+                    The original requested path is handed to the login route. That gives the authentication
+                    flow enough context to return the user to the page they originally tried to reach after
+                    successful sign-in.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · roles_required(...)</span>
+
+            <h2 class="mt-2 fw-bold">
+                Browser authorization using roles stored in session
+            </h2>
+
+            <p class="section-intro">
+                Authentication answers <em>who is signed in?</em> Authorization answers
+                <em>is that identity allowed to execute this route?</em>
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">roles_required</div>
+<pre><code>def roles_required(*allowed_roles: str):
+
+    def decorator(view):
+
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+
+            user = session.get("user")
+
+            if not user:
+                flash("Please sign in to continue.", "warning")
+                return redirect(url_for("auth.login"))
+
+            user_roles = set(user.get("roles", []))
+
+            if not user_roles.intersection(allowed_roles):
+                abort(403)
+
+            return view(*args, **kwargs)
+
+        return wrapped
+
+    return decorator</code></pre>
+            </div>
+
+            <div class="role-intersection mt-4">
+                <div>
+                    <span>USER ROLES</span>
+                    <code>{"vendor_user", "invoice_submitter"}</code>
+                </div>
+
+                <div class="intersection-symbol">∩</div>
+
+                <div>
+                    <span>ALLOWED ROLES</span>
+                    <code>{"vendor_admin", "invoice_submitter"}</code>
+                </div>
+
+                <div class="intersection-symbol">=</div>
+
+                <div class="result">
+                    <span>MATCH</span>
+                    <code>{"invoice_submitter"}</code>
+                </div>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why use set intersection?</h3>
+                <p class="mb-0">
+                    The route can accept one or more allowed roles. Authorization succeeds when the user's
+                    role set and the route's allowed-role set have at least one role in common.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · SESSION CLAIM CONTRACT</span>
+
+            <h2 class="mt-2 fw-bold">
+                Roles were populated earlier during the OIDC callback
+            </h2>
+
+            <p class="section-intro">
+                This decorator does not parse an ID token itself. It trusts the normalized
+                <code>session["user"]</code> object populated by the authentication callback in
+                <code>auth/routes.py</code>. According to the module comment, the role list originates
+                from the ID token's <code>realm_access.roles</code> claim.
+            </p>
+
+            <div class="claim-flow mt-4">
+                <div>Keycloak Authentication</div>
+                <span>→</span>
+                <div>ID Token</div>
+                <span>→</span>
+                <div><code>realm_access.roles</code></div>
+                <span>→</span>
+                <div><code>session["user"]["roles"]</code></div>
+                <span>→</span>
+                <div><code>roles_required(...)</code></div>
+            </div>
+
+            <div class="audit-note mt-3">
+                This makes the session structure an explicit internal security contract. If the callback
+                changes how roles are normalized, the decorator contract must be reviewed at the same time.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · jwt_required</span>
+
+            <h2 class="mt-2 fw-bold">
+                REST APIs require bearer-token authentication
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">jwt_required</div>
+<pre><code>def jwt_required(view):
+
+    from vendorgate.api.jwt_auth import resolve_bearer_identity
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+
+        auth_header = request.headers.get("Authorization", "")
+
+        if not auth_header.startswith("Bearer "):
+            return jsonify(error="missing_bearer_token"), 401
+
+        token = auth_header.split(" ", 1)[1].strip()
+
+        claims, error = resolve_bearer_identity(token)
+
+        if error is not None:
+            return jsonify(error=error), 401
+
+        g.jwt_claims = claims["token_claims"]
+        g.vendor_contact = claims["contact"]
+
+        return view(*args, **kwargs)
+
+    return wrapped</code></pre>
+            </div>
+
+            <div class="jwt-flow mt-4">
+                <div class="flow-box">
+                    <span>1</span>
+                    <strong>Authorization Header</strong>
+                    <small><code>Bearer &lt;token&gt;</code></small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>2</span>
+                    <strong>Extract Token</strong>
+                    <small>Remove Bearer prefix</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>3</span>
+                    <strong>resolve_bearer_identity</strong>
+                    <small>Verify token + resolve contact</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>4</span>
+                    <strong>Flask g</strong>
+                    <small>Attach claims + VendorContact</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · WHAT jwt_required PRODUCES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Security context for the lifetime of one Flask request
+            </h2>
+
+            <p class="section-intro">
+                After token verification succeeds, the decorator stores two resolved values in Flask's
+                request-scoped <code>g</code> object.
+            </p>
+
+            <div class="g-grid mt-4">
+                <article>
+                    <span class="g-label">TOKEN IDENTITY</span>
+                    <h3><code>g.jwt_claims</code></h3>
+                    <p>
+                        Contains the decoded and validated token claims returned by
+                        <code>resolve_bearer_identity</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="g-label">BUSINESS IDENTITY</span>
+                    <h3><code>g.vendor_contact</code></h3>
+                    <p>
+                        Contains the resolved <code>VendorContact</code> database record associated
+                        with the authenticated token identity.
+                    </p>
+                </article>
+            </div>
+
+            <div class="identity-bridge mt-4">
+                <div>Keycloak Subject</div>
+                <span>→</span>
+                <div>Validated JWT Claims</div>
+                <span>→</span>
+                <div>VendorContact Resolution</div>
+                <span>→</span>
+                <div>Business-Aware API Request</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · jwt_roles_required(...)</span>
+
+            <h2 class="mt-2 fw-bold">
+                API authorization happens only after JWT authentication
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">jwt_roles_required</div>
+<pre><code>def jwt_roles_required(*allowed_roles: str):
+
+    def decorator(view):
+
+        @jwt_required
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+
+            token_roles = set(
+                (g.jwt_claims.get("realm_access") or {})
+                .get("roles", [])
+            )
+
+            if not token_roles.intersection(allowed_roles):
+                return jsonify(error="forbidden"), 403
+
+            return view(*args, **kwargs)
+
+        return wrapped
+
+    return decorator</code></pre>
+            </div>
+
+            <div class="stacking-diagram mt-4">
+                <div class="stack-layer top">
+                    <strong>Protected API View</strong>
+                </div>
+                <div class="stack-layer">
+                    <strong>jwt_roles_required(...)</strong>
+                    <small>Role authorization</small>
+                </div>
+                <div class="stack-layer">
+                    <strong>jwt_required</strong>
+                    <small>Bearer authentication + identity resolution</small>
+                </div>
+                <div class="stack-layer bottom">
+                    <strong>HTTP Request</strong>
+                    <small>Authorization: Bearer ...</small>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                The inner function is decorated with <code>@jwt_required</code>. That guarantees
+                <code>g.jwt_claims</code> exists before role authorization executes.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · 401 VS 403</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication failure and authorization failure are different
+            </h2>
+
+            <div class="status-grid mt-4">
+                <article class="status-401">
+                    <span class="http-code">401</span>
+                    <h3>Unauthenticated API Request</h3>
+                    <p>
+                        Returned when the bearer token is missing or
+                        <code>resolve_bearer_identity</code> reports a token validation/identity error.
+                    </p>
+                    <code>{"error":"missing_bearer_token"}</code>
+                </article>
+
+                <article class="status-403">
+                    <span class="http-code">403</span>
+                    <h3>Authenticated but Not Authorized</h3>
+                    <p>
+                        Returned when the access token is valid but the token's
+                        <code>realm_access.roles</code> do not intersect the allowed route roles.
+                    </p>
+                    <code>{"error":"forbidden"}</code>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · SESSION SECURITY VS JWT SECURITY</span>
+
+            <h2 class="mt-2 fw-bold">
+                Do not collapse these two trust models
+            </h2>
+
+            <div class="comparison-table-wrap mt-4">
+                <table class="table comparison-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Concern</th>
+                        <th>Browser UI</th>
+                        <th>REST API</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>Authentication state</td>
+                        <td><code>session["user"]</code></td>
+                        <td><code>Authorization: Bearer ...</code></td>
+                    </tr>
+                    <tr>
+                        <td>Primary decorator</td>
+                        <td><code>@login_required</code></td>
+                        <td><code>@jwt_required</code></td>
+                    </tr>
+                    <tr>
+                        <td>Role decorator</td>
+                        <td><code>@roles_required(...)</code></td>
+                        <td><code>@jwt_roles_required(...)</code></td>
+                    </tr>
+                    <tr>
+                        <td>Role source</td>
+                        <td><code>session["user"]["roles"]</code></td>
+                        <td><code>g.jwt_claims.realm_access.roles</code></td>
+                    </tr>
+                    <tr>
+                        <td>Missing authentication</td>
+                        <td>Redirect to Keycloak login</td>
+                        <td>HTTP 401 JSON response</td>
+                    </tr>
+                    <tr>
+                        <td>Insufficient role</td>
+                        <td><code>abort(403)</code></td>
+                        <td>HTTP 403 JSON response</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="separation-note mt-3">
+                A valid Flask browser session does not make a bearer token valid. A valid bearer token
+                does not create a Flask browser login session. Each route family validates the credential
+                appropriate for that interface.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · EXAMPLE ROUTE USAGE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Applying the decorators declaratively
+            </h2>
+
+            <div class="example-grid mt-4">
+
+                <article>
+                    <span class="example-label">BROWSER PAGE</span>
+<pre><code>@main.route("/dashboard")
+@login_required
+def dashboard():
+    ...</code></pre>
+                </article>
+
+                <article>
+                    <span class="example-label">ROLE-PROTECTED UI</span>
+<pre><code>@main.route("/admin")
+@roles_required("admin")
+def admin():
+    ...</code></pre>
+                </article>
+
+                <article>
+                    <span class="example-label">AUTHENTICATED API</span>
+<pre><code>@api.route("/vendors")
+@jwt_required
+def vendors():
+    ...</code></pre>
+                </article>
+
+                <article>
+                    <span class="example-label">ROLE-PROTECTED API</span>
+<pre><code>@api.route("/invoices", methods=["POST"])
+@jwt_roles_required("vendor_admin")
+def submit_invoice():
+    ...</code></pre>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · REQUEST SECURITY FLOW</span>
+
+            <h2 class="mt-2 fw-bold">
+                Full decision path
+            </h2>
+
+            <div class="decision-flow mt-4">
+                <div>Request Arrives</div>
+                <span>→</span>
+                <div>Which Interface?</div>
+                <span>→</span>
+                <div class="decision-branches">
+                    <strong>Browser UI → Session Decorators</strong>
+                    <strong>REST API → JWT Decorators</strong>
+                </div>
+                <span>→</span>
+                <div>Authenticate</div>
+                <span>→</span>
+                <div>Authorize Roles</div>
+                <span>→</span>
+                <div>Execute View</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">14 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    <code>decorators.py</code> is the application's route-level security policy layer.
+                </h2>
+
+                <p>
+                    Browser pages use Flask session state established by the OIDC callback.
+                    REST APIs independently require Keycloak bearer access tokens. Both models support
+                    role-based authorization, but each reads roles from the security context appropriate
+                    to that interface.
+                </p>
+
+                <p class="mb-0">
+                    The strongest architectural decision in this module is the deliberate separation of
+                    session-cookie trust from bearer-token trust. That keeps the browser UI security model
+                    from silently leaking into the REST API security model, and it keeps authentication and
+                    authorization decisions explicit enough to review and audit.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

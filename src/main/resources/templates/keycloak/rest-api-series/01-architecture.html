@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 01 - Architecture &amp; Security Flow | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-01-architecture.css}">
+</head>
+
+<body class="episode-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="episode-hero">
+        <div class="container py-5">
+
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+
+                    <span class="episode-badge">
+                        EPISODE 01 · KEYCLOAK 26 + SPRING SECURITY 6
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Architecture &amp; Security Flow
+                    </h1>
+
+                    <p class="lead mt-3">
+                        Understand how a Spring Boot 3.5.9 REST API becomes an
+                        OAuth2 Resource Server, how Keycloak 26 issues access
+                        tokens, how Spring Security validates those JWTs, and
+                        how an authenticated request ultimately reaches the
+                        application service and database layers.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Spring Boot 3.5.9</span>
+                        <span class="tech-chip">Spring Security 6</span>
+                        <span class="tech-chip">Java 21</span>
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">OAuth2 Resource Server</span>
+                        <span class="tech-chip">JWT / JWKS</span>
+                        <span class="tech-chip">MySQL</span>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="episode-summary-card">
+                        <span class="small text-uppercase fw-bold">
+                            What this episode establishes
+                        </span>
+
+                        <ul class="mt-3 mb-0">
+                            <li>Project folder structure</li>
+                            <li>Maven dependency responsibilities</li>
+                            <li>Resource Server architecture</li>
+                            <li>OAuth2 grant responsibilities</li>
+                            <li>JWT validation flow</li>
+                            <li>Application request path</li>
+                        </ul>
+                    </article>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- APPLICATION PURPOSE                                       -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section">
+
+            <span class="section-kicker">01 · Application Purpose</span>
+
+            <h2 class="mt-2 fw-bold">
+                What are we building?
+            </h2>
+
+            <p class="section-intro">
+                The application is a production-style ecommerce REST API.
+                It exposes business endpoints through Spring MVC, persists data
+                through Spring Data JPA and MySQL, and delegates identity and
+                access-token issuance to Keycloak.
+            </p>
+
+            <div class="important-note mt-4">
+                <strong>Architectural distinction:</strong>
+                this Spring Boot application is the
+                <strong>OAuth2 Resource Server</strong>. It does not perform an
+                OAuth2 grant to authenticate itself. A client obtains an access
+                token from Keycloak using an appropriate OAuth2 grant and then
+                presents that token to this API.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PROJECT STRUCTURE                                         -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">02 · Application Folder Structure</span>
+
+            <h2 class="mt-2 fw-bold">
+                Organize security, business logic, persistence, and deployment
+                assets explicitly.
+            </h2>
+
+            <p class="section-intro">
+                The project uses a conventional layered Spring Boot structure.
+                Security configuration remains in the application layer while
+                Keycloak realm configuration and Postman material are kept as
+                supporting project artifacts.
+            </p>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">
+                    keycloak-ecommerce-resource-server
+                </div>
+                <pre th:inline="none"><code>keycloak-ecommerce-resource-server/
+│
+├── keycloak/
+│   └── keycloak-ecommerce-realm.json
+│
+├── postman/
+│   └── ...
+│
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── com.keycloak.ecommerce/
+│       │       ├── config/
+│       │       ├── controller/
+│       │       ├── dto/
+│       │       ├── entity/
+│       │       ├── exception/
+│       │       ├── mapper/
+│       │       ├── repository/
+│       │       ├── service/
+│       │       └── EcommerceResourceServerApplication.java
+│       │
+│       └── resources/
+│           ├── db/
+│           │   ├── schema.sql
+│           │   └── seed-data.sql
+│           └── application.yml
+│
+├── target/
+├── .gitignore
+├── pom.xml
+├── README.md
+└── rough.txt</code></pre>
+            </div>
+
+            <div class="row g-4 mt-3">
+
+                <div class="col-md-6 col-xl-4">
+                    <article class="structure-card h-100">
+                        <span>config</span>
+                        <h3>Security &amp; Framework Configuration</h3>
+                        <p>
+                            Holds Spring Security configuration, JWT converters,
+                            CORS configuration, OpenAPI configuration, and other
+                            cross-cutting application setup.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+                    <article class="structure-card h-100">
+                        <span>controller</span>
+                        <h3>REST Endpoints</h3>
+                        <p>
+                            Accepts HTTP requests, validates API input, invokes
+                            services, and returns HTTP responses.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+                    <article class="structure-card h-100">
+                        <span>service</span>
+                        <h3>Business Logic</h3>
+                        <p>
+                            Implements ecommerce use cases independently of HTTP
+                            transport and persistence details.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+                    <article class="structure-card h-100">
+                        <span>repository / entity</span>
+                        <h3>Persistence Layer</h3>
+                        <p>
+                            Maps domain records to database entities and uses
+                            Spring Data JPA to communicate with MySQL.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+                    <article class="structure-card h-100">
+                        <span>dto / mapper</span>
+                        <h3>API Data Contracts</h3>
+                        <p>
+                            Separates public request/response models from
+                            persistence entities and maps between the two.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-4">
+                    <article class="structure-card h-100">
+                        <span>keycloak / postman</span>
+                        <h3>IAM &amp; Testing Assets</h3>
+                        <p>
+                            Stores the Keycloak realm export and API test
+                            material alongside the application source.
+                        </p>
+                    </article>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- POM                                                        -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">03 · Maven Build &amp; Dependencies</span>
+
+            <h2 class="mt-2 fw-bold">
+                The POM defines both the application capabilities and its
+                security posture.
+            </h2>
+
+            <div class="dependency-grid mt-4">
+
+                <article>
+                    <span>WEB</span>
+                    <strong>spring-boot-starter-web</strong>
+                    <p>
+                        Spring MVC, embedded Tomcat, JSON serialization, REST
+                        controllers, HTTP request handling.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SECURITY</span>
+                    <strong>spring-boot-starter-security</strong>
+                    <p>
+                        Security filter chain, authorization rules, security
+                        context, authentication infrastructure.
+                    </p>
+                </article>
+
+                <article>
+                    <span>RESOURCE SERVER</span>
+                    <strong>spring-boot-starter-oauth2-resource-server</strong>
+                    <p>
+                        Bearer-token support, JWT decoding, issuer validation,
+                        signature validation, and integration with JWKS.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DATABASE</span>
+                    <strong>spring-boot-starter-data-jpa</strong>
+                    <p>
+                        Repository abstraction, Hibernate ORM, entity mapping,
+                        and transactional persistence.
+                    </p>
+                </article>
+
+                <article>
+                    <span>MYSQL</span>
+                    <strong>mysql-connector-j</strong>
+                    <p>
+                        Runtime JDBC driver used by the API to connect to MySQL.
+                    </p>
+                </article>
+
+                <article>
+                    <span>VALIDATION</span>
+                    <strong>spring-boot-starter-validation</strong>
+                    <p>
+                        Jakarta Bean Validation for request DTOs and application
+                        input constraints.
+                    </p>
+                </article>
+
+                <article>
+                    <span>OPERATIONS</span>
+                    <strong>spring-boot-starter-actuator</strong>
+                    <p>
+                        Health, metrics, readiness, and operational endpoints for
+                        production monitoring.
+                    </p>
+                </article>
+
+                <article>
+                    <span>API DOCUMENTATION</span>
+                    <strong>springdoc-openapi-starter-webmvc-ui</strong>
+                    <p>
+                        Generates OpenAPI metadata and provides Swagger UI for
+                        exploring and testing REST endpoints.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DEVELOPER PRODUCTIVITY</span>
+                    <strong>Lombok</strong>
+                    <p>
+                        Reduces repetitive Java boilerplate while remaining
+                        optional at runtime.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TESTING</span>
+                    <strong>spring-security-test</strong>
+                    <p>
+                        Security-aware test support for authenticated users,
+                        authorization rules, JWTs, and protected endpoints.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">
+                    pom.xml
+                </div>
+                <pre th:inline="none"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;
+         xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;parent&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+        &lt;version&gt;3.5.9&lt;/version&gt;
+        &lt;relativePath/&gt;
+    &lt;/parent&gt;
+
+    &lt;groupId&gt;com.keycloak&lt;/groupId&gt;
+    &lt;artifactId&gt;ecommerce-resource-server&lt;/artifactId&gt;
+    &lt;version&gt;1.0.0&lt;/version&gt;
+    &lt;name&gt;ecommerce-resource-server&lt;/name&gt;
+
+    &lt;description&gt;
+        Production-grade Spring Boot 3.5.9 OAuth2 Resource Server for
+        Keycloak Ecommerce, secured by Keycloak 26
+    &lt;/description&gt;
+
+    &lt;properties&gt;
+        &lt;java.version&gt;21&lt;/java.version&gt;
+        &lt;springdoc.version&gt;2.8.5&lt;/springdoc.version&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+
+        &lt;!-- Web --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- JPA / MySQL --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+            &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+            &lt;scope&gt;runtime&lt;/scope&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- Security / OAuth2 Resource Server --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-oauth2-resource-server&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- Validation --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- Actuator --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- OpenAPI / Swagger UI --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+            &lt;artifactId&gt;springdoc-openapi-starter-webmvc-ui&lt;/artifactId&gt;
+            &lt;version&gt;${springdoc.version}&lt;/version&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- Lombok --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+            &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+            &lt;optional&gt;true&lt;/optional&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- Test --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-test&lt;/artifactId&gt;
+            &lt;scope&gt;test&lt;/scope&gt;
+        &lt;/dependency&gt;
+
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.security&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-security-test&lt;/artifactId&gt;
+            &lt;scope&gt;test&lt;/scope&gt;
+        &lt;/dependency&gt;
+
+    &lt;/dependencies&gt;
+
+    &lt;build&gt;
+        &lt;plugins&gt;
+
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+                &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+
+                &lt;configuration&gt;
+                    &lt;excludes&gt;
+                        &lt;exclude&gt;
+                            &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+                            &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+                        &lt;/exclude&gt;
+                    &lt;/excludes&gt;
+                &lt;/configuration&gt;
+            &lt;/plugin&gt;
+
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+                &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+
+                &lt;configuration&gt;
+                    &lt;annotationProcessorPaths&gt;
+                        &lt;path&gt;
+                            &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+                            &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+                            &lt;version&gt;${lombok.version}&lt;/version&gt;
+                        &lt;/path&gt;
+                    &lt;/annotationProcessorPaths&gt;
+                &lt;/configuration&gt;
+            &lt;/plugin&gt;
+
+        &lt;/plugins&gt;
+    &lt;/build&gt;
+
+&lt;/project&gt;</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ARCHITECTURE PLACEHOLDER                                  -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+    <span class="section-kicker">
+        04 · Architecture Diagram
+    </span>
+
+            <h2 class="mt-2 fw-bold">
+                End-to-End OAuth2 Resource Server Architecture
+            </h2>
+
+            <p class="section-intro">
+                The diagram below shows the complete security and application flow:
+                a client obtains an OAuth2 access token from Keycloak 26, sends that
+                JWT as a Bearer token to the Spring Boot Resource Server, and Spring
+                Security validates the token before allowing the request to reach the
+                controller, service, repository, and MySQL database layers.
+            </p>
+
+            <figure class="architecture-diagram-card mt-4">
+
+                <img th:src="@{/images/springboot-secured-restless-api.png}"
+                     src="/images/springboot-secured-restless-api.png"
+                     class="img-fluid architecture-diagram-image"
+                     alt="End-to-end OAuth2 Resource Server architecture showing clients, Keycloak 26, JWT access tokens, Spring Security filter chain, REST controllers, services, repositories, and MySQL">
+
+                <figcaption class="architecture-diagram-caption">
+                    <strong>Figure 1 — Spring Boot Resource Server secured by Keycloak 26.</strong>
+                    The client obtains an OAuth2 access token from Keycloak and presents
+                    it to the REST API. Spring Security validates the JWT using Keycloak's
+                    signing keys before the request reaches protected application logic.
+                </figcaption>
+
+            </figure>
+
+        </section>
+        <!-- ========================================================= -->
+        <!-- COMPONENTS                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">05 · Architectural Components</span>
+
+            <h2 class="mt-2 fw-bold">
+                The secured API is a chain of cooperating components.
+            </h2>
+
+            <div class="component-stack mt-4">
+
+                <article>
+                    <div class="component-number">01</div>
+                    <div>
+                        <h3>API Client</h3>
+                        <p>
+                            A browser application, mobile application, Postman,
+                            another backend service, or scheduled job that needs
+                            to call the ecommerce REST API.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">02</div>
+                    <div>
+                        <h3>Keycloak 26 Authorization Server</h3>
+                        <p>
+                            Authenticates users or clients, evaluates the
+                            configured client/realm policy, and issues signed
+                            OAuth2 access tokens.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">03</div>
+                    <div>
+                        <h3>OAuth2 Grant</h3>
+                        <p>
+                            The grant belongs to the calling client. A human
+                            application typically uses Authorization Code with
+                            PKCE. A machine-to-machine client typically uses
+                            Client Credentials. The resource server receives the
+                            resulting bearer token.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">04</div>
+                    <div>
+                        <h3>JWT Access Token</h3>
+                        <p>
+                            Carries security claims such as issuer, subject,
+                            expiration, audience, scopes, and Keycloak realm or
+                            client roles.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">05</div>
+                    <div>
+                        <h3>Spring Security Filter Chain</h3>
+                        <p>
+                            Intercepts the HTTP request before the controller.
+                            The bearer token is extracted, decoded, validated,
+                            converted to an authenticated principal, and checked
+                            against authorization rules.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">06</div>
+                    <div>
+                        <h3>JwtDecoder + Keycloak JWKS</h3>
+                        <p>
+                            Spring Security obtains Keycloak's public signing
+                            keys and verifies that the access token has a valid
+                            cryptographic signature and trusted issuer.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">07</div>
+                    <div>
+                        <h3>Authorities / Role Mapping</h3>
+                        <p>
+                            Token scopes and Keycloak roles are converted into
+                            Spring Security authorities that can be used by
+                            request rules and method security.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">08</div>
+                    <div>
+                        <h3>REST Controller</h3>
+                        <p>
+                            Receives the request only after the security layer
+                            has allowed it. The controller handles HTTP-level
+                            concerns and calls the service layer.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">09</div>
+                    <div>
+                        <h3>Service Layer</h3>
+                        <p>
+                            Executes business rules for ecommerce operations and
+                            keeps business logic separate from authentication
+                            infrastructure.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="component-number">10</div>
+                    <div>
+                        <h3>Repository + MySQL</h3>
+                        <p>
+                            Spring Data JPA repositories perform persistence
+                            operations against the MySQL database.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECURITY FLOW                                              -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">06 · Security Flow</span>
+
+            <h2 class="mt-2 fw-bold">
+                Follow one secured request from authentication to business data.
+            </h2>
+
+            <div class="flow-list mt-4">
+
+                <article>
+                    <span>1</span>
+                    <div>
+                        <strong>The client needs access to a protected API.</strong>
+                        <p>
+                            The caller does not send a username/password directly
+                            to the Spring Boot REST endpoint.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>2</span>
+                    <div>
+                        <strong>The client authenticates with Keycloak.</strong>
+                        <p>
+                            The exact OAuth2 grant depends on the client type and
+                            use case.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>3</span>
+                    <div>
+                        <strong>Keycloak issues a signed access token.</strong>
+                        <p>
+                            The JWT contains security claims and has a finite
+                            lifetime.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>4</span>
+                    <div>
+                        <strong>The client calls the REST API.</strong>
+                        <pre th:inline="none"><code>Authorization: Bearer &lt;access-token&gt;</code></pre>
+                    </div>
+                </article>
+
+                <article>
+                    <span>5</span>
+                    <div>
+                        <strong>Spring Security intercepts the request.</strong>
+                        <p>
+                            Bearer-token authentication occurs before the request
+                            reaches an application controller.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>6</span>
+                    <div>
+                        <strong>The JWT is cryptographically validated.</strong>
+                        <p>
+                            Signature, issuer, expiration, and configured token
+                            validation rules must succeed.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>7</span>
+                    <div>
+                        <strong>Claims become Spring Security authorities.</strong>
+                        <p>
+                            Realm/client roles can be mapped into ROLE_* or other
+                            application-specific authorities.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>8</span>
+                    <div>
+                        <strong>Authorization decides whether access is allowed.</strong>
+                        <p>
+                            Rules can be enforced at the URL level and again with
+                            method-level security.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>9</span>
+                    <div>
+                        <strong>The application executes business logic.</strong>
+                        <p>
+                            Controller → Service → Repository → MySQL.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <span>10</span>
+                    <div>
+                        <strong>The API returns an HTTP response.</strong>
+                        <p>
+                            Success, validation failures, authentication failures,
+                            and authorization failures remain separate concerns.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- GRANTS                                                     -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">07 · OAuth2 Grant Choices</span>
+
+            <h2 class="mt-2 fw-bold">
+                Different callers obtain tokens differently.
+            </h2>
+
+            <div class="row g-4 mt-3">
+
+                <div class="col-lg-6">
+                    <article class="grant-card h-100">
+                        <span>HUMAN USER</span>
+                        <h3>Authorization Code + PKCE</h3>
+                        <p>
+                            Best fit for browser/mobile user sign-in. The user is
+                            redirected to Keycloak, authenticates there, and the
+                            calling application obtains an access token.
+                        </p>
+
+                        <div class="grant-flow">
+                            User → Client → Keycloak → Access Token → REST API
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-lg-6">
+                    <article class="grant-card h-100">
+                        <span>MACHINE-TO-MACHINE</span>
+                        <h3>Client Credentials</h3>
+                        <p>
+                            Best fit for trusted backend services or scheduled
+                            workloads acting as themselves rather than as a human
+                            user.
+                        </p>
+
+                        <div class="grant-flow">
+                            Service → Keycloak → Access Token → REST API
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Do not confuse grant type with API security.</strong>
+                The Spring Boot Resource Server validates bearer access tokens in
+                the same general way regardless of whether Keycloak issued them
+                through Authorization Code + PKCE or Client Credentials.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECURITY FILTER CHAIN PREVIEW                              -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">08 · Spring Security Processing Preview</span>
+
+            <h2 class="mt-2 fw-bold">
+                What happens before a controller method runs?
+            </h2>
+
+            <div class="security-pipeline mt-4">
+                <div>HTTP Request</div>
+                <span>→</span>
+                <div>Bearer Token Extraction</div>
+                <span>→</span>
+                <div>JwtDecoder</div>
+                <span>→</span>
+                <div>Claims / Authorities</div>
+                <span>→</span>
+                <div>Authorization</div>
+                <span>→</span>
+                <div>Controller</div>
+            </div>
+
+            <p class="text-secondary mt-3 mb-0">
+                Later episodes will drill into the actual
+                <code>SecurityFilterChain</code>, JWT converter, role mapping,
+                401/403 behavior, and method security configuration.
+            </p>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HTTP RESULTS                                               -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">09 · Expected HTTP Outcomes</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication and authorization failures mean different things.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table episode-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Situation</th>
+                        <th>Typical Result</th>
+                        <th>Meaning</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>No bearer token</td>
+                        <td><span class="status-code">401</span></td>
+                        <td>The request is not authenticated.</td>
+                    </tr>
+                    <tr>
+                        <td>Invalid / expired token</td>
+                        <td><span class="status-code">401</span></td>
+                        <td>Authentication failed.</td>
+                    </tr>
+                    <tr>
+                        <td>Valid token, insufficient authority</td>
+                        <td><span class="status-code status-403">403</span></td>
+                        <td>The caller is authenticated but not authorized.</td>
+                    </tr>
+                    <tr>
+                        <td>Valid token and required authority</td>
+                        <td><span class="status-code status-200">2xx</span></td>
+                        <td>The request is allowed to reach application logic.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- EPISODE TAKEAWAY                                           -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+
+                <span class="section-kicker">
+                    Episode 01 Takeaway
+                </span>
+
+                <h2 class="mt-2 fw-bold">
+                    Keycloak owns identity and token issuance; Spring Security
+                    owns API-side token validation and authorization.
+                </h2>
+
+                <p class="mb-0">
+                    That separation is the foundation for the rest of this
+                    series. The next episodes can now drill into project setup,
+                    Keycloak realm/client configuration, Resource Server
+                    configuration, JWT validation, roles, endpoint security,
+                    testing, and production hardening without losing the
+                    end-to-end architectural context.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

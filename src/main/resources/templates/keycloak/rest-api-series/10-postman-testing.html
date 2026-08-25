@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 10 - Postman &amp; Token Testing | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-10-postman-testing.css}">
+</head>
+
+<body class="postman-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="pm-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 10 · POSTMAN &amp; TOKEN TESTING
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Exercise the Complete Keycloak + Spring Security API from Postman
+                    </h1>
+
+                    <p class="lead mt-3">
+                        Import one collection, obtain Keycloak access tokens,
+                        automatically save them into collection variables, test
+                        public catalog endpoints, execute CUSTOMER workflows, and
+                        exercise ADMIN operations against the real ecommerce API
+                        running on port 8093.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Postman Collection v2.1</span>
+                        <span class="tech-chip">Client Credentials</span>
+                        <span class="tech-chip">Password Grant (Lab)</span>
+                        <span class="tech-chip">Bearer JWT</span>
+                        <span class="tech-chip">CUSTOMER</span>
+                        <span class="tech-chip">ADMIN</span>
+                        <span class="tech-chip">Negative Testing</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="hero-label">COLLECTION FLOW</span>
+                        <div class="hero-contract mt-3">
+                            <div>Import Collection</div>
+                            <span>↓</span>
+                            <div>Get Tokens</div>
+                            <span>↓</span>
+                            <div>Run API Requests</div>
+                            <span>↓</span>
+                            <div>Verify 2xx / 401 / 403</div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · What This Collection Tests</span>
+            <h2 class="mt-2 fw-bold">
+                The collection is organized around security personas and API capabilities.
+            </h2>
+
+            <div class="folder-grid mt-4">
+                <article>
+                    <span>AUTH</span>
+                    <h3>Obtain Tokens</h3>
+                    <p>Client Credentials token + user token for the local lab.</p>
+                </article>
+                <article>
+                    <span>PUBLIC</span>
+                    <h3>Catalog</h3>
+                    <p>Anonymous GET access to products and categories.</p>
+                </article>
+                <article>
+                    <span>CUSTOMER</span>
+                    <h3>Shopper Workflows</h3>
+                    <p>Profile, cart, checkout, and order operations using <code>userToken</code>.</p>
+                </article>
+                <article>
+                    <span>ADMIN</span>
+                    <h3>Administrative Workflows</h3>
+                    <p>Catalog mutation, customer listing, order status, and shipment operations using <code>adminToken</code>.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · Collection Variables</span>
+            <h2 class="mt-2 fw-bold">
+                Five variables make the same requests reusable.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table pm-table align-middle">
+                    <thead>
+                    <tr><th>Variable</th><th>Value</th><th>Purpose</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><code>baseUrl</code></td><td><code>http://localhost:8093</code></td><td>Spring Boot ecommerce Resource Server.</td></tr>
+                    <tr><td><code>keycloakUrl</code></td><td><code>http://localhost:8080</code></td><td>Keycloak server base URL.</td></tr>
+                    <tr><td><code>realm</code></td><td><code>keycloak-ecommerce</code></td><td>Realm used for OAuth2 token requests.</td></tr>
+                    <tr><td><code>adminToken</code></td><td>Initially empty</td><td>Automatically populated from the service-client token response.</td></tr>
+                    <tr><td><code>userToken</code></td><td>Initially empty</td><td>Automatically populated from Alice's user-token response.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · Import Into Postman</span>
+            <h2 class="mt-2 fw-bold">
+                Import the collection JSON, then verify its variables.
+            </h2>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><p>Open Postman.</p></article>
+                <article><span>2</span><p>Choose <strong>Import</strong>.</p></article>
+                <article><span>3</span><p>Select <code>keycloak-ecommerce-resource-server.postman_collection.json</code>.</p></article>
+                <article><span>4</span><p>Open the imported collection and inspect its <strong>Variables</strong> tab.</p></article>
+                <article><span>5</span><p>Confirm <code>baseUrl</code>, <code>keycloakUrl</code>, and <code>realm</code> match the local runtime.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · Token 1 — Client Credentials</span>
+            <h2 class="mt-2 fw-bold">
+                Obtain a machine-to-machine access token from Keycloak.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">POST token request</div>
+                <pre th:inline="none"><code>POST {{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+client_id=keycloak-ecommerce-service
+client_secret=keycloak-ecommerce-service-secret</code></pre>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Postman test script</div>
+                <pre th:inline="none"><code>const json = pm.response.json();
+pm.collectionVariables.set('adminToken', json.access_token);</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                The script takes the <code>access_token</code> returned by Keycloak
+                and writes it into the collection-level <code>adminToken</code>
+                variable, so subsequent requests can use
+                <code>Bearer {{adminToken}}</code>.
+            </p>
+
+            <div class="warning-note mt-4">
+                <strong>Authorization prerequisite:</strong>
+                naming the variable <code>adminToken</code> does not itself grant
+                ADMIN privileges. The service account behind
+                <code>keycloak-ecommerce-service</code> must actually receive the
+                Keycloak role(s) required by the Spring Security policy if you expect
+                this token to call ADMIN-only endpoints.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · Token 2 — User Token</span>
+            <h2 class="mt-2 fw-bold">
+                Obtain Alice Nguyen's CUSTOMER token for development testing.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">POST user token request</div>
+                <pre th:inline="none"><code>POST {{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+client_id=keycloak-ecommerce-webapp
+username=alice.nguyen
+password=CustomerPass1!</code></pre>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Postman test script</div>
+                <pre th:inline="none"><code>const json = pm.response.json();
+pm.collectionVariables.set('userToken', json.access_token);</code></pre>
+            </div>
+
+            <div class="warning-note mt-4">
+                <strong>Lab-only shortcut:</strong>
+                this collection uses the Password Grant because
+                <code>directAccessGrantsEnabled=true</code> was enabled for the
+                local web client. The user-facing architecture for a modern
+                browser/mobile client remains Authorization Code + PKCE.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · Public Catalog Tests</span>
+            <h2 class="mt-2 fw-bold">
+                Prove that read-only catalog browsing works without a Bearer token.
+            </h2>
+
+            <div class="request-grid mt-4">
+                <article>
+                    <span>GET</span>
+                    <strong>Search Products</strong>
+                    <code>{{baseUrl}}/api/v1/products?name=NovaBook</code>
+                </article>
+                <article>
+                    <span>GET</span>
+                    <strong>Get Product by SKU</strong>
+                    <code>{{baseUrl}}/api/v1/products/sku/LAP-NB14-BLK</code>
+                </article>
+                <article>
+                    <span>GET</span>
+                    <strong>List Categories</strong>
+                    <code>{{baseUrl}}/api/v1/categories</code>
+                </article>
+            </div>
+
+            <div class="important-note mt-4">
+                These calls validate the real <code>SecurityFilterChain</code>
+                rule that permits GET access to products, categories, and tags.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · CUSTOMER Workflow</span>
+            <h2 class="mt-2 fw-bold">
+                Reuse <code>userToken</code> across the authenticated shopper journey.
+            </h2>
+
+            <div class="workflow mt-4">
+                <article><span>1</span><strong>Who Am I</strong><small>GET /api/v1/customers/me</small></article>
+                <div>→</div>
+                <article><span>2</span><strong>My Cart</strong><small>GET /api/v1/carts/me</small></article>
+                <div>→</div>
+                <article><span>3</span><strong>Add Cart Item</strong><small>POST /api/v1/carts/me/items</small></article>
+                <div>→</div>
+                <article><span>4</span><strong>Checkout</strong><small>POST /api/v1/checkouts/me</small></article>
+                <div>→</div>
+                <article><span>5</span><strong>My Orders</strong><small>GET /api/v1/orders/me</small></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · Checkout Payload</span>
+            <h2 class="mt-2 fw-bold">
+                The collection exercises a state-changing authenticated operation.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Checkout request</div>
+                <pre th:inline="none"><code>POST {{baseUrl}}/api/v1/checkouts/me
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "billingAddressId": 2,
+  "shippingAddressId": 1,
+  "paymentMethod": "CARD",
+  "idempotencyKey": "postman-demo-0001"
+}</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                This is a useful test because it combines authentication,
+                CUSTOMER authorization, JSON request processing, business logic,
+                database work, and idempotency semantics in one operation.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · ADMIN Workflow</span>
+            <h2 class="mt-2 fw-bold">
+                Exercise administrative catalog and fulfillment operations.
+            </h2>
+
+            <div class="request-grid mt-4">
+                <article>
+                    <span>POST</span>
+                    <strong>Create Product</strong>
+                    <code>/api/v1/products</code>
+                </article>
+                <article>
+                    <span>GET</span>
+                    <strong>List All Customers</strong>
+                    <code>/api/v1/customers</code>
+                </article>
+                <article>
+                    <span>PATCH</span>
+                    <strong>Transition Order Status</strong>
+                    <code>/api/v1/orders/3/status?status=CONFIRMED</code>
+                </article>
+                <article>
+                    <span>POST</span>
+                    <strong>Create Shipment</strong>
+                    <code>/api/v1/orders/2/shipments</code>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · What the Authorization Header Looks Like</span>
+            <h2 class="mt-2 fw-bold">
+                Postman substitutes the collection variable at runtime.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Configured in the collection</div>
+                <pre th:inline="none"><code>Authorization: Bearer {{userToken}}</code></pre>
+            </div>
+
+            <div class="code-panel mt-3">
+                <div class="code-panel-title">What Spring Boot actually receives</div>
+                <pre th:inline="none"><code>Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · Recommended Run Order</span>
+            <h2 class="mt-2 fw-bold">
+                Token requests must run before protected folders.
+            </h2>
+
+            <div class="run-order mt-4">
+                <article><span>01</span><strong>Get Admin Token</strong></article>
+                <div>→</div>
+                <article><span>02</span><strong>Get User Token</strong></article>
+                <div>→</div>
+                <article><span>03</span><strong>Catalog (public)</strong></article>
+                <div>→</div>
+                <article><span>04</span><strong>Customer</strong></article>
+                <div>→</div>
+                <article><span>05</span><strong>Admin</strong></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · Negative Security Tests</span>
+            <h2 class="mt-2 fw-bold">
+                A security test suite is incomplete if it proves only success.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table pm-table align-middle">
+                    <thead>
+                    <tr><th>Test</th><th>Expected Result</th><th>What It Proves</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td>Protected CUSTOMER endpoint with no token</td><td><span class="status-pill fail">401</span></td><td>Authentication is required.</td></tr>
+                    <tr><td>ADMIN mutation using CUSTOMER token</td><td><span class="status-pill deny">403</span></td><td>Role authorization is enforced.</td></tr>
+                    <tr><td>Expired token</td><td><span class="status-pill fail">401</span></td><td>JWT lifetime is enforced.</td></tr>
+                    <tr><td>Malformed Bearer token</td><td><span class="status-pill fail">401</span></td><td>JWT parsing/signature path rejects invalid input.</td></tr>
+                    <tr><td>Public catalog GET with no token</td><td><span class="status-pill pass">2xx</span></td><td>Public-read policy is working.</td></tr>
+                    <tr><td>ADMIN mutation using valid ADMIN authority</td><td><span class="status-pill pass">2xx</span></td><td>Authorized admin operation succeeds.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · Inspect the JWT</span>
+            <h2 class="mt-2 fw-bold">
+                Token testing should include claim inspection.
+            </h2>
+
+            <div class="claim-grid mt-4">
+                <div><span>iss</span><strong>Trusted Keycloak realm issuer</strong></div>
+                <div><span>sub</span><strong>Caller identity / service account subject</strong></div>
+                <div><span>aud</span><strong>keycloak-ecommerce-api</strong></div>
+                <div><span>exp</span><strong>Token expiration time</strong></div>
+                <div><span>realm_access.roles</span><strong>Realm roles</strong></div>
+                <div><span>resource_access</span><strong>Client-specific roles</strong></div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · Complete Postman Collection</span>
+            <h2 class="mt-2 fw-bold">
+                The full collection is reproducible project configuration.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">keycloak-ecommerce-resource-server.postman_collection.json</div>
+                <pre th:inline="none"><code>{
+  "info": {
+    "name": "Keycloak Ecommerce Resource Server",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8093"
+    },
+    {
+      "key": "keycloakUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "realm",
+      "value": "keycloak-ecommerce"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Get Admin Token (Client Credentials)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "keycloak-ecommerce-service"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "keycloak-ecommerce-service-secret"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', json.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User Token (Password Grant - alice.nguyen)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "keycloak-ecommerce-webapp"
+                },
+                {
+                  "key": "username",
+                  "value": "alice.nguyen"
+                },
+                {
+                  "key": "password",
+                  "value": "CustomerPass1!"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('userToken', json.access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Catalog (public)",
+      "item": [
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?name=NovaBook"
+          }
+        },
+        {
+          "name": "Get Product by SKU",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/sku/LAP-NB14-BLK"
+          }
+        },
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/categories"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer (userToken)",
+      "item": [
+        {
+          "name": "Who Am I",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/customers/me"
+          }
+        },
+        {
+          "name": "My Cart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/carts/me"
+          }
+        },
+        {
+          "name": "Add Cart Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/carts/me/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\": 3, \"quantity\": 1}"
+            }
+          }
+        },
+        {
+          "name": "Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/checkouts/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"billingAddressId\": 2, \"shippingAddressId\": 1, \"paymentMethod\": \"CARD\", \"idempotencyKey\": \"postman-demo-0001\"}"
+            }
+          }
+        },
+        {
+          "name": "My Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/orders/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (adminToken)",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"categoryId\": 5, \"sku\": \"AUD-EARBUD-01\", \"name\": \"AeroSound True Wireless Earbuds\", \"price\": 79.99, \"currencyCode\": \"USD\", \"stockQuantity\": 150, \"tagIds\": [2]}"
+            }
+          }
+        },
+        {
+          "name": "List All Customers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/customers"
+          }
+        },
+        {
+          "name": "Transition Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/orders/3/status?status=CONFIRMED"
+          }
+        },
+        {
+          "name": "Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/orders/2/shipments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"addressId\": 1, \"carrier\": \"UPS\", \"trackingNumber\": \"1Z9999UP00300\"}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">15 · Production Hygiene</span>
+            <h2 class="mt-2 fw-bold">
+                Treat the collection as a lab/testing artifact, not a secrets store.
+            </h2>
+
+            <div class="check-grid mt-4">
+                <div>✓ Do not commit production client secrets</div>
+                <div>✓ Do not commit reusable production passwords</div>
+                <div>✓ Prefer environment/secret-variable mechanisms</div>
+                <div>✓ Keep test users isolated from production identities</div>
+                <div>✓ Replace Password Grant with approved modern user flows</div>
+                <div>✓ Add automated assertions for expected status codes and claims</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <div class="takeaway-card">
+                <span class="section-kicker">Episode 10 Takeaway</span>
+                <h2 class="mt-2 fw-bold">
+                    Postman turns the IAM architecture into an executable security test.
+                </h2>
+                <p class="mb-0">
+                    The collection proves more than API functionality. It validates
+                    Keycloak token issuance, Bearer-token propagation, public vs.
+                    protected endpoint policy, CUSTOMER authorization, ADMIN
+                    authorization, and negative 401/403 behavior against the real
+                    Spring Boot Resource Server.
+                </p>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

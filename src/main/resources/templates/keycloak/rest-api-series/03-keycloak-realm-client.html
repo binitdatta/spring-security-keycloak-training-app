@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 03 - Keycloak Realm &amp; Client | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-03-realm-client.css}">
+</head>
+
+<body class="realm-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="realm-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 03 · KEYCLOAK 26 REALM &amp; CLIENT CONFIGURATION
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Build the IAM Foundation for the Ecommerce Resource Server
+                    </h1>
+
+                    <p class="lead mt-3">
+                        Create a complete Keycloak realm from JSON, understand
+                        exactly what every major section controls, and learn two
+                        repeatable import methods: the Keycloak Admin Console and
+                        the <code>kcadm.sh</code> Admin CLI.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">OIDC</span>
+                        <span class="tech-chip">OAuth2</span>
+                        <span class="tech-chip">PKCE S256</span>
+                        <span class="tech-chip">Client Credentials</span>
+                        <span class="tech-chip">Realm Roles</span>
+                        <span class="tech-chip">Audience Mapper</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="small text-uppercase fw-bold">Lab Result</span>
+                        <h2 class="h4 fw-bold mt-2">One import creates the IAM model.</h2>
+                        <div class="mini-stack mt-3">
+                            <div>Realm</div>
+                            <span>+</span>
+                            <div>Roles</div>
+                            <span>+</span>
+                            <div>Client Scope</div>
+                            <span>+</span>
+                            <div>3 Clients</div>
+                            <span>+</span>
+                            <div>Users</div>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · Purpose</span>
+            <h2 class="mt-2 fw-bold">Why define the realm as code?</h2>
+
+            <p class="section-intro">
+                Clicking through the Admin Console is useful for learning, but a
+                repeatable project needs a reproducible IAM configuration.
+                <code>keycloak-ecommerce-realm.json</code> captures the realm
+                policy, roles, client scope, clients, test users, and development
+                credentials required by this lab.
+            </p>
+
+            <div class="important-note mt-4">
+                <strong>Training rule:</strong>
+                the JSON below contains intentionally simple development
+                passwords and a development client secret. Treat them as lab
+                data only. Production secrets must come from an approved secrets
+                manager or deployment-time secret mechanism and must not be
+                committed as plaintext.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · Realm JSON at a Glance</span>
+            <h2 class="mt-2 fw-bold">The file is a full Keycloak RealmRepresentation.</h2>
+
+            <div class="realm-map mt-4">
+                <article>
+                    <span>REALM</span>
+                    <strong>keycloak-ecommerce</strong>
+                    <small>Global IAM boundary and policies</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>ROLES</span>
+                    <strong>ADMIN · CUSTOMER · MANAGER</strong>
+                    <small>Business authorization vocabulary</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>CLIENT SCOPE</span>
+                    <strong>ecommerce-audience</strong>
+                    <small>Adds API audience to access tokens</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>CLIENTS</span>
+                    <strong>API · Service · Web/Mobile</strong>
+                    <small>Three distinct OAuth/OIDC responsibilities</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>USERS</span>
+                    <strong>Admin + Customers</strong>
+                    <small>Local lab identities and roles</small>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · Realm-Level Settings</span>
+            <h2 class="mt-2 fw-bold">The top of the JSON establishes the realm security baseline.</h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table realm-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>JSON property</th>
+                        <th>Value</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><code>realm</code></td><td>keycloak-ecommerce</td><td>Unique realm name and issuer namespace.</td></tr>
+                    <tr><td><code>enabled</code></td><td>true</td><td>Makes the realm available for authentication and token issuance.</td></tr>
+                    <tr><td><code>displayName</code></td><td>Keycloak Ecommerce</td><td>Human-friendly name shown in realm-aware UI.</td></tr>
+                    <tr><td><code>sslRequired</code></td><td>external</td><td>Requires HTTPS for external traffic while still allowing local development behavior.</td></tr>
+                    <tr><td><code>registrationAllowed</code></td><td>false</td><td>Disables anonymous self-registration.</td></tr>
+                    <tr><td><code>loginWithEmailAllowed</code></td><td>true</td><td>Allows users to authenticate with username or email.</td></tr>
+                    <tr><td><code>duplicateEmailsAllowed</code></td><td>false</td><td>Enforces email uniqueness within the realm.</td></tr>
+                    <tr><td><code>resetPasswordAllowed</code></td><td>true</td><td>Enables the password-reset capability.</td></tr>
+                    <tr><td><code>editUsernameAllowed</code></td><td>false</td><td>Keeps usernames stable after provisioning.</td></tr>
+                    <tr><td><code>bruteForceProtected</code></td><td>true</td><td>Enables Keycloak brute-force detection/protection.</td></tr>
+                    <tr><td><code>accessTokenLifespan</code></td><td>900 seconds</td><td>Access tokens live for 15 minutes.</td></tr>
+                    <tr><td><code>ssoSessionIdleTimeout</code></td><td>1800 seconds</td><td>SSO session expires after 30 minutes of inactivity.</td></tr>
+                    <tr><td><code>ssoSessionMaxLifespan</code></td><td>36000 seconds</td><td>Absolute SSO session maximum of 10 hours.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · Realm Roles</span>
+            <h2 class="mt-2 fw-bold">Realm roles express business authorization concepts.</h2>
+
+            <div class="row g-4 mt-3">
+                <div class="col-md-4">
+                    <article class="role-card role-admin h-100">
+                        <span>ADMIN</span>
+                        <h3>Administrative operations</h3>
+                        <p>Full administrative access to catalog and order operations.</p>
+                    </article>
+                </div>
+                <div class="col-md-4">
+                    <article class="role-card role-customer h-100">
+                        <span>CUSTOMER</span>
+                        <h3>Shopper access</h3>
+                        <p>Own cart, own orders, and own checkout operations.</p>
+                    </article>
+                </div>
+                <div class="col-md-4">
+                    <article class="role-card role-manager h-100">
+                        <span>MANAGER</span>
+                        <h3>Cross-order reporting</h3>
+                        <p>Reserved for broader reporting and fulfillment visibility.</p>
+                    </article>
+                </div>
+            </div>
+
+            <div class="important-note mt-4">
+                These realm roles can later be converted by Spring Security into
+                application authorities such as <code>ROLE_ADMIN</code> and
+                <code>ROLE_CUSTOMER</code>.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · Audience Client Scope</span>
+            <h2 class="mt-2 fw-bold">Make the access token explicitly target the ecommerce API.</h2>
+
+            <div class="audience-card mt-4">
+                <div>
+                    <span class="eyebrow">CLIENT SCOPE</span>
+                    <h3>ecommerce-audience</h3>
+                </div>
+                <div class="audience-flow">
+                    <div>Issued Access Token</div>
+                    <span>→</span>
+                    <div><code>aud</code></div>
+                    <span>→</span>
+                    <div>keycloak-ecommerce-api</div>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                The <code>oidc-audience-mapper</code> adds
+                <code>keycloak-ecommerce-api</code> to the access-token audience.
+                This gives the resource server a concrete token-targeting signal
+                instead of accepting a token that was intended only for some
+                unrelated client.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · Client 1 — Resource Server</span>
+            <h2 class="mt-2 fw-bold"><code>keycloak-ecommerce-api</code></h2>
+
+            <div class="client-card mt-4">
+                <div class="client-heading">
+                    <span class="client-type">BEARER-ONLY / RESOURCE SERVER</span>
+                    <strong>Represents the Spring Boot API</strong>
+                </div>
+                <div class="client-grid">
+                    <div><span>publicClient</span><strong>false</strong></div>
+                    <div><span>bearerOnly</span><strong>true</strong></div>
+                    <div><span>standardFlowEnabled</span><strong>false</strong></div>
+                    <div><span>directAccessGrantsEnabled</span><strong>false</strong></div>
+                    <div><span>serviceAccountsEnabled</span><strong>false</strong></div>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                This client is not the party asking Keycloak for a token. It
+                identifies the protected API and serves as the audience target
+                for tokens issued to legitimate callers.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · Client 2 — Machine-to-Machine</span>
+            <h2 class="mt-2 fw-bold"><code>keycloak-ecommerce-service</code></h2>
+
+            <div class="client-card client-service mt-4">
+                <div class="client-heading">
+                    <span class="client-type">CONFIDENTIAL SERVICE CLIENT</span>
+                    <strong>OAuth2 Client Credentials</strong>
+                </div>
+
+                <div class="client-grid">
+                    <div><span>publicClient</span><strong>false</strong></div>
+                    <div><span>serviceAccountsEnabled</span><strong>true</strong></div>
+                    <div><span>standardFlowEnabled</span><strong>false</strong></div>
+                    <div><span>directAccessGrantsEnabled</span><strong>false</strong></div>
+                    <div><span>audience</span><strong>keycloak-ecommerce-api</strong></div>
+                </div>
+            </div>
+
+            <div class="simple-flow mt-4">
+                <div>Trusted Backend Service</div>
+                <span>→</span>
+                <div>Client ID + Secret</div>
+                <span>→</span>
+                <div>Keycloak Token Endpoint</div>
+                <span>→</span>
+                <div>Service Access Token</div>
+                <span>→</span>
+                <div>Ecommerce REST API</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · Client 3 — Web / Mobile</span>
+            <h2 class="mt-2 fw-bold"><code>keycloak-ecommerce-webapp</code></h2>
+
+            <div class="client-card client-web mt-4">
+                <div class="client-heading">
+                    <span class="client-type">PUBLIC CLIENT</span>
+                    <strong>Authorization Code + PKCE (S256)</strong>
+                </div>
+
+                <div class="client-grid">
+                    <div><span>publicClient</span><strong>true</strong></div>
+                    <div><span>standardFlowEnabled</span><strong>true</strong></div>
+                    <div><span>implicitFlowEnabled</span><strong>false</strong></div>
+                    <div><span>PKCE</span><strong>S256</strong></div>
+                    <div><span>serviceAccountsEnabled</span><strong>false</strong></div>
+                </div>
+            </div>
+
+            <div class="simple-flow mt-4">
+                <div>Browser / Mobile</div>
+                <span>→</span>
+                <div>Authorization Request + code_challenge</div>
+                <span>→</span>
+                <div>Keycloak Login</div>
+                <span>→</span>
+                <div>Authorization Code</div>
+                <span>→</span>
+                <div>Token Exchange + code_verifier</div>
+            </div>
+
+            <div class="warning-note mt-4">
+                <strong>Development-only setting:</strong>
+                this JSON also enables <code>directAccessGrantsEnabled=true</code>
+                so Postman/curl can obtain a user token quickly during the lab.
+                Direct Access Grants correspond to the Resource Owner Password
+                Credentials pattern and should not be the design choice for a
+                modern production user-facing client.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · Redirect URIs &amp; Web Origins</span>
+            <h2 class="mt-2 fw-bold">Restrict where the public client may return after authentication.</h2>
+
+            <div class="row g-4 mt-3">
+                <div class="col-lg-6">
+                    <article class="code-card h-100">
+                        <span>REDIRECT URIS</span>
+                        <pre th:inline="none"><code>http://localhost:8090/*
+http://localhost:3000/*
+http://localhost:8093/*</code></pre>
+                        <p>Keycloak may redirect the browser only to allowed callback locations.</p>
+                    </article>
+                </div>
+                <div class="col-lg-6">
+                    <article class="code-card h-100">
+                        <span>WEB ORIGINS</span>
+                        <pre th:inline="none"><code>http://localhost:8090
+http://localhost:3000
+http://localhost:8093</code></pre>
+                        <p>Controls browser-origin/CORS behavior for the client.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · Users &amp; Role Assignments</span>
+            <h2 class="mt-2 fw-bold">Seed identities make authorization behavior immediately testable.</h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table realm-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><code>admin.user</code></td><td><span class="role-pill admin">ADMIN</span></td><td>Administrative API testing.</td></tr>
+                    <tr><td><code>alice.nguyen</code></td><td><span class="role-pill customer">CUSTOMER</span></td><td>Normal shopper scenario.</td></tr>
+                    <tr><td><code>brian.oconnor</code></td><td><span class="role-pill customer">CUSTOMER</span></td><td>Second independent customer.</td></tr>
+                    <tr><td><code>carla.mendes</code></td><td><span class="role-pill customer">CUSTOMER</span></td><td>Additional ownership/data-isolation testing.</td></tr>
+                    <tr><td><code>devon.patel</code></td><td><span class="role-pill customer">CUSTOMER</span></td><td>Maps to a suspended customer record for negative testing.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · Complete Realm JSON</span>
+            <h2 class="mt-2 fw-bold">Use one file to reproduce the complete lab IAM model.</h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">keycloak-ecommerce-realm.json</div>
+                <pre th:inline="none"><code>{
+  "realm": "keycloak-ecommerce",
+  "enabled": true,
+  "displayName": "Keycloak Ecommerce",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Full administrative access to the ecommerce catalog and order operations"
+      },
+      {
+        "name": "CUSTOMER",
+        "description": "Authenticated shopper: own cart, own orders, own checkout"
+      },
+      {
+        "name": "MANAGER",
+        "description": "Read/report access across orders and fulfillment (reserved for future use)"
+      }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "ecommerce-audience",
+      "description": "Adds the keycloak-ecommerce-api client as an audience on issued access tokens",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "ecommerce-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "keycloak-ecommerce-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "keycloak-ecommerce-api",
+      "name": "Keycloak Ecommerce Resource Server",
+      "description": "Represents the Spring Boot resource server itself; used only as an audience target, not a token requestor.",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "enabled": true
+    },
+    {
+      "clientId": "keycloak-ecommerce-service",
+      "name": "Keycloak Ecommerce Service Client (machine-to-machine)",
+      "description": "Confidential client for OAuth2 Client Credentials grant — used from Postman/curl and from trusted backend services.",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "secret": "keycloak-ecommerce-service-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "enabled": true,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email",
+        "ecommerce-audience"
+      ]
+    },
+    {
+      "clientId": "keycloak-ecommerce-webapp",
+      "name": "Keycloak Ecommerce Web/Mobile Client",
+      "description": "Public client for user-facing login: Authorization Code + PKCE. Direct Access Grants are enabled only for local development testing.",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "bearerOnly": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8090/*",
+        "http://localhost:3000/*",
+        "http://localhost:8093/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8090",
+        "http://localhost:3000",
+        "http://localhost:8093"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "enabled": true,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email",
+        "ecommerce-audience"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin.user",
+      "email": "admin.user@keycloak-ecommerce.example",
+      "firstName": "Ava",
+      "lastName": "Administrator",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "AdminPass1!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    },
+    {
+      "username": "alice.nguyen",
+      "email": "alice.nguyen@example.com",
+      "firstName": "Alice",
+      "lastName": "Nguyen",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CustomerPass1!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CUSTOMER"
+      ]
+    },
+    {
+      "username": "brian.oconnor",
+      "email": "brian.oconnor@example.com",
+      "firstName": "Brian",
+      "lastName": "O'Connor",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CustomerPass1!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CUSTOMER"
+      ]
+    },
+    {
+      "username": "carla.mendes",
+      "email": "carla.mendes@example.com",
+      "firstName": "Carla",
+      "lastName": "Mendes",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CustomerPass1!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CUSTOMER"
+      ]
+    },
+    {
+      "username": "devon.patel",
+      "email": "devon.patel@example.com",
+      "firstName": "Devon",
+      "lastName": "Patel",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CustomerPass1!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CUSTOMER"
+      ],
+      "attributes": {
+        "note": [
+          "Maps to customers.status = SUSPENDED in seed-data.sql for testing suspended-account handling"
+        ]
+      }
+    }
+  ]
+}
+</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · Import Using the Keycloak Admin Console</span>
+            <h2 class="mt-2 fw-bold">Create the realm through the UI.</h2>
+
+            <div class="ui-flow mt-4">
+                <div>Realm Selector</div><span>→</span>
+                <div>Create realm</div><span>→</span>
+                <div>Resource file</div><span>→</span>
+                <div>Browse JSON</div><span>→</span>
+                <div>Create</div>
+            </div>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><div><strong>Sign in to the Keycloak Admin Console.</strong><p>Use an administrator in the <code>master</code> realm.</p></div></article>
+                <article><span>2</span><div><strong>Open the realm selector.</strong><p>Use the realm selector at the upper-left of the Admin Console.</p></div></article>
+                <article><span>3</span><div><strong>Select Create realm.</strong><p>This starts creation of a new realm rather than a partial import into an existing realm.</p></div></article>
+                <article><span>4</span><div><strong>Use Resource file → Browse.</strong><p>Select <code>keycloak-ecommerce-realm.json</code>.</p></div></article>
+                <article><span>5</span><div><strong>Verify the realm name.</strong><p>The JSON supplies <code>keycloak-ecommerce</code>.</p></div></article>
+                <article><span>6</span><div><strong>Click Create.</strong><p>Keycloak creates the realm and resources represented in the JSON.</p></div></article>
+                <article><span>7</span><div><strong>Validate the imported model.</strong><p>Inspect Realm settings, Realm roles, Client scopes, Clients, and Users.</p></div></article>
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Existing realm?</strong>
+                For incremental import into an already-created realm, Keycloak
+                also provides <em>Realm settings → Action → Partial import</em>,
+                where duplicate resources can be failed, skipped, or overwritten.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · Import Using kcadm.sh</span>
+            <h2 class="mt-2 fw-bold">Automate the same realm creation through the Admin CLI.</h2>
+
+            <p class="section-intro">
+                <code>kcadm.sh</code> talks to the Keycloak Admin REST API. First
+                authenticate the CLI against the <code>master</code> realm, then
+                post the realm representation to the <code>realms</code>
+                collection.
+            </p>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Create the realm from the JSON file</div>
+                <pre th:inline="none"><code>KC_HOME="/Users/binitdatta/KeyCloak_Home/keycloak-26.7.1"
+KC_SERVER="http://localhost:8080"
+REALM_FILE="$HOME/Downloads/keycloak-ecommerce-realm.json"
+
+cd "$KC_HOME/bin"
+
+./kcadm.sh config credentials \
+  --server "$KC_SERVER" \
+  --realm master \
+  --user admin
+
+./kcadm.sh create realms \
+  -f "$REALM_FILE"
+
+./kcadm.sh get realms/keycloak-ecommerce \
+  --fields realm,enabled,displayName,accessTokenLifespan
+
+./kcadm.sh get roles \
+  -r keycloak-ecommerce \
+  --fields name,description
+
+./kcadm.sh get clients \
+  -r keycloak-ecommerce \
+  --fields clientId,name,publicClient,bearerOnly,serviceAccountsEnabled
+
+./kcadm.sh get users \
+  -r keycloak-ecommerce \
+  --fields username,email,enabled</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Why <code>create realms -f</code>?</strong>
+                The JSON describes a brand-new realm. The Admin CLI sends the
+                representation to the realm-creation endpoint. The realm name
+                must be unique, so rerunning the command against an existing
+                <code>keycloak-ecommerce</code> realm will not behave like a
+                merge operation.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · Useful kcadm.sh Verification Commands</span>
+            <h2 class="mt-2 fw-bold">Do not assume import success—query the resulting IAM model.</h2>
+
+            <div class="command-grid mt-4">
+                <article>
+                    <span>REALM</span>
+                    <pre th:inline="none"><code>./kcadm.sh get realms/keycloak-ecommerce</code></pre>
+                </article>
+                <article>
+                    <span>ROLES</span>
+                    <pre th:inline="none"><code>./kcadm.sh get roles -r keycloak-ecommerce</code></pre>
+                </article>
+                <article>
+                    <span>CLIENTS</span>
+                    <pre th:inline="none"><code>./kcadm.sh get clients -r keycloak-ecommerce</code></pre>
+                </article>
+                <article>
+                    <span>USERS</span>
+                    <pre th:inline="none"><code>./kcadm.sh get users -r keycloak-ecommerce</code></pre>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">15 · UI Import vs. kcadm.sh</span>
+            <h2 class="mt-2 fw-bold">Use the UI to learn; use automation for repeatability.</h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table realm-table align-middle">
+                    <thead>
+                    <tr><th>Concern</th><th>Admin Console</th><th>kcadm.sh</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td>Best use</td><td>Learning, visual inspection, one-off local setup</td><td>Automation, scripts, CI/CD, repeatable environments</td></tr>
+                    <tr><td>New realm</td><td>Create realm → Resource file</td><td><code>create realms -f file.json</code></td></tr>
+                    <tr><td>Existing realm</td><td>Partial import</td><td>Use targeted Admin API operations / partialImport when appropriate</td></tr>
+                    <tr><td>Auditability</td><td>Manual action</td><td>Script can be version-controlled and reviewed</td></tr>
+                    <tr><td>Scale</td><td>Low</td><td>High</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">16 · What to Verify After Import</span>
+            <h2 class="mt-2 fw-bold">The realm is ready only when its security relationships are correct.</h2>
+
+            <div class="check-grid mt-4">
+                <div>✓ Realm <code>keycloak-ecommerce</code> is enabled</div>
+                <div>✓ ADMIN, CUSTOMER, MANAGER realm roles exist</div>
+                <div>✓ <code>ecommerce-audience</code> client scope exists</div>
+                <div>✓ Audience mapper targets <code>keycloak-ecommerce-api</code></div>
+                <div>✓ Resource Server client exists</div>
+                <div>✓ Service client has Service Accounts enabled</div>
+                <div>✓ Web client uses Standard Flow + PKCE S256</div>
+                <div>✓ Redirect URIs match local applications</div>
+                <div>✓ Users exist and carry expected realm roles</div>
+                <div>✓ Access-token lifetime is 900 seconds</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <div class="takeaway-card">
+                <span class="section-kicker">Episode 03 Takeaway</span>
+                <h2 class="mt-2 fw-bold">
+                    A well-designed realm separates the protected API, service
+                    callers, and user-facing clients instead of treating every
+                    OAuth2 participant as the same type of client.
+                </h2>
+
+                <p class="mb-0">
+                    The resource server is the token audience. Trusted backend
+                    services use Client Credentials. Browser/mobile applications
+                    use Authorization Code + PKCE. Realm roles express business
+                    authorization concepts, and the audience mapper ensures the
+                    issued access token is explicitly intended for the ecommerce
+                    API.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mb-5">
+            <span class="section-kicker">Official References</span>
+            <div class="reference-card mt-3">
+                <a href="https://www.keycloak.org/docs/latest/server_admin/"
+                   target="_blank" rel="noopener">
+                    Keycloak Server Administration Guide
+                </a>
+                <a href="https://www.keycloak.org/server/importExport"
+                   target="_blank" rel="noopener">
+                    Keycloak Realm Import / Export Guide
+                </a>
+                <a href="https://www.keycloak.org/docs-api/latest/rest-api/index.html"
+                   target="_blank" rel="noopener">
+                    Keycloak Admin REST API
+                </a>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

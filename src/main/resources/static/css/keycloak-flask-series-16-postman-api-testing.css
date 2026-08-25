@@ -1,0 +1,73 @@
+
+:root{
+ --navy:#071a3d;--blue:#0d6efd;--blue-dark:#075fc8;--cyan:#20bfe7;
+ --muted:#526987;--surface:#f4f8ff;--border:#cfe0f8;--green:#198754;
+ --orange:#fd7e14;--red:#dc3545;--purple:#6f42c1;
+}
+.advanced-page{background:var(--surface);color:var(--navy)}
+.advanced-hero{
+ color:#fff;
+ background:radial-gradient(circle at 86% 18%,rgba(32,191,231,.25),transparent 28%),
+ linear-gradient(135deg,#063e96 0%,#0d6efd 58%,#28a9f4 100%);
+}
+.advanced-hero code{color:#dff8ff}
+.episode-badge,.section-kicker,.hero-card-title{
+ display:inline-block;text-transform:uppercase;font-weight:800;letter-spacing:.12em;font-size:.78rem
+}
+.episode-badge{color:#d9f5ff}.section-kicker{color:var(--blue-dark)}
+.hero-card{background:rgba(4,31,75,.88);border:1px solid rgba(255,255,255,.2);
+ border-radius:22px;padding:1.5rem;box-shadow:0 24px 60px rgba(0,0,0,.22)}
+.hero-card-title{color:#8fe8ff}
+.hero-flow{display:grid;gap:.55rem;text-align:center}
+.hero-flow div{padding:.72rem;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);
+ border-radius:12px;font-weight:700}
+.hero-flow span{color:#8fe8ff;font-weight:900}
+.section-intro{max-width:1120px;color:var(--muted);font-size:1.06rem;line-height:1.75}
+.card-grid,.three-grid,.four-grid,.two-grid{display:grid;gap:1rem}
+.card-grid,.three-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.four-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card-grid article,.three-grid article,.four-grid article,.two-grid article,.detail-card{
+ background:#fff;border:1px solid var(--border);border-radius:18px;padding:1.25rem;
+ box-shadow:0 12px 30px rgba(28,65,117,.06)
+}
+.card-grid article>span,.three-grid article>span,.four-grid article>span,.two-grid article>span{
+ color:var(--blue-dark);font-size:.72rem;font-weight:900;letter-spacing:.08em
+}
+.card-grid h3,.three-grid h3,.four-grid h3,.two-grid h3,.detail-card h3{
+ margin:.55rem 0 .4rem;font-size:1.05rem;font-weight:800
+}
+.card-grid p,.three-grid p,.four-grid p,.two-grid p,.detail-card p{
+ color:var(--muted);line-height:1.62;margin-bottom:0
+}
+.code-card{overflow:hidden;border-radius:18px;background:#061a38;box-shadow:0 16px 40px rgba(4,25,58,.14)}
+.code-title{background:#0c2b59;color:#bedcff;padding:.8rem 1rem;font-weight:800;font-size:.85rem}
+.code-card pre{margin:0;padding:1.3rem;color:#eef6ff;overflow-x:auto;line-height:1.6}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem;background:#fff;
+ border:1px solid var(--border);border-radius:18px;padding:1.25rem}
+.flow div{background:#eef6ff;padding:.72rem .9rem;border-radius:11px;color:#355986;font-weight:800;text-align:center}
+.flow span{color:var(--blue);font-size:1.2rem;font-weight:900}
+.security-note,.warning-card,.success-note,.accuracy-note{
+ border-radius:12px;padding:1rem 1.15rem;margin-top:1rem
+}
+.security-note{border-left:5px solid var(--blue);background:#eef6ff;color:#3f5f85}
+.warning-card,.accuracy-note{border-left:5px solid var(--orange);background:#fff8ed;color:#745126}
+.success-note{border-left:5px solid var(--green);background:#effaf4;color:#35634a}
+.table-wrap{overflow:hidden;border-radius:18px;box-shadow:0 12px 30px rgba(28,65,117,.06)}
+.training-table{--bs-table-bg:#fff}
+.training-table thead th{background:#dceaff;color:var(--navy);border-bottom:1px solid #c5dcfb}
+.training-table tbody td{color:var(--muted)}
+.status-pill{display:inline-block;border-radius:999px;padding:.28rem .55rem;font-size:.72rem;font-weight:900}
+.status-pill.good{background:#eaf8f0;color:var(--green)}
+.status-pill.partial{background:#fff3df;color:#a85c00}
+.status-pill.todo{background:#fff0f1;color:#b4232f}
+.takeaway-card{border:1px solid #a8cdfd;border-radius:22px;background:linear-gradient(135deg,#fff 0%,#edf6ff 100%);
+ padding:1.75rem;box-shadow:0 16px 35px rgba(28,65,117,.07)}
+.takeaway-card p{color:var(--muted);line-height:1.75}
+@media(max-width:1199.98px){
+ .four-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card-grid,.three-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:991.98px){
+ .card-grid,.three-grid,.four-grid,.two-grid{grid-template-columns:1fr}
+}

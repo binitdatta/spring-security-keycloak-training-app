@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Architecture Principles and Governance | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Shared application theme -->
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+
+    <!-- Page-specific styling -->
+    <link rel="stylesheet"
+          th:href="@{/css/enterprise-architecture-principles-governance.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="eapg-hero">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-8">
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    <span class="module-number">
+                        EA 02
+                    </span>
+
+                    <span class="eapg-eyebrow">
+                        Architecture Direction and Decision Governance
+                    </span>
+
+                </div>
+
+                <h1 class="display-4 fw-bold mt-3">
+                    Architecture Principles Turn Strategy into Consistent
+                    Technology Decisions
+                </h1>
+
+                <p class="lead mt-4 mb-0">
+                    Principles establish the durable rules that guide
+                    architecture decisions.
+
+                    Governance provides the people, processes, evidence,
+                    decision rights and accountability required to apply
+                    those principles across projects, products, platforms,
+                    vendors and business domains.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <aside class="eapg-hero-card">
+
+                    <span class="eapg-hero-card-label">
+                        Working Mental Model
+                    </span>
+
+                    <h2>
+                        Principles guide.
+                        Governance decides.
+                    </h2>
+
+                    <div class="eapg-hero-equation">
+
+                        <span>
+                            Business Strategy
+                        </span>
+
+                        <b>↓</b>
+
+                        <span>
+                            Architecture Principles
+                        </span>
+
+                        <b>↓</b>
+
+                        <span>
+                            Standards and Guardrails
+                        </span>
+
+                        <b>↓</b>
+
+                        <span>
+                            Governed Execution
+                        </span>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- SESSION ROADMAP                                               -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eapg-session-title">
+
+        <span class="section-kicker">
+            YouTube Session Roadmap
+        </span>
+
+        <h2 id="eapg-session-title"
+            class="fw-bold mt-2">
+            A structured discussion of principles and governance
+        </h2>
+
+        <div class="eapg-session-roadmap mt-4">
+
+            <a href="#principle-foundations"
+               class="eapg-roadmap-step">
+
+                <span>1</span>
+
+                <strong>
+                    Define Principles
+                </strong>
+
+                <small>
+                    Purpose, structure and scope
+                </small>
+
+            </a>
+
+            <div class="eapg-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#core-principles"
+               class="eapg-roadmap-step">
+
+                <span>2</span>
+
+                <strong>
+                    Establish Direction
+                </strong>
+
+                <small>
+                    Reusable enterprise rules
+                </small>
+
+            </a>
+
+            <div class="eapg-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#governance-operating-model"
+               class="eapg-roadmap-step">
+
+                <span>3</span>
+
+                <strong>
+                    Govern Decisions
+                </strong>
+
+                <small>
+                    Intake, review and approval
+                </small>
+
+            </a>
+
+            <div class="eapg-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#decision-rights"
+               class="eapg-roadmap-step">
+
+                <span>4</span>
+
+                <strong>
+                    Assign Accountability
+                </strong>
+
+                <small>
+                    Forums, roles and evidence
+                </small>
+
+            </a>
+
+            <div class="eapg-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#exceptions"
+               class="eapg-roadmap-step">
+
+                <span>5</span>
+
+                <strong>
+                    Manage Exceptions
+                </strong>
+
+                <small>
+                    Risk acceptance and follow-through
+                </small>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- WHY THIS MATTERS                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eapg-why-title">
+
+        <span class="section-kicker">
+            Why This Matters
+        </span>
+
+        <h2 id="eapg-why-title"
+            class="fw-bold mt-2">
+            Enterprise decisions become fragmented without shared
+            architectural direction
+        </h2>
+
+        <p class="text-secondary">
+            Large organizations may have hundreds of delivery teams,
+            multiple cloud providers, many SaaS products, several
+            business divisions and thousands of technology decisions
+            being made every year.
+
+            Principles and governance help those decisions move in a
+            coherent enterprise direction.
+        </p>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eapg-value-card h-100">
+
+                    <span class="eapg-value-number">
+                        01
+                    </span>
+
+                    <h3>
+                        Consistency
+                    </h3>
+
+                    <p>
+                        Similar business problems are addressed through
+                        compatible architecture patterns and controls.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eapg-value-card h-100">
+
+                    <span class="eapg-value-number">
+                        02
+                    </span>
+
+                    <h3>
+                        Reuse
+                    </h3>
+
+                    <p>
+                        Teams use shared identity, integration, data,
+                        observability and platform capabilities.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eapg-value-card h-100">
+
+                    <span class="eapg-value-number">
+                        03
+                    </span>
+
+                    <h3>
+                        Risk Control
+                    </h3>
+
+                    <p>
+                        Security, privacy, resilience and regulatory
+                        expectations are considered before deployment.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eapg-value-card h-100">
+
+                    <span class="eapg-value-number">
+                        04
+                    </span>
+
+                    <h3>
+                        Accountability
+                    </h3>
+
+                    <p>
+                        Decisions, exceptions, ownership and consequences
+                        are documented and visible.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FOUNDATIONS                                                   -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="principle-foundations"
+             aria-labelledby="principle-foundations-title">
+
+        <span class="section-kicker">
+            Architecture Foundations
+        </span>
+
+        <h2 id="principle-foundations-title"
+            class="fw-bold mt-2">
+            Principle, policy, standard and guideline are related—but
+            not interchangeable
+        </h2>
+
+        <div class="eapg-definition-grid mt-4">
+
+            <article class="eapg-definition-card principle-card">
+
+                <span class="eapg-definition-code">
+                    P
+                </span>
+
+                <h3>
+                    Principle
+                </h3>
+
+                <p>
+                    A durable statement of architectural direction that
+                    guides decisions across many initiatives.
+                </p>
+
+                <div class="eapg-definition-example">
+                    Security must be designed into every solution.
+                </div>
+
+            </article>
+
+            <article class="eapg-definition-card policy-card">
+
+                <span class="eapg-definition-code">
+                    PO
+                </span>
+
+                <h3>
+                    Policy
+                </h3>
+
+                <p>
+                    A mandatory organizational rule describing what must
+                    or must not occur.
+                </p>
+
+                <div class="eapg-definition-example">
+                    Production data must be encrypted at rest.
+                </div>
+
+            </article>
+
+            <article class="eapg-definition-card standard-card">
+
+                <span class="eapg-definition-code">
+                    S
+                </span>
+
+                <h3>
+                    Standard
+                </h3>
+
+                <p>
+                    An approved technology, protocol, configuration or
+                    implementation requirement.
+                </p>
+
+                <div class="eapg-definition-example">
+                    TLS 1.2 or later is required.
+                </div>
+
+            </article>
+
+            <article class="eapg-definition-card guideline-card">
+
+                <span class="eapg-definition-code">
+                    G
+                </span>
+
+                <h3>
+                    Guideline
+                </h3>
+
+                <p>
+                    Recommended guidance that supports good decisions but
+                    may allow context-sensitive variation.
+                </p>
+
+                <div class="eapg-definition-example">
+                    Prefer managed cloud services when appropriate.
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="eapg-hierarchy-panel mt-4">
+
+            <div class="eapg-hierarchy-level">
+
+                <span>
+                    1
+                </span>
+
+                <div>
+                    <strong>
+                        Business Strategy
+                    </strong>
+
+                    <small>
+                        What outcomes must the enterprise achieve?
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="eapg-hierarchy-arrow">
+                ↓
+            </div>
+
+            <div class="eapg-hierarchy-level">
+
+                <span>
+                    2
+                </span>
+
+                <div>
+                    <strong>
+                        Architecture Principles
+                    </strong>
+
+                    <small>
+                        What durable direction guides our decisions?
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="eapg-hierarchy-arrow">
+                ↓
+            </div>
+
+            <div class="eapg-hierarchy-level">
+
+                <span>
+                    3
+                </span>
+
+                <div>
+                    <strong>
+                        Policies and Standards
+                    </strong>
+
+                    <small>
+                        Which mandatory controls and technologies apply?
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="eapg-hierarchy-arrow">
+                ↓
+            </div>
+
+            <div class="eapg-hierarchy-level">
+
+                <span>
+                    4
+                </span>
+
+                <div>
+                    <strong>
+                        Reference Architectures
+                    </strong>
+
+                    <small>
+                        How should teams implement recurring patterns?
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="eapg-hierarchy-arrow">
+                ↓
+            </div>
+
+            <div class="eapg-hierarchy-level">
+
+                <span>
+                    5
+                </span>
+
+                <div>
+                    <strong>
+                        Project and Product Decisions
+                    </strong>
+
+                    <small>
+                        How is direction applied to a real initiative?
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ANATOMY OF A PRINCIPLE                                        -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="principle-anatomy-title">
+
+        <span class="section-kicker">
+            Writing an Effective Principle
+        </span>
+
+        <h2 id="principle-anatomy-title"
+            class="fw-bold mt-2">
+            A principle requires more than a memorable slogan
+        </h2>
+
+        <div class="eapg-principle-anatomy mt-4">
+
+            <article class="eapg-principle-example">
+
+                <span class="eapg-example-label">
+                    Example Architecture Principle
+                </span>
+
+                <h3>
+                    Reuse enterprise capabilities before creating
+                    duplicate solutions
+                </h3>
+
+                <p>
+                    Delivery teams should evaluate existing platforms,
+                    APIs, shared services and approved products before
+                    building or purchasing a new capability.
+                </p>
+
+            </article>
+
+            <div class="eapg-anatomy-grid">
+
+                <article>
+
+                    <span>
+                        1
+                    </span>
+
+                    <strong>
+                        Name
+                    </strong>
+
+                    <p>
+                        A concise and memorable statement.
+                    </p>
+
+                </article>
+
+                <article>
+
+                    <span>
+                        2
+                    </span>
+
+                    <strong>
+                        Statement
+                    </strong>
+
+                    <p>
+                        The architectural direction being established.
+                    </p>
+
+                </article>
+
+                <article>
+
+                    <span>
+                        3
+                    </span>
+
+                    <strong>
+                        Rationale
+                    </strong>
+
+                    <p>
+                        Why the principle creates enterprise value.
+                    </p>
+
+                </article>
+
+                <article>
+
+                    <span>
+                        4
+                    </span>
+
+                    <strong>
+                        Implications
+                    </strong>
+
+                    <p>
+                        What teams must do differently because of it.
+                    </p>
+
+                </article>
+
+                <article>
+
+                    <span>
+                        5
+                    </span>
+
+                    <strong>
+                        Evidence
+                    </strong>
+
+                    <p>
+                        How conformance will be demonstrated.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Element</th>
+                    <th>Example</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Name
+                        </strong>
+                    </td>
+
+                    <td>
+                        Reuse before duplication
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Statement
+                        </strong>
+                    </td>
+
+                    <td>
+                        Existing approved enterprise capabilities must be
+                        evaluated before creating or purchasing a new
+                        solution.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Rationale
+                        </strong>
+                    </td>
+
+                    <td>
+                        Reuse reduces cost, accelerates delivery,
+                        simplifies operations and improves consistency.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Implications
+                        </strong>
+                    </td>
+
+                    <td>
+                        Teams must consult the application portfolio,
+                        platform catalog and architecture standards during
+                        solution discovery.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Evidence
+                        </strong>
+                    </td>
+
+                    <td>
+                        Architecture review documentation shows which
+                        existing capabilities were evaluated and why they
+                        were accepted or rejected.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- CORE PRINCIPLES                                               -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="core-principles"
+             aria-labelledby="core-principles-title">
+
+        <span class="section-kicker">
+            Reusable Enterprise Principles
+        </span>
+
+        <h2 id="core-principles-title"
+            class="fw-bold mt-2">
+            Examples of principles that guide enterprise-wide decisions
+        </h2>
+
+        <div class="eapg-principles-grid mt-4">
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    01
+                </span>
+
+                <h3>
+                    Business Value First
+                </h3>
+
+                <p>
+                    Technology choices must support a clear business
+                    capability, outcome or risk-reduction objective.
+                </p>
+
+                <div>
+                    Avoid technology for technology's sake.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    02
+                </span>
+
+                <h3>
+                    Security and Privacy by Design
+                </h3>
+
+                <p>
+                    Security, identity, authorization, privacy and audit
+                    requirements must be considered from the beginning.
+                </p>
+
+                <div>
+                    Security is not a final deployment checkpoint.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    03
+                </span>
+
+                <h3>
+                    Identity Is the Trust Foundation
+                </h3>
+
+                <p>
+                    Human users, applications, devices and workloads must
+                    have verifiable identities and appropriate access.
+                </p>
+
+                <div>
+                    Centralize identity and policy where practical.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    04
+                </span>
+
+                <h3>
+                    Data Is an Enterprise Asset
+                </h3>
+
+                <p>
+                    Data must have accountable ownership, defined quality,
+                    classification, retention and controlled access.
+                </p>
+
+                <div>
+                    Avoid unmanaged and unexplained data copies.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    05
+                </span>
+
+                <h3>
+                    API and Contract First
+                </h3>
+
+                <p>
+                    Services should expose stable, governed contracts
+                    rather than tightly coupling consumers to internal
+                    implementations.
+                </p>
+
+                <div>
+                    Design interfaces before implementation details.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    06
+                </span>
+
+                <h3>
+                    Reuse Before Duplication
+                </h3>
+
+                <p>
+                    Existing platforms, services, components and patterns
+                    should be evaluated before creating alternatives.
+                </p>
+
+                <div>
+                    Reuse reduces cost and operational fragmentation.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    07
+                </span>
+
+                <h3>
+                    Cloud-Smart, Not Cloud-Blind
+                </h3>
+
+                <p>
+                    Cloud services should be selected based on business
+                    value, security, portability, cost and operational fit.
+                </p>
+
+                <div>
+                    Managed services still require architecture governance.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    08
+                </span>
+
+                <h3>
+                    Resilience by Design
+                </h3>
+
+                <p>
+                    Availability, recovery, scalability and failure
+                    behavior must be explicitly designed and tested.
+                </p>
+
+                <div>
+                    Hope is not a disaster-recovery strategy.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    09
+                </span>
+
+                <h3>
+                    Observable and Operable
+                </h3>
+
+                <p>
+                    Production services must provide logs, metrics,
+                    traces, alerts, ownership and support procedures.
+                </p>
+
+                <div>
+                    A system is incomplete if it cannot be operated.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    10
+                </span>
+
+                <h3>
+                    Automate Repeatable Controls
+                </h3>
+
+                <p>
+                    Infrastructure, security validation, deployment,
+                    testing and compliance evidence should be automated.
+                </p>
+
+                <div>
+                    Automation improves consistency and repeatability.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    11
+                </span>
+
+                <h3>
+                    Design for Change
+                </h3>
+
+                <p>
+                    Architecture should isolate change, reduce unnecessary
+                    coupling and support incremental evolution.
+                </p>
+
+                <div>
+                    Business models and technologies will continue to move.
+                </div>
+
+            </article>
+
+            <article class="eapg-principle-card">
+
+                <span class="eapg-principle-number">
+                    12
+                </span>
+
+                <h3>
+                    Evidence Before Assertion
+                </h3>
+
+                <p>
+                    Security, resilience, compliance and performance
+                    claims must be supported by measurable evidence.
+                </p>
+
+                <div>
+                    Marketing claims do not replace technical verification.
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- IMAGE PLACEHOLDER                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eapg-principles-image-title">
+
+        <div class="eapg-image-placeholder">
+
+            <div class="eapg-placeholder-icon">
+                IMAGE
+            </div>
+
+            <div>
+
+                <span class="section-kicker">
+                    Architecture Image Placeholder
+                </span>
+
+                <h2 id="eapg-principles-image-title"
+                    class="h3 fw-bold mt-2">
+                    From Business Strategy to Governed Execution
+                </h2>
+
+                <p>
+                    Suggested future image: a horizontal architecture
+                    decision flow showing business strategy, architecture
+                    principles, policies, standards, reference
+                    architectures, project decisions, implementation
+                    evidence and governance feedback.
+                </p>
+
+                <code>
+                    Suggested path:
+                    /images/architecture-principles-governance.png
+                </code>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- GOVERNANCE MODEL                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="governance-operating-model"
+             aria-labelledby="governance-model-title">
+
+        <span class="section-kicker">
+            Architecture Governance Operating Model
+        </span>
+
+        <h2 id="governance-model-title"
+            class="fw-bold mt-2">
+            Governance provides a repeatable lifecycle for important
+            architecture decisions
+        </h2>
+
+        <p class="text-secondary">
+            Effective governance begins early, focuses on material risk
+            and continues through implementation.
+
+            It should not be limited to a presentation made shortly
+            before production deployment.
+        </p>
+
+        <div class="eapg-governance-lifecycle mt-4">
+
+            <article>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Intake
+                </strong>
+
+                <small>
+                    Capture the business objective, scope and urgency.
+                </small>
+
+            </article>
+
+            <div class="eapg-governance-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Triage
+                </strong>
+
+                <small>
+                    Determine risk, complexity and required reviewers.
+                </small>
+
+            </article>
+
+            <div class="eapg-governance-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Assessment
+                </strong>
+
+                <small>
+                    Review business, application, data, security and
+                    technology impact.
+                </small>
+
+            </article>
+
+            <div class="eapg-governance-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Decision
+                </strong>
+
+                <small>
+                    Approve, approve with conditions, revise or reject.
+                </small>
+
+            </article>
+
+            <div class="eapg-governance-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Implementation
+                </strong>
+
+                <small>
+                    Build according to approved guardrails and decisions.
+                </small>
+
+            </article>
+
+            <div class="eapg-governance-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    6
+                </span>
+
+                <strong>
+                    Verification
+                </strong>
+
+                <small>
+                    Confirm that implementation evidence matches approval.
+                </small>
+
+            </article>
+
+        </div>
+
+        <div class="row g-4 mt-3">
+
+            <div class="col-lg-6">
+
+                <article class="eapg-governance-card good-governance-card h-100">
+
+                    <span class="eapg-governance-label">
+                        EFFECTIVE GOVERNANCE
+                    </span>
+
+                    <h3>
+                        Enables better and faster decisions
+                    </h3>
+
+                    <ul>
+
+                        <li>
+                            Engages during discovery and design
+                        </li>
+
+                        <li>
+                            Applies reusable principles and patterns
+                        </li>
+
+                        <li>
+                            Focuses attention on material risk
+                        </li>
+
+                        <li>
+                            Includes business and operational context
+                        </li>
+
+                        <li>
+                            Records decisions and ownership
+                        </li>
+
+                        <li>
+                            Verifies implementation outcomes
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eapg-governance-card poor-governance-card h-100">
+
+                    <span class="eapg-governance-label">
+                        INEFFECTIVE GOVERNANCE
+                    </span>
+
+                    <h3>
+                        Becomes a late-stage administrative barrier
+                    </h3>
+
+                    <ul>
+
+                        <li>
+                            Reviews only after the solution is built
+                        </li>
+
+                        <li>
+                            Treats every initiative as equally risky
+                        </li>
+
+                        <li>
+                            Produces unclear and undocumented feedback
+                        </li>
+
+                        <li>
+                            Ignores business urgency and delivery context
+                        </li>
+
+                        <li>
+                            Approves slides instead of architecture
+                        </li>
+
+                        <li>
+                            Does not follow through after approval
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- DECISION RIGHTS                                               -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="decision-rights"
+             aria-labelledby="decision-rights-title">
+
+        <span class="section-kicker">
+            Decision Rights and Accountability
+        </span>
+
+        <h2 id="decision-rights-title"
+            class="fw-bold mt-2">
+            Governance must clearly identify who recommends, decides,
+            executes and accepts risk
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Role or forum</th>
+                    <th>Primary responsibility</th>
+                    <th>Example decision</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Business Sponsor
+                        </strong>
+                    </td>
+
+                    <td>
+                        Owns business outcome, funding and priority.
+                    </td>
+
+                    <td>
+                        Whether the initiative creates sufficient business
+                        value.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Enterprise Architect
+                        </strong>
+                    </td>
+
+                    <td>
+                        Evaluates strategic alignment and cross-enterprise
+                        impact.
+                    </td>
+
+                    <td>
+                        Whether the proposal aligns with target
+                        architecture and enterprise standards.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Solution Architect
+                        </strong>
+                    </td>
+
+                    <td>
+                        Designs the end-to-end solution and documents
+                        tradeoffs.
+                    </td>
+
+                    <td>
+                        Which architecture pattern best satisfies the
+                        requirements.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Security Architect / CISO
+                        </strong>
+                    </td>
+
+                    <td>
+                        Evaluates identity, data protection, threat and
+                        compliance exposure.
+                    </td>
+
+                    <td>
+                        Which controls are mandatory before deployment.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Data Architect / Data Owner
+                        </strong>
+                    </td>
+
+                    <td>
+                        Establishes ownership, classification, quality and
+                        authorized data use.
+                    </td>
+
+                    <td>
+                        Whether a new system may create or consume an
+                        enterprise data set.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Operations / SRE
+                        </strong>
+                    </td>
+
+                    <td>
+                        Evaluates operability, resilience, support and
+                        recovery.
+                    </td>
+
+                    <td>
+                        Whether the service can be monitored and supported
+                        in production.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Architecture Review Board
+                        </strong>
+                    </td>
+
+                    <td>
+                        Makes or ratifies material cross-functional
+                        architecture decisions.
+                    </td>
+
+                    <td>
+                        Whether a high-risk exception or strategic platform
+                        choice is approved.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Risk Owner
+                        </strong>
+                    </td>
+
+                    <td>
+                        Formally accepts residual business risk when
+                        controls cannot be implemented immediately.
+                    </td>
+
+                    <td>
+                        Whether a time-bound architecture exception is
+                        accepted.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- REVIEW DEPTH                                                  -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="review-depth-title">
+
+        <span class="section-kicker">
+            Risk-Based Governance
+        </span>
+
+        <h2 id="review-depth-title"
+            class="fw-bold mt-2">
+            Not every initiative requires the same review depth
+        </h2>
+
+        <div class="eapg-risk-levels mt-4">
+
+            <article class="eapg-risk-card low-risk-card">
+
+                <span class="eapg-risk-level">
+                    LEVEL 1
+                </span>
+
+                <h3>
+                    Low Risk
+                </h3>
+
+                <p>
+                    Uses an approved platform and reference architecture
+                    without introducing sensitive data or new integrations.
+                </p>
+
+                <div>
+                    Self-assessment with automated evidence
+                </div>
+
+            </article>
+
+            <article class="eapg-risk-card medium-risk-card">
+
+                <span class="eapg-risk-level">
+                    LEVEL 2
+                </span>
+
+                <h3>
+                    Moderate Risk
+                </h3>
+
+                <p>
+                    Introduces a new API, data flow, SaaS vendor,
+                    infrastructure component or business dependency.
+                </p>
+
+                <div>
+                    Domain architect review
+                </div>
+
+            </article>
+
+            <article class="eapg-risk-card high-risk-card">
+
+                <span class="eapg-risk-level">
+                    LEVEL 3
+                </span>
+
+                <h3>
+                    High Risk
+                </h3>
+
+                <p>
+                    Processes regulated data, changes enterprise identity,
+                    supports critical operations or creates material
+                    vendor dependency.
+                </p>
+
+                <div>
+                    Cross-functional architecture board
+                </div>
+
+            </article>
+
+            <article class="eapg-risk-card strategic-risk-card">
+
+                <span class="eapg-risk-level">
+                    LEVEL 4
+                </span>
+
+                <h3>
+                    Strategic
+                </h3>
+
+                <p>
+                    Establishes an enterprise platform, major cloud
+                    direction, operating model or long-term investment.
+                </p>
+
+                <div>
+                    Executive technology governance
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ARCHITECTURE DECISION RECORD                                  -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="adr-title">
+
+        <span class="section-kicker">
+            Architecture Decision Records
+        </span>
+
+        <h2 id="adr-title"
+            class="fw-bold mt-2">
+            Important decisions should remain understandable after the
+            meeting ends
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-7">
+
+                <article class="eapg-adr-card h-100">
+
+                    <div class="eapg-adr-header">
+
+                        <div>
+
+                            <span>
+                                ADR-0042
+                            </span>
+
+                            <h3>
+                                Use centralized OIDC authentication for
+                                all new web applications
+                            </h3>
+
+                        </div>
+
+                        <span class="badge text-bg-success">
+                            Accepted
+                        </span>
+
+                    </div>
+
+                    <div class="eapg-adr-section">
+
+                        <strong>
+                            Context
+                        </strong>
+
+                        <p>
+                            Multiple applications currently maintain
+                            independent user databases and inconsistent
+                            authentication controls.
+                        </p>
+
+                    </div>
+
+                    <div class="eapg-adr-section">
+
+                        <strong>
+                            Decision
+                        </strong>
+
+                        <p>
+                            New browser applications will authenticate
+                            through the enterprise OIDC identity provider
+                            using Authorization Code Grant with PKCE.
+                        </p>
+
+                    </div>
+
+                    <div class="eapg-adr-section">
+
+                        <strong>
+                            Consequences
+                        </strong>
+
+                        <p>
+                            Applications must register an approved client,
+                            validate tokens correctly and participate in
+                            centralized lifecycle and audit controls.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <aside class="eapg-adr-benefits h-100">
+
+                    <span class="section-kicker">
+                        A Good ADR Captures
+                    </span>
+
+                    <ul class="mt-3">
+
+                        <li>
+                            Decision title and status
+                        </li>
+
+                        <li>
+                            Business and technical context
+                        </li>
+
+                        <li>
+                            Alternatives considered
+                        </li>
+
+                        <li>
+                            Decision and rationale
+                        </li>
+
+                        <li>
+                            Positive and negative consequences
+                        </li>
+
+                        <li>
+                            Owners and approval date
+                        </li>
+
+                        <li>
+                            Conditions requiring reconsideration
+                        </li>
+
+                    </ul>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- EXCEPTIONS                                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="exceptions"
+             aria-labelledby="exceptions-title">
+
+        <span class="section-kicker">
+            Exception Governance
+        </span>
+
+        <h2 id="exceptions-title"
+            class="fw-bold mt-2">
+            A controlled exception is different from silently ignoring
+            a standard
+        </h2>
+
+        <div class="eapg-exception-flow mt-4">
+
+            <article>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    State the Deviation
+                </strong>
+
+                <small>
+                    Identify the principle, policy or standard that cannot
+                    currently be met.
+                </small>
+
+            </article>
+
+            <div class="eapg-exception-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Explain the Reason
+                </strong>
+
+                <small>
+                    Document business, technical, vendor or schedule
+                    constraints.
+                </small>
+
+            </article>
+
+            <div class="eapg-exception-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Assess the Risk
+                </strong>
+
+                <small>
+                    Identify threats, consequences and affected
+                    stakeholders.
+                </small>
+
+            </article>
+
+            <div class="eapg-exception-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Apply Compensating Controls
+                </strong>
+
+                <small>
+                    Reduce exposure while the exception remains active.
+                </small>
+
+            </article>
+
+            <div class="eapg-exception-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Assign Owner and Expiration
+                </strong>
+
+                <small>
+                    Establish accountability, milestones and review date.
+                </small>
+
+            </article>
+
+        </div>
+
+        <div class="alert alert-warning border-0 shadow-sm mt-4 mb-0">
+
+            <strong>
+                Governance rule:
+            </strong>
+
+            Exceptions should be time-bound, risk-owned and visible.
+
+            An exception without an owner, mitigation plan or expiration
+            date can quietly become the permanent architecture.
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- GOVERNANCE ARTIFACTS                                          -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="governance-artifacts-title">
+
+        <span class="section-kicker">
+            Governance Evidence
+        </span>
+
+        <h2 id="governance-artifacts-title"
+            class="fw-bold mt-2">
+            Practical artifacts that make governance traceable
+        </h2>
+
+        <div class="eapg-artifacts-grid mt-4">
+
+            <article>
+
+                <span>
+                    PI
+                </span>
+
+                <h3>
+                    Principle Catalog
+                </h3>
+
+                <p>
+                    Approved principles, rationale, implications and
+                    accountable owners.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    TS
+                </span>
+
+                <h3>
+                    Technology Standards
+                </h3>
+
+                <p>
+                    Preferred, approved, restricted, emerging and retiring
+                    technologies.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    AR
+                </span>
+
+                <h3>
+                    Architecture Review
+                </h3>
+
+                <p>
+                    Scope, diagrams, risks, decisions, conditions and
+                    required follow-up.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    ADR
+                </span>
+
+                <h3>
+                    Decision Record
+                </h3>
+
+                <p>
+                    Context, alternatives, rationale and consequences of
+                    an important decision.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    EX
+                </span>
+
+                <h3>
+                    Exception Record
+                </h3>
+
+                <p>
+                    Deviation, risk owner, compensating controls,
+                    milestones and expiration.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    EV
+                </span>
+
+                <h3>
+                    Implementation Evidence
+                </h3>
+
+                <p>
+                    Tests, configurations, logs and documentation proving
+                    approved controls were implemented.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- GOVERNANCE MATURITY                                           -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="governance-maturity-title">
+
+        <span class="section-kicker">
+            Governance Maturity
+        </span>
+
+        <h2 id="governance-maturity-title"
+            class="fw-bold mt-2">
+            Mature governance becomes increasingly reusable, measurable
+            and automated
+        </h2>
+
+        <div class="eapg-maturity-ladder mt-4">
+
+            <article>
+
+                <span>
+                    Level 1
+                </span>
+
+                <h3>
+                    Informal
+                </h3>
+
+                <p>
+                    Decisions depend on individual relationships and
+                    institutional memory.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 2
+                </span>
+
+                <h3>
+                    Documented
+                </h3>
+
+                <p>
+                    Principles and reviews exist, but application varies
+                    across teams.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 3
+                </span>
+
+                <h3>
+                    Standardized
+                </h3>
+
+                <p>
+                    Common intake, decision records, standards and
+                    exception processes are used.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 4
+                </span>
+
+                <h3>
+                    Measured
+                </h3>
+
+                <p>
+                    Conformance, exception aging, review time and risk
+                    reduction are monitored.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 5
+                </span>
+
+                <h3>
+                    Automated and Adaptive
+                </h3>
+
+                <p>
+                    Controls are embedded in delivery pipelines, platform
+                    services and policy automation.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ACCORDION                                                     -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eapg-questions-title">
+
+        <span class="section-kicker">
+            Common Questions
+        </span>
+
+        <h2 id="eapg-questions-title"
+            class="fw-bold mt-2">
+            Architecture principles and governance frequently asked
+            questions
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-4"
+             id="eapgAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eapgQuestionOne"
+                            aria-expanded="true"
+                            aria-controls="eapgQuestionOne">
+
+                        How many architecture principles should an
+                        enterprise maintain?
+                    </button>
+
+                </h3>
+
+                <div id="eapgQuestionOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#eapgAccordion">
+
+                    <div class="accordion-body">
+
+                        Maintain a focused collection that leaders and
+                        delivery teams can understand and apply.
+
+                        A small set of meaningful, enforceable principles
+                        is more useful than dozens of broad statements
+                        that no one remembers.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eapgQuestionTwo"
+                            aria-expanded="false"
+                            aria-controls="eapgQuestionTwo">
+
+                        Who owns an architecture principle?
+                    </button>
+
+                </h3>
+
+                <div id="eapgQuestionTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eapgAccordion">
+
+                    <div class="accordion-body">
+
+                        Each principle should have an accountable owner
+                        or governing body.
+
+                        Ownership includes maintaining the wording,
+                        resolving interpretation questions, measuring
+                        adoption and proposing changes when enterprise
+                        strategy evolves.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eapgQuestionThree"
+                            aria-expanded="false"
+                            aria-controls="eapgQuestionThree">
+
+                        Can an architecture principle ever be violated?
+                    </button>
+
+                </h3>
+
+                <div id="eapgQuestionThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eapgAccordion">
+
+                    <div class="accordion-body">
+
+                        A principle establishes direction, but legitimate
+                        business constraints may require an exception.
+
+                        The deviation should be documented, assessed,
+                        approved by the correct risk owner, mitigated and
+                        assigned an expiration or remediation date.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eapgQuestionFour"
+                            aria-expanded="false"
+                            aria-controls="eapgQuestionFour">
+
+                        Does an Architecture Review Board approve every
+                        technical decision?
+                    </button>
+
+                </h3>
+
+                <div id="eapgQuestionFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eapgAccordion">
+
+                    <div class="accordion-body">
+
+                        It should not.
+
+                        Routine decisions that follow approved reference
+                        architectures and standards should be delegated or
+                        automated.
+
+                        The board should focus on material risk,
+                        cross-enterprise impact, major exceptions and
+                        strategic platform decisions.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eapgQuestionFive"
+                            aria-expanded="false"
+                            aria-controls="eapgQuestionFive">
+
+                        How can governance avoid slowing down product
+                        teams?
+                    </button>
+
+                </h3>
+
+                <div id="eapgQuestionFive"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eapgAccordion">
+
+                    <div class="accordion-body">
+
+                        Engage early, publish clear guardrails, provide
+                        reusable reference architectures, automate common
+                        controls and apply deeper reviews only where risk
+                        justifies them.
+
+                        Predictable governance accelerates delivery because
+                        teams know which decisions have already been made.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eapgQuestionSix"
+                            aria-expanded="false"
+                            aria-controls="eapgQuestionSix">
+
+                        How does governance apply to AI and Agentic AI?
+                    </button>
+
+                </h3>
+
+                <div id="eapgQuestionSix"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eapgAccordion">
+
+                    <div class="accordion-body">
+
+                        AI initiatives still require identity, data
+                        ownership, authorized tool access, intellectual
+                        property protection, model selection, cost
+                        controls, observability, auditability and human
+                        accountability.
+
+                        Architecture governance determines how those
+                        controls are applied consistently across AI use
+                        cases.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL TAKEAWAY                                                -->
+    <!-- ============================================================= -->
+
+    <section class="eapg-final-takeaway mt-5">
+
+        <span class="section-kicker text-white-50">
+            Final Mental Model
+        </span>
+
+        <h2 class="display-6 fw-bold mt-2">
+            Principles create direction. Governance creates confidence.
+        </h2>
+
+        <div class="eapg-final-flow mt-4">
+
+            <div>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Define Direction
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Establish Guardrails
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Review Material Risk
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Record Decisions
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Verify Outcomes
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p class="lead mt-4 mb-0">
+            The objective is not centralized control over every technical
+            choice.
+
+            The objective is to make important enterprise decisions
+            visible, consistent, evidence-based and aligned with business
+            strategy.
+        </p>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

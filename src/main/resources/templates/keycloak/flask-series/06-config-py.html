@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 06 - config.py | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-06-config-py.css}">
+</head>
+
+<body class="config-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="config-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 06 · APPLICATION CONFIGURATION
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding VendorGate <code>config.py</code>
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        The <code>.env</code> file supplies external values; <code>config.py</code>
+                        turns those values into structured Flask, Keycloak/OIDC, CORS, and SQLAlchemy
+                        configuration. This separation lets the same application code move from
+                        development to testing to production without environment-specific source changes.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Configuration Flow</div>
+                        <div class="hero-flow mt-3">
+                            <div>Environment Variables</div>
+                            <span>↓</span>
+                            <div>BaseConfig</div>
+                            <span>↓</span>
+                            <div>Environment-Specific Config</div>
+                            <span>↓</span>
+                            <div>Flask Extensions / Runtime</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · PURPOSE</span>
+
+            <h2 class="mt-2 fw-bold">
+                From raw environment variables to application configuration
+            </h2>
+
+            <p class="section-intro mt-3">
+                <code>config.py</code> centralizes how VendorGate interprets its runtime environment.
+                Rather than scattering calls to <code>os.environ</code> throughout the codebase,
+                the application defines one configuration model that Flask and its extensions can consume.
+            </p>
+
+            <div class="purpose-grid mt-4">
+                <article>
+                    <span class="card-number">01</span>
+                    <h3>Single Source of Configuration Logic</h3>
+                    <p>
+                        Environment parsing, defaults, URL construction, cookie policy,
+                        SQLAlchemy settings, and environment selection all live in one module.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">02</span>
+                    <h3>Fail Fast</h3>
+                    <p>
+                        Required values use <code>os.environ["NAME"]</code>. If a required setting
+                        is missing, startup fails instead of silently running with an unsafe or invalid value.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">03</span>
+                    <h3>Environment Promotion</h3>
+                    <p>
+                        The same application image can be promoted through development, test, staging,
+                        and production while only the injected values change.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">04</span>
+                    <h3>Security Policy in Configuration</h3>
+                    <p>
+                        Cookie security, OIDC issuer, trusted audience, CORS origins, and database
+                        connectivity are defined explicitly rather than hidden in route code.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · COMPLETE CONFIGURATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                The VendorGate <code>config.py</code>
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">config.py</div>
+<pre><code>"""
+Application configuration.
+
+All secrets/URLs are sourced from environment variables (see .env.example).
+No configuration value is ever hard-coded, so the same image can be promoted
+dev -> staging -> prod without code changes.
+"""
+from __future__ import annotations
+
+import os
+from datetime import timedelta
+
+
+def _bool(name: str, default: str = "0") -> bool:
+    return os.environ.get(name, default).strip().lower() in (
+        "1", "true", "yes", "on"
+    )
+
+
+class BaseConfig:
+    # --- Flask core -----------------------------------------------------
+    SECRET_KEY = os.environ["FLASK_SECRET_KEY"]
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = _bool("SESSION_COOKIE_SECURE", "1")
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+
+    # --- OIDC / Keycloak (Authorization Code Flow + PKCE) ---------------
+    OIDC_ISSUER = os.environ["OIDC_ISSUER"]
+    OIDC_CLIENT_ID = os.environ["OIDC_CLIENT_ID"]
+    OIDC_CLIENT_SECRET = os.environ.get("OIDC_CLIENT_SECRET", "")
+    OIDC_REDIRECT_URI = os.environ["OIDC_REDIRECT_URI"]
+    OIDC_POST_LOGOUT_REDIRECT_URI = os.environ[
+        "OIDC_POST_LOGOUT_REDIRECT_URI"
+    ]
+    OIDC_SCOPES = os.environ.get(
+        "OIDC_SCOPES",
+        "openid profile email roles"
+    )
+
+    OIDC_SERVER_METADATA_URL = (
+        f"{OIDC_ISSUER}/.well-known/openid-configuration"
+    )
+
+    OIDC_JWKS_URL = (
+        f"{OIDC_ISSUER}/protocol/openid-connect/certs"
+    )
+
+    OIDC_API_AUDIENCE = os.environ.get(
+        "OIDC_API_AUDIENCE",
+        "vendorgate-api"
+    )
+
+    CORS_ORIGINS = [
+        o.strip()
+        for o in os.environ.get(
+            "CORS_ORIGINS",
+            "http://localhost:4200"
+        ).split(",")
+        if o.strip()
+    ]
+
+    # --- MySQL 8 / SQLAlchemy -------------------------------------------
+    # ddl-auto=validate equivalent: the app NEVER creates/alters schema.
+    # DDL is owned exclusively by database/ddl.sql, run by the DBA.
+    SQLALCHEMY_DATABASE_URI = (
+        f"mysql+pymysql://{os.environ['MYSQL_USER']}:"
+        f"{os.environ['MYSQL_PASSWORD']}"
+        f"@{os.environ['MYSQL_HOST']}:"
+        f"{os.environ.get('MYSQL_PORT', '3306')}"
+        f"/{os.environ['MYSQL_DB']}?charset=utf8mb4"
+    )
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ECHO = _bool("SQLALCHEMY_ECHO", "0")
+
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 1800,
+    }
+
+
+class DevelopmentConfig(BaseConfig):
+    DEBUG = True
+    SESSION_COOKIE_SECURE = False
+
+
+class ProductionConfig(BaseConfig):
+    DEBUG = False
+    SESSION_COOKIE_SECURE = True
+
+
+class TestingConfig(BaseConfig):
+    TESTING = True
+    WTF_CSRF_ENABLED = False
+
+
+CONFIG_MAP = {
+    "development": DevelopmentConfig,
+    "production": ProductionConfig,
+    "testing": TestingConfig,
+}
+
+
+def get_config():
+    env = os.environ.get("FLASK_ENV", "production")
+    return CONFIG_MAP.get(env, ProductionConfig)</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · THE _bool() HELPER</span>
+
+            <h2 class="mt-2 fw-bold">
+                Converting environment strings into Python booleans
+            </h2>
+
+            <p class="section-intro">
+                Environment variables arrive as strings. The helper normalizes common truthy values
+                so settings such as <code>SESSION_COOKIE_SECURE</code> and
+                <code>SQLALCHEMY_ECHO</code> can become real Python <code>bool</code> values.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Boolean parser</div>
+<pre><code>def _bool(name: str, default: str = "0") -> bool:
+    return os.environ.get(name, default).strip().lower() in (
+        "1", "true", "yes", "on"
+    )</code></pre>
+            </div>
+
+            <div class="bool-grid mt-4">
+                <article>
+                    <span>TRUE</span>
+                    <strong>1, true, yes, on</strong>
+                    <p>These values become Python <code>True</code>.</p>
+                </article>
+                <article>
+                    <span>FALSE</span>
+                    <strong>0, false, no, off, missing default</strong>
+                    <p>Anything not in the accepted truthy set becomes <code>False</code>.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · REQUIRED VS OPTIONAL VALUES</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>os.environ[...]</code> and <code>os.environ.get(...)</code> express different intent
+            </h2>
+
+            <div class="comparison-grid mt-4">
+                <article>
+                    <span class="comparison-label">REQUIRED</span>
+                    <h3><code>os.environ["OIDC_ISSUER"]</code></h3>
+                    <p>
+                        Missing values raise an exception during configuration loading.
+                        This is appropriate for settings without which the application cannot operate safely.
+                    </p>
+                    <div class="mini-list">
+                        <span>FLASK_SECRET_KEY</span>
+                        <span>OIDC_ISSUER</span>
+                        <span>OIDC_CLIENT_ID</span>
+                        <span>OIDC_REDIRECT_URI</span>
+                        <span>MYSQL_USER / PASSWORD / HOST / DB</span>
+                    </div>
+                </article>
+
+                <article>
+                    <span class="comparison-label">OPTIONAL / DEFAULTED</span>
+                    <h3><code>os.environ.get("MYSQL_PORT", "3306")</code></h3>
+                    <p>
+                        The application supplies a known default when the setting is absent.
+                        This is useful when a safe, deterministic default exists.
+                    </p>
+                    <div class="mini-list">
+                        <span>MYSQL_PORT → 3306</span>
+                        <span>OIDC_SCOPES → standard scopes</span>
+                        <span>OIDC_API_AUDIENCE → vendorgate-api</span>
+                        <span>SQLALCHEMY_ECHO → false</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · FLASK CORE SECURITY</span>
+
+            <h2 class="mt-2 fw-bold">
+                Session settings are centralized in <code>BaseConfig</code>
+            </h2>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 config-table">
+                    <thead>
+                    <tr>
+                        <th>Setting</th>
+                        <th>Value</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>SECRET_KEY</code></td>
+                        <td>Environment variable</td>
+                        <td>
+                            Cryptographic secret used by Flask for signed session data and other
+                            security-sensitive framework features.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>SESSION_COOKIE_HTTPONLY</code></td>
+                        <td><code>True</code></td>
+                        <td>
+                            Prevents normal browser JavaScript from reading the session cookie.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>SESSION_COOKIE_SAMESITE</code></td>
+                        <td><code>Lax</code></td>
+                        <td>
+                            Restricts some cross-site cookie behavior while generally preserving
+                            normal top-level navigation flows.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>SESSION_COOKIE_SECURE</code></td>
+                        <td>Environment-dependent</td>
+                        <td>
+                            When true, browsers send the session cookie only over HTTPS.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>PERMANENT_SESSION_LIFETIME</code></td>
+                        <td>8 hours</td>
+                        <td>
+                            Defines the lifetime used for permanent Flask sessions.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · OIDC / KEYCLOAK CONFIGURATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                The issuer becomes the anchor for all Keycloak endpoints
+            </h2>
+
+            <p class="section-intro">
+                Rather than hard-coding every Keycloak URL separately, the application starts with
+                <code>OIDC_ISSUER</code> and derives the discovery and JWKS endpoints from it.
+            </p>
+
+            <div class="issuer-flow mt-4">
+                <div class="flow-box primary">
+                    <span>OIDC_ISSUER</span>
+                    <strong>http://.../realms/vendorgate</strong>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div class="flow-stack">
+                    <div class="flow-box">
+                        <span>DISCOVERY</span>
+                        <strong>/.well-known/openid-configuration</strong>
+                    </div>
+
+                    <div class="flow-box">
+                        <span>JWKS</span>
+                        <strong>/protocol/openid-connect/certs</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 config-table">
+                    <thead>
+                    <tr>
+                        <th>Setting</th>
+                        <th>Role</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>OIDC_CLIENT_ID</code></td>
+                        <td>Identifies the VendorGate web client to Keycloak.</td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_CLIENT_SECRET</code></td>
+                        <td>
+                            Optional in code; used when the Keycloak client is configured as a
+                            confidential client that authenticates at the token endpoint.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_REDIRECT_URI</code></td>
+                        <td>Callback endpoint after authorization.</td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_POST_LOGOUT_REDIRECT_URI</code></td>
+                        <td>Browser destination after logout.</td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_SCOPES</code></td>
+                        <td>Scopes requested during the OIDC authorization flow.</td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_API_AUDIENCE</code></td>
+                        <td>Expected API audience for JWT validation.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · CORS CONFIGURATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                A comma-separated environment value becomes a Python list
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">CORS origin parsing</div>
+<pre><code>CORS_ORIGINS = [
+    o.strip()
+    for o in os.environ.get(
+        "CORS_ORIGINS",
+        "http://localhost:4200"
+    ).split(",")
+    if o.strip()
+]</code></pre>
+            </div>
+
+            <div class="cors-example mt-4">
+                <div>
+                    <span>ENVIRONMENT STRING</span>
+                    <code>https://app.example.com,https://admin.example.com</code>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div>
+                    <span>PYTHON LIST</span>
+                    <code>["https://app.example.com", "https://admin.example.com"]</code>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                This makes one environment variable capable of defining multiple trusted browser origins
+                without changing source code.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · SQLALCHEMY DATABASE URI</span>
+
+            <h2 class="mt-2 fw-bold">
+                Building the MySQL connection string from separate settings
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">SQLALCHEMY_DATABASE_URI</div>
+<pre><code>SQLALCHEMY_DATABASE_URI = (
+    f"mysql+pymysql://{os.environ['MYSQL_USER']}:"
+    f"{os.environ['MYSQL_PASSWORD']}"
+    f"@{os.environ['MYSQL_HOST']}:"
+    f"{os.environ.get('MYSQL_PORT', '3306')}"
+    f"/{os.environ['MYSQL_DB']}?charset=utf8mb4"
+)</code></pre>
+            </div>
+
+            <div class="uri-breakdown mt-4">
+                <div><span>Dialect</span><strong>mysql</strong></div>
+                <div><span>Driver</span><strong>pymysql</strong></div>
+                <div><span>Credentials</span><strong>user + password</strong></div>
+                <div><span>Network</span><strong>host + port</strong></div>
+                <div><span>Schema</span><strong>MYSQL_DB</strong></div>
+                <div><span>Charset</span><strong>utf8mb4</strong></div>
+            </div>
+
+            <div class="security-note mt-3">
+                <strong>Operational caution:</strong>
+                because the database password becomes part of the SQLAlchemy URI string,
+                avoid logging the fully resolved URI.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · SQLALCHEMY ENGINE OPTIONS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keeping long-lived database connections healthy
+            </h2>
+
+            <div class="engine-grid mt-4">
+                <article>
+                    <span>pool_pre_ping = True</span>
+                    <strong>Validate pooled connections before use</strong>
+                    <p>
+                        SQLAlchemy can check that a pooled database connection is still alive
+                        before handing it to the application.
+                    </p>
+                </article>
+
+                <article>
+                    <span>pool_recycle = 1800</span>
+                    <strong>Recycle connections after 30 minutes</strong>
+                    <p>
+                        Helps avoid reusing connections that may have been closed by MySQL,
+                        a network intermediary, or infrastructure timeout policy.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TRACK_MODIFICATIONS = False</span>
+                    <strong>Avoid unnecessary tracking overhead</strong>
+                    <p>
+                        Flask-SQLAlchemy's modification tracking feature is disabled because the
+                        application does not need it.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SQLALCHEMY_ECHO</span>
+                    <strong>Optional SQL logging</strong>
+                    <p>
+                        Controlled from the environment so verbose SQL output can be enabled for
+                        focused troubleshooting without changing source.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · ENVIRONMENT-SPECIFIC CLASSES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Inheritance keeps common configuration in one place
+            </h2>
+
+            <div class="environment-grid mt-4">
+                <article class="dev-card">
+                    <span>DEVELOPMENT</span>
+                    <h3><code>DevelopmentConfig</code></h3>
+                    <p><code>DEBUG = True</code></p>
+                    <p><code>SESSION_COOKIE_SECURE = False</code></p>
+                    <small>
+                        Supports local HTTP development and developer debugging.
+                    </small>
+                </article>
+
+                <article class="prod-card">
+                    <span>PRODUCTION</span>
+                    <h3><code>ProductionConfig</code></h3>
+                    <p><code>DEBUG = False</code></p>
+                    <p><code>SESSION_COOKIE_SECURE = True</code></p>
+                    <small>
+                        Enforces the more appropriate production defaults.
+                    </small>
+                </article>
+
+                <article class="test-card">
+                    <span>TESTING</span>
+                    <h3><code>TestingConfig</code></h3>
+                    <p><code>TESTING = True</code></p>
+                    <p><code>WTF_CSRF_ENABLED = False</code></p>
+                    <small>
+                        Creates a test-oriented environment. CSRF is disabled here specifically
+                        to simplify automated tests.
+                    </small>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · CONFIG_MAP + get_config()</span>
+
+            <h2 class="mt-2 fw-bold">
+                Selecting the runtime configuration class
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Environment selection</div>
+<pre><code>CONFIG_MAP = {
+    "development": DevelopmentConfig,
+    "production": ProductionConfig,
+    "testing": TestingConfig,
+}
+
+
+def get_config():
+    env = os.environ.get("FLASK_ENV", "production")
+    return CONFIG_MAP.get(env, ProductionConfig)</code></pre>
+            </div>
+
+            <div class="selection-flow mt-4">
+                <div><code>FLASK_ENV=development</code><span>→</span><strong>DevelopmentConfig</strong></div>
+                <div><code>FLASK_ENV=testing</code><span>→</span><strong>TestingConfig</strong></div>
+                <div><code>FLASK_ENV=production</code><span>→</span><strong>ProductionConfig</strong></div>
+                <div><code>FLASK_ENV=unexpected-value</code><span>→</span><strong>ProductionConfig</strong></div>
+            </div>
+
+            <div class="security-note mt-3">
+                Unknown or missing environments fall back to <code>ProductionConfig</code>.
+                That is a safer default than accidentally enabling debug-oriented settings.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · IMPORTANT STARTUP DETAIL</span>
+
+            <h2 class="mt-2 fw-bold">
+                Environment variables must exist before <code>config.py</code> is imported
+            </h2>
+
+            <p class="section-intro">
+                The class attributes in <code>BaseConfig</code> are evaluated when Python executes
+                the class body during module import. Required expressions such as
+                <code>os.environ["FLASK_SECRET_KEY"]</code> therefore run immediately.
+            </p>
+
+            <div class="startup-sequence mt-4">
+                <div>Load .env / process environment</div>
+                <span>→</span>
+                <div>Import config.py</div>
+                <span>→</span>
+                <div>Evaluate BaseConfig attributes</div>
+                <span>→</span>
+                <div>get_config()</div>
+                <span>→</span>
+                <div>app.config.from_object(...)</div>
+            </div>
+
+            <div class="accuracy-note mt-3">
+                If the application uses <code>python-dotenv</code> explicitly, call
+                <code>load_dotenv()</code> before importing a configuration module that reads
+                required environment variables at import time.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · SAME IMAGE, DIFFERENT ENVIRONMENT</span>
+
+            <h2 class="mt-2 fw-bold">
+                Why this pattern works well with Docker and Kubernetes
+            </h2>
+
+            <div class="promotion-flow mt-4">
+                <div>
+                    <span>ONE APPLICATION IMAGE</span>
+                    <strong>VendorGate</strong>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div class="promotion-targets">
+                    <span>DEV environment variables</span>
+                    <span>STAGING environment variables</span>
+                    <span>PROD environment variables + secrets</span>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                The Python source remains unchanged. Deployment infrastructure injects the correct
+                realm URL, credentials, database host, trusted origins, and other settings for each
+                environment.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">14 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    <code>.env</code> supplies values; <code>config.py</code> turns them into policy.
+                </h2>
+
+                <p>
+                    VendorGate's configuration layer converts raw environment strings into a coherent
+                    runtime model for Flask sessions, Keycloak/OIDC, JWT audience validation, CORS,
+                    MySQL, SQLAlchemy pooling, development behavior, production security, and testing.
+                </p>
+
+                <p class="mb-0">
+                    The central architectural benefit is portability: the application can move between
+                    environments without code changes while still enforcing different operational and
+                    security settings where appropriate.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

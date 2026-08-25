@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 10 - Main UI Routes | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-10-main-ui-routes.css}">
+</head>
+
+<body class="main-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="main-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 10 · MAIN UI ROUTES
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding VendorGate <code>main/</code>
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        The <code>main</code> package contains the browser-facing application routes:
+                        the public landing page, the authenticated vendor dashboard, the user profile,
+                        and the vendor-admin page. It demonstrates how Flask session identity is turned
+                        into vendor-scoped database queries and Jinja template rendering.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">UI Route Flow</div>
+                        <div class="hero-flow mt-3">
+                            <div>Browser Request</div>
+                            <span>↓</span>
+                            <div>Session / Role Decorators</div>
+                            <span>↓</span>
+                            <div>Vendor-Scoped Queries</div>
+                            <span>↓</span>
+                            <div>Jinja Templates</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · PACKAGE STRUCTURE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Two files define the main browser UI
+            </h2>
+
+            <div class="package-grid mt-4">
+                <article>
+                    <span class="file-badge">__init__.py</span>
+                    <h3>Blueprint Definition</h3>
+                    <p>
+                        Creates the <code>main_bp</code> Blueprint with no URL prefix, then imports
+                        <code>routes.py</code> so the browser routes are registered.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">routes.py</span>
+                    <h3>UI Route Handlers</h3>
+                    <p>
+                        Defines the public landing page plus authenticated dashboard, profile,
+                        and admin pages backed by SQLAlchemy queries.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · MAIN BLUEPRINT</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>main/__init__.py</code> owns the browser-facing route namespace
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">vendorgate/main/__init__.py</div>
+<pre><code>from flask import Blueprint
+
+main_bp = Blueprint(
+    "main",
+    __name__
+)
+
+from vendorgate.main import routes  # noqa: E402,F401</code></pre>
+            </div>
+
+            <div class="blueprint-flow mt-4">
+                <div>Flask Application</div>
+                <span>→</span>
+                <div><code>main_bp</code></div>
+                <span>→</span>
+                <div>/</div>
+                <span>→</span>
+                <div>/dashboard</div>
+                <span>→</span>
+                <div>/profile</div>
+                <span>→</span>
+                <div>/admin</div>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why no <code>url_prefix</code>?</h3>
+                <p class="mb-0">
+                    These are the application's primary browser URLs, so they are mounted directly at
+                    the site root instead of under a package-specific prefix such as <code>/main</code>.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · ROUTE SECURITY MAP</span>
+
+            <h2 class="mt-2 fw-bold">
+                Public, authenticated, and role-protected pages
+            </h2>
+
+            <div class="route-table-wrap mt-4">
+                <table class="table route-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Route</th>
+                        <th>Protection</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>GET /</code></td>
+                        <td><span class="pill public">Public</span></td>
+                        <td>Marketing / architecture landing page.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /dashboard</code></td>
+                        <td><code>@login_required</code></td>
+                        <td>Vendor-scoped purchase orders and invoices.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /profile</code></td>
+                        <td><code>@login_required</code></td>
+                        <td>Current user's VendorContact profile.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /admin</code></td>
+                        <td>
+                            <code>@login_required</code><br>
+                            <code>@roles_required("vendor_admin")</code>
+                        </td>
+                        <td>Vendor contact administration for authorized vendor admins.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · LANDING PAGE</span>
+
+            <h2 class="mt-2 fw-bold">
+                The public route intentionally requires no authentication
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">GET /</div>
+<pre><code>@main_bp.route("/")
+def landing():
+    """Public marketing/architecture page. No auth required."""
+
+    return render_template(
+        "landing.html"
+    )</code></pre>
+            </div>
+
+            <div class="public-flow mt-4">
+                <div>Anonymous Browser</div>
+                <span>→</span>
+                <div>GET /</div>
+                <span>→</span>
+                <div>No Login Required</div>
+                <span>→</span>
+                <div>landing.html</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · DASHBOARD</span>
+
+            <h2 class="mt-2 fw-bold">
+                Vendor scoping comes from trusted session state
+            </h2>
+
+            <p class="section-intro">
+                The dashboard demonstrates one of the strongest controls in this package:
+                the caller's <code>vendor_id</code> comes from the authenticated session created
+                during the OIDC callback. The route does not accept a vendor identifier from a query
+                string, form field, or URL parameter.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">GET /dashboard</div>
+<pre><code>@main_bp.route("/dashboard")
+@login_required
+def dashboard():
+    """
+    Vendor-scoped view: every query is filtered by the caller's vendor_id
+    from the session, never from client input.
+    """
+
+    user = session["user"]
+
+    vendor = db.session.get(
+        Vendor,
+        user["vendor_id"]
+    )
+
+    pos = (
+        db.session.query(PurchaseOrder)
+        .filter_by(
+            vendor_id=user["vendor_id"]
+        )
+        .order_by(
+            PurchaseOrder.issued_date.desc()
+        )
+        .all()
+    )
+
+    invoices = (
+        db.session.query(Invoice)
+        .filter_by(
+            vendor_id=user["vendor_id"]
+        )
+        .order_by(
+            Invoice.submitted_at.desc()
+        )
+        .all()
+    )
+
+    return render_template(
+        "dashboard.html",
+        vendor=vendor,
+        pos=pos,
+        invoices=invoices
+    )</code></pre>
+            </div>
+
+            <div class="tenant-flow mt-4">
+                <div>Authenticated Session</div>
+                <span>→</span>
+                <div><code>session["user"]["vendor_id"]</code></div>
+                <span>→</span>
+                <div>SQLAlchemy Filters</div>
+                <span>→</span>
+                <div>Only That Vendor's Data</div>
+                <span>→</span>
+                <div>dashboard.html</div>
+            </div>
+
+            <div class="security-note mt-3">
+                <strong>Important:</strong>
+                route authorization and row-level business scoping are separate controls.
+                A user may be allowed to open the dashboard route, but the queries still constrain
+                the data to the vendor identity established during login.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · WHY SESSION VENDOR_ID MATTERS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Preventing client-controlled tenant switching
+            </h2>
+
+            <div class="comparison-grid mt-4">
+                <article class="good">
+                    <span>TRUSTED DESIGN</span>
+                    <h3>Use server-trusted session identity</h3>
+<pre><code>vendor_id = session["user"]["vendor_id"]</code></pre>
+                    <p>
+                        The business scope was established from the provisioned
+                        <code>VendorContact</code> during authenticated login.
+                    </p>
+                </article>
+
+                <article class="bad">
+                    <span>RISKY DESIGN</span>
+                    <h3>Do not trust client-supplied vendor scope</h3>
+<pre><code>vendor_id = request.args["vendor_id"]</code></pre>
+                    <p>
+                        A caller could change the value and attempt to access another vendor's data
+                        unless a separate authorization check corrected it.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · PROFILE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Loading the authenticated user's application profile
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">GET /profile</div>
+<pre><code>@main_bp.route("/profile")
+@login_required
+def profile():
+
+    user = session["user"]
+
+    contact = db.session.get(
+        VendorContact,
+        user["contact_id"]
+    )
+
+    return render_template(
+        "profile.html",
+        contact=contact,
+        user=user
+    )</code></pre>
+            </div>
+
+            <div class="profile-flow mt-4">
+                <div>Authenticated Session</div>
+                <span>→</span>
+                <div><code>contact_id</code></div>
+                <span>→</span>
+                <div>VendorContact</div>
+                <span>→</span>
+                <div>profile.html</div>
+            </div>
+
+            <p class="section-intro mt-3">
+                The route combines session identity data with the authoritative
+                <code>VendorContact</code> database row before rendering the profile page.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · ADMIN PAGE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication + role authorization + vendor scoping
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">GET /admin</div>
+<pre><code>@main_bp.route("/admin")
+@login_required
+@roles_required("vendor_admin")
+def admin():
+    """Restricted to identities carrying the vendor_admin realm role."""
+
+    user = session["user"]
+
+    contacts = (
+        db.session.query(VendorContact)
+        .filter_by(
+            vendor_id=user["vendor_id"]
+        )
+        .order_by(
+            VendorContact.full_name
+        )
+        .all()
+    )
+
+    return render_template(
+        "admin.html",
+        contacts=contacts
+    )</code></pre>
+            </div>
+
+            <div class="admin-flow mt-4">
+                <div>Logged In?</div>
+                <span>→</span>
+                <div>vendor_admin Role?</div>
+                <span>→</span>
+                <div>Vendor ID from Session</div>
+                <span>→</span>
+                <div>Query Same-Vendor Contacts</div>
+                <span>→</span>
+                <div>admin.html</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · DECORATOR STACKING</span>
+
+            <h2 class="mt-2 fw-bold">
+                How the admin decorators execute
+            </h2>
+
+            <p class="section-intro">
+                Python applies stacked decorators from the function outward. With the current order,
+                <code>roles_required("vendor_admin")</code> wraps the view first, and then
+                <code>login_required</code> wraps that result.
+            </p>
+
+            <div class="stacking-diagram mt-4">
+                <div class="stack-layer top">
+                    <strong>HTTP Request</strong>
+                </div>
+                <div class="stack-layer">
+                    <strong>@login_required</strong>
+                    <small>First wrapper encountered at request time</small>
+                </div>
+                <div class="stack-layer">
+                    <strong>@roles_required("vendor_admin")</strong>
+                    <small>Checks session user and role intersection</small>
+                </div>
+                <div class="stack-layer bottom">
+                    <strong>admin()</strong>
+                    <small>Executes only after both checks pass</small>
+                </div>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Is <code>@login_required</code> redundant here?</h3>
+                <p class="mb-0">
+                    In this implementation, <code>roles_required()</code> already redirects when
+                    <code>session["user"]</code> is missing, so it already performs an authentication
+                    presence check. Keeping both decorators can still make the route's intent explicit,
+                    but the current code performs overlapping login checks.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · SERVER-SIDE RENDERING</span>
+
+            <h2 class="mt-2 fw-bold">
+                Routes pass ORM data into Jinja templates
+            </h2>
+
+            <div class="template-grid mt-4">
+                <article>
+                    <span>landing.html</span>
+                    <h3>Public page</h3>
+                    <p>No application data is required.</p>
+                </article>
+
+                <article>
+                    <span>dashboard.html</span>
+                    <h3>Vendor dashboard</h3>
+                    <p>Receives <code>vendor</code>, <code>pos</code>, and <code>invoices</code>.</p>
+                </article>
+
+                <article>
+                    <span>profile.html</span>
+                    <h3>User profile</h3>
+                    <p>Receives <code>contact</code> and <code>user</code>.</p>
+                </article>
+
+                <article>
+                    <span>admin.html</span>
+                    <h3>Vendor administration</h3>
+                    <p>Receives the vendor-scoped <code>contacts</code> collection.</p>
+                </article>
+            </div>
+
+            <div class="render-flow mt-4">
+                <div>Route Handler</div>
+                <span>→</span>
+                <div>SQLAlchemy Models</div>
+                <span>→</span>
+                <div><code>render_template(...)</code></div>
+                <span>→</span>
+                <div>Jinja HTML</div>
+                <span>→</span>
+                <div>Browser</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · SESSION IDENTITY CONTRACT</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>main/routes.py</code> depends on the contract created by <code>auth/routes.py</code>
+            </h2>
+
+            <div class="session-contract mt-4">
+                <div>
+                    <code>vendor_id</code>
+                    <span>Dashboard and admin data scope</span>
+                </div>
+                <div>
+                    <code>contact_id</code>
+                    <span>Profile lookup</span>
+                </div>
+                <div>
+                    <code>roles</code>
+                    <span>Role authorization</span>
+                </div>
+                <div>
+                    <code>sub</code>
+                    <span>Authenticated Keycloak identity</span>
+                </div>
+            </div>
+
+            <div class="security-note mt-3">
+                This is why the OIDC callback is a critical trust boundary: values placed in
+                <code>session["user"]</code> become authorization and tenant-scoping inputs for
+                later browser requests.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · UI SECURITY VS API SECURITY</span>
+
+            <h2 class="mt-2 fw-bold">
+                The main blueprint uses session security, not bearer-token security
+            </h2>
+
+            <div class="security-plane-grid mt-4">
+                <article>
+                    <span>BROWSER UI</span>
+                    <h3><code>main/</code></h3>
+                    <p>
+                        Uses Flask session state populated after the OIDC login callback.
+                    </p>
+                    <code>@login_required</code>
+                    <code>@roles_required(...)</code>
+                </article>
+
+                <article>
+                    <span>REST API</span>
+                    <h3><code>api/</code></h3>
+                    <p>
+                        Independently validates Keycloak bearer access tokens.
+                    </p>
+                    <code>@jwt_required</code>
+                    <code>@jwt_roles_required(...)</code>
+                </article>
+            </div>
+
+            <div class="security-note mt-3">
+                The application deliberately keeps the browser session model and the REST bearer-token
+                model separate, even though both ultimately represent the same enterprise identity domain.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · END-TO-END DASHBOARD FLOW</span>
+
+            <h2 class="mt-2 fw-bold">
+                From authenticated browser to vendor-scoped HTML
+            </h2>
+
+            <div class="end-to-end mt-4">
+                <div>Browser</div>
+                <span>→</span>
+                <div>GET /dashboard</div>
+                <span>→</span>
+                <div>@login_required</div>
+                <span>→</span>
+                <div>session["user"]</div>
+                <span>→</span>
+                <div>vendor_id</div>
+                <span>→</span>
+                <div>Vendor / PO / Invoice Queries</div>
+                <span>→</span>
+                <div>dashboard.html</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">14 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    The <code>main</code> package is where authenticated identity becomes a secure browser experience.
+                </h2>
+
+                <p>
+                    The package does more than render pages. It applies login requirements,
+                    enforces the <code>vendor_admin</code> role where needed, retrieves the business
+                    identity from trusted session state, scopes SQLAlchemy queries to the authenticated
+                    vendor, and passes only the relevant data into Jinja templates.
+                </p>
+
+                <p class="mb-0">
+                    The strongest design principle is that <strong>vendor scope is derived from the
+                    authenticated session rather than client input</strong>. This makes tenant isolation
+                    part of the server-side request path instead of trusting the browser to tell the
+                    application which vendor it should be allowed to see.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

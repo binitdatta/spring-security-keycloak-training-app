@@ -1,0 +1,309 @@
+/* ==========================================================================
+   Python Flask + Keycloak Series
+   Episode 01 - Architecture & Folder Structure
+   ========================================================================== */
+
+:root {
+    --pf-navy: #071a3d;
+    --pf-blue: #0d6efd;
+    --pf-blue-dark: #075fc8;
+    --pf-cyan: #20bfe7;
+    --pf-muted: #526987;
+    --pf-surface: #f4f8ff;
+    --pf-border: #cfe0f8;
+    --pf-white: #ffffff;
+}
+
+.flask-episode-page {
+    background: var(--pf-surface);
+    color: var(--pf-navy);
+}
+
+.flask-hero {
+    background:
+        radial-gradient(circle at 86% 22%, rgba(32, 191, 231, 0.24), transparent 28%),
+        linear-gradient(135deg, #063e96 0%, #0d6efd 58%, #28a9f4 100%);
+    color: var(--pf-white);
+}
+
+.episode-badge,
+.section-kicker,
+.hero-label {
+    display: inline-block;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    font-size: 0.78rem;
+}
+
+.episode-badge {
+    color: #d9f5ff;
+}
+
+.section-kicker {
+    color: var(--pf-blue-dark);
+}
+
+.flask-hero .lead {
+    max-width: 900px;
+    line-height: 1.65;
+}
+
+.tech-chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+    padding: 0.45rem 0.78rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.hero-card {
+    background: rgba(4, 31, 75, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 22px;
+    padding: 1.5rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+.hero-label {
+    color: #8fe8ff;
+}
+
+.hero-flow {
+    display: grid;
+    gap: 0.65rem;
+    text-align: center;
+}
+
+.hero-flow div {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 0.8rem;
+    font-weight: 700;
+}
+
+.hero-flow span {
+    font-weight: 800;
+    color: #8fe8ff;
+}
+
+.episode-section h2,
+.episode-section h3 {
+    color: var(--pf-navy);
+}
+
+.section-intro {
+    max-width: 1120px;
+    color: var(--pf-muted);
+    font-size: 1.06rem;
+    line-height: 1.75;
+}
+
+.architecture-placeholder {
+    border: 2px dashed #83b9ff;
+    border-radius: 24px;
+    background: var(--pf-white);
+    padding: 3rem 2rem;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(28, 65, 117, 0.06);
+}
+
+.placeholder-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 1.5rem;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--pf-blue), var(--pf-cyan));
+    color: var(--pf-white);
+    display: grid;
+    place-items: center;
+    font-size: 3rem;
+    line-height: 1;
+    box-shadow: 0 15px 35px rgba(13, 110, 253, 0.20);
+}
+
+.placeholder-flow {
+    color: #355986;
+    font-size: 1.05rem;
+    line-height: 2;
+    margin: 1rem auto;
+}
+
+.placeholder-flow strong {
+    color: var(--pf-blue);
+    padding: 0 0.18rem;
+}
+
+.placeholder-secondary {
+    color: #6b7f99;
+}
+
+.project-image-card {
+    background: var(--pf-white);
+    border: 1px solid var(--pf-border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(28, 65, 117, 0.10);
+}
+
+.project-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.project-image-caption {
+    padding: 1.25rem 1.5rem 1.5rem;
+    color: var(--pf-muted);
+    line-height: 1.65;
+}
+
+.project-image-caption strong {
+    display: block;
+    color: var(--pf-navy);
+    margin-bottom: 0.35rem;
+}
+
+.responsibility-grid,
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.responsibility-grid article,
+.detail-grid article {
+    background: var(--pf-white);
+    border: 1px solid var(--pf-border);
+    border-radius: 18px;
+    padding: 1.4rem;
+    box-shadow: 0 12px 30px rgba(28, 65, 117, 0.06);
+}
+
+.responsibility-grid h3,
+.detail-grid h3 {
+    font-size: 1.08rem;
+    font-weight: 800;
+    margin-top: 0.6rem;
+}
+
+.responsibility-grid p,
+.detail-grid p {
+    color: var(--pf-muted);
+    margin-bottom: 0;
+    line-height: 1.65;
+}
+
+.card-number {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    height: 28px;
+    padding: 0 0.5rem;
+    border-radius: 8px;
+    background: #eaf3ff;
+    color: var(--pf-blue);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.code-card {
+    overflow: hidden;
+    border-radius: 18px;
+    background: #061a38;
+    box-shadow: 0 16px 40px rgba(4, 25, 58, 0.18);
+}
+
+.code-title {
+    background: #0c2b59;
+    color: #bedcff;
+    padding: 0.8rem 1rem;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+}
+
+.code-card pre {
+    margin: 0;
+    padding: 1.3rem;
+    color: #eef6ff;
+    overflow-x: auto;
+    line-height: 1.55;
+}
+
+code {
+    font-size: 0.92em;
+}
+
+.operational-table {
+    --bs-table-bg: #ffffff;
+}
+
+.operational-table thead th {
+    background: #dceaff;
+    color: var(--pf-navy);
+    border-bottom: 1px solid #c5dcfb;
+}
+
+.operational-table tbody td {
+    color: var(--pf-muted);
+}
+
+.mental-model {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    background: var(--pf-white);
+    border: 1px solid var(--pf-border);
+    border-radius: 18px;
+    padding: 1.4rem;
+}
+
+.mental-model div {
+    background: #eef6ff;
+    border: 1px solid #d3e5fb;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    font-weight: 800;
+}
+
+.mental-model span {
+    color: var(--pf-blue);
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.final-callout {
+    border-left: 5px solid var(--pf-blue);
+    background: var(--pf-white);
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    color: var(--pf-muted);
+    line-height: 1.7;
+    box-shadow: 0 10px 25px rgba(28, 65, 117, 0.05);
+}
+
+.final-callout strong {
+    color: var(--pf-navy);
+}
+
+@media (max-width: 991.98px) {
+    .responsibility-grid,
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .architecture-placeholder {
+        padding: 2rem 1rem;
+    }
+
+    .placeholder-flow {
+        font-size: 0.95rem;
+    }
+}

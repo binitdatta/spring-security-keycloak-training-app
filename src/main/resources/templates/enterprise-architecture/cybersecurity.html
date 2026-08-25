@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Cybersecurity | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-cybersecurity.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 15</span><span class="hero-pill">CYBERSECURITY</span></div>
+<h1 class="hero-title mt-4">Cybersecurity Architecture Converts Business Risk into Layered Technical Controls</h1><p class="hero-copy mt-4">Strong cybersecurity is not a product purchase or audit badge. It is a layered architecture for identity, software, data, infrastructure, operations, detection, response and recovery — continuously adapted to changing threats.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Protect. Detect. Respond. Recover. Improve.</h2><div class="mental-stack mt-4"><div class="m1">Assets & Risk</div><span>↓</span><div class="m2">Preventive Controls</div><span>↓</span><div class="m3">Detection</div><span>↓</span><div class="m4">Recovery</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of cybersecurity</h2><div class="roadmap mt-4"><article><span>1</span><h3>Understand Assets</h3><p>Business value and exposure</p></article><b>→</b><article><span>2</span><h3>Model Threats</h3><p>Attack paths and trust boundaries</p></article><b>→</b><article><span>3</span><h3>Design Controls</h3><p>Prevent, detect and limit</p></article><b>→</b><article><span>4</span><h3>Operate Security</h3><p>Monitor, respond and patch</p></article><b>→</b><article><span>5</span><h3>Improve Continuously</h3><p>Lessons, risk and resilience</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">SECURITY ARCHITECTURE</span><h2 class="section-heading">Cybersecurity must be designed across every enterprise layer</h2></div></div>
+<p class="section-intro mt-4">Cybersecurity architecture translates business risk, threat models and compliance obligations into layered controls across identity, applications, data, networks, platforms, operations and third parties.</p>
+<div class="grid4 mt-4">
+<article><span>CONFIDENTIALITY</span><h3>Prevent unauthorized disclosure</h3><p>Identity, access control, encryption and data handling.</p></article>
+<article><span>INTEGRITY</span><h3>Prevent unauthorized modification</h3><p>Signatures, change control, validation and auditability.</p></article>
+<article><span>AVAILABILITY</span><h3>Keep services usable</h3><p>Resilience, DDoS defense, recovery and capacity.</p></article>
+<article><span>ACCOUNTABILITY</span><h3>Know who did what</h3><p>Audit logs, identity attribution and monitoring.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">DEFENSE IN DEPTH</span><h2 class="section-heading">No single control should carry the entire security burden</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>IDENTITY</span><strong>MFA · Federation · Least Privilege · PAM</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Secure SDLC · SAST/SCA · API Security · Input Validation</strong></div>
+<div class="layer l3"><span>DATA</span><strong>Classification · Encryption · DLP · Retention</strong></div>
+<div class="layer l4"><span>PLATFORM &amp; NETWORK</span><strong>Segmentation · WAF · EDR · Hardening · Secrets</strong></div>
+<div class="layer l5"><span>OPERATIONS</span><strong>SIEM · Detection · Incident Response · Recovery</strong></div>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">THREAT MODELING</span><h2 class="section-heading">Design controls against realistic attack paths</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>ASSET</span><strong>What matters?</strong></div><b>→</b>
+<div class="flow-node f2"><span>THREAT</span><strong>Who / how could attack?</strong></div><b>→</b>
+<div class="flow-node f3"><span>CONTROL</span><strong>Prevent / detect / recover</strong></div><b>→</b>
+<div class="flow-node f4"><span>RESIDUAL RISK</span><strong>What remains?</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">SECURE SDLC</span><h2 class="section-heading">Security begins before deployment</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>DESIGN</span><h3>Threat model</h3><p>Trust boundaries, abuse cases and security requirements.</p></article>
+<article><span>BUILD</span><h3>Secure coding + dependency control</h3><p>SAST, SCA, secret scanning and reviewed frameworks.</p></article>
+<article><span>TEST</span><h3>Dynamic and adversarial testing</h3><p>DAST, API testing, penetration testing where appropriate.</p></article>
+<article><span>OPERATE</span><h3>Patch and monitor</h3><p>Vulnerability response, telemetry and incident readiness.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">DATA SECURITY</span><h2 class="section-heading">Protect data according to classification and use</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>CLASSIFY</span><h3>Know sensitivity</h3><p>Public, internal, confidential, regulated, restricted.</p></article>
+<article><span>MINIMIZE</span><h3>Reduce unnecessary data</h3><p>Less collected and replicated data means less exposure.</p></article>
+<article><span>ENCRYPT</span><h3>Protect at rest and in transit</h3><p>Key management and access controls matter as much as algorithms.</p></article>
+<article><span>MONITOR</span><h3>Detect abnormal access</h3><p>Audit reads, exports, admin actions and sensitive flows.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">VULNERABILITY MANAGEMENT</span><h2 class="section-heading">Security posture degrades continuously without maintenance</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>DISCOVER</span><h3>Know the asset estate</h3><p>Applications, libraries, images, hosts, SaaS and cloud resources.</p></article>
+<article><span>PRIORITIZE</span><h3>Risk > CVSS alone</h3><p>Exposure, exploitability, business criticality and compensating controls matter.</p></article>
+<article><span>REMEDIATE</span><h3>Patch, upgrade or mitigate</h3><p>Track ownership, SLA and exceptions.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">SECURITY OPERATIONS</span><h2 class="section-heading">Detection and response complete the control loop</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>SIEM</span><h3>Centralize signals</h3><p>Identity, endpoint, network, cloud and application events.</p></article>
+<article><span>DETECTION</span><h3>Identify suspicious behavior</h3><p>Rules, analytics and threat intelligence.</p></article>
+<article><span>RESPONSE</span><h3>Contain and eradicate</h3><p>Account disablement, host isolation, token revocation and remediation.</p></article>
+<article><span>RECOVERY</span><h3>Restore safely</h3><p>Backups, rebuilds, credential rotation and lessons learned.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">THIRD-PARTY RISK</span><h2 class="section-heading">Your architecture inherits supplier risk</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>SAAS</span><h3>External platforms</h3><p>Assess IAM, data, integration, incident response and continuity.</p></article>
+<article><span>SOFTWARE SUPPLY CHAIN</span><h3>Libraries and images</h3><p>Scan dependencies, validate provenance and update safely.</p></article>
+<article><span>PARTNERS</span><h3>Connected enterprises</h3><p>Limit trust and data exchange to explicit contracts and identities.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common enterprise security failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Security only at perimeter</h3><p>Internal compromise bypasses assumed trust.</p></article>
+<article><span>02</span><h3>Compliance = security</h3><p>Passing an audit does not prove strong architecture.</p></article>
+<article><span>03</span><h3>Shared credentials</h3><p>Destroy accountability and revocation.</p></article>
+<article><span>04</span><h3>Unknown assets</h3><p>You cannot patch what you do not know exists.</p></article>
+<article><span>05</span><h3>No recovery practice</h3><p>Response plans fail during real incidents.</p></article>
+<article><span>06</span><h3>Security exceptions with no expiry</h3><p>Temporary risk becomes permanent debt.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture and Security should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Security Reference Architecture</strong><p>Identity, application, data, network and operations controls.</p></article>
+<article><span>02</span><strong>Threat Models</strong><p>Trust boundaries, abuse cases and mitigations.</p></article>
+<article><span>03</span><strong>Security Standards</strong><p>IAM, crypto, secrets, logging and platform hardening.</p></article>
+<article><span>04</span><strong>Secure SDLC Controls</strong><p>Scanning, testing and release gates.</p></article>
+<article><span>05</span><strong>Detection Architecture</strong><p>Telemetry, SIEM and response workflows.</p></article>
+<article><span>06</span><strong>Risk / Exception Register</strong><p>Owners, compensating controls and expiry.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Security architecture should make compromise harder, smaller and more recoverable</h2>
+<p class="mt-3">The goal is not to promise that incidents will never happen. The goal is to reduce attack likelihood, constrain blast radius, detect abnormal behavior quickly, preserve critical assets and recover safely.</p><div class="final-flow mt-4"><div>Risk</div><b>→</b><div>Controls</div><b>→</b><div>Detection</div><b>→</b><div>Response</div><b>→</b><div>Recovery</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

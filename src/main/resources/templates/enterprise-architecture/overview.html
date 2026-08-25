@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Enterprise Architecture Overview | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="ea-overview-hero">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-8">
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    <span class="module-number">
+                        EA 01
+                    </span>
+
+                    <span class="ea-overview-eyebrow">
+                        Enterprise Architecture Foundations
+                    </span>
+
+                </div>
+
+                <h1 class="display-4 fw-bold mt-3">
+                    Enterprise Architecture Connects Business Strategy
+                    to Technology Execution
+                </h1>
+
+                <p class="lead mt-4 mb-0">
+                    Enterprise Architecture provides a disciplined way
+                    to understand an organization as a connected system
+                    of business capabilities, processes, applications,
+                    data, integrations, infrastructure, security,
+                    operating models and strategic outcomes.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <aside class="ea-hero-definition">
+
+                    <span class="ea-definition-label">
+                        Working Definition
+                    </span>
+
+                    <h2>
+                        Enterprise Architecture
+                    </h2>
+
+                    <p>
+                        A structured practice for aligning business
+                        goals, operating capabilities and technology
+                        investments across the enterprise.
+                    </p>
+
+                    <div class="ea-definition-equation">
+
+                        <span>
+                            Strategy
+                        </span>
+
+                        <b>+</b>
+
+                        <span>
+                            Business Capabilities
+                        </span>
+
+                        <b>+</b>
+
+                        <span>
+                            Technology Execution
+                        </span>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- SESSION ROADMAP                                               -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="ea-session-roadmap-title">
+
+        <span class="section-kicker">
+            YouTube Session Roadmap
+        </span>
+
+        <h2 id="ea-session-roadmap-title"
+            class="fw-bold mt-2">
+            A structured journey through Enterprise Architecture
+        </h2>
+
+        <div class="ea-session-roadmap mt-4">
+
+            <a href="#why-ea-matters"
+               class="ea-roadmap-step">
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Why EA Matters
+                </strong>
+
+                <small>
+                    Business and technology alignment
+                </small>
+
+            </a>
+
+            <div class="ea-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#architecture-domains"
+               class="ea-roadmap-step">
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Architecture Domains
+                </strong>
+
+                <small>
+                    Business, data, application and technology
+                </small>
+
+            </a>
+
+            <div class="ea-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#architecture-lifecycle"
+               class="ea-roadmap-step">
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Architecture Lifecycle
+                </strong>
+
+                <small>
+                    Current state to target state
+                </small>
+
+            </a>
+
+            <div class="ea-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#architecture-artifacts"
+               class="ea-roadmap-step">
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    EA Artifacts
+                </strong>
+
+                <small>
+                    Maps, standards and roadmaps
+                </small>
+
+            </a>
+
+            <div class="ea-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#ea-governance"
+               class="ea-roadmap-step">
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Governance
+                </strong>
+
+                <small>
+                    Decisions, standards and accountability
+                </small>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- WHY EA MATTERS                                                -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="why-ea-matters"
+             aria-labelledby="why-ea-title">
+
+        <span class="section-kicker">
+            Why Enterprise Architecture Matters
+        </span>
+
+        <h2 id="why-ea-title"
+            class="fw-bold mt-2">
+            Large organizations are systems of interconnected systems
+        </h2>
+
+        <p class="text-secondary">
+            A business initiative rarely affects only one application.
+            It can change business processes, customer experiences,
+            integrations, data ownership, security controls, operating
+            costs, compliance obligations and support responsibilities.
+        </p>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="ea-value-card h-100">
+
+                    <span class="ea-value-number">
+                        01
+                    </span>
+
+                    <h3>
+                        Strategic Alignment
+                    </h3>
+
+                    <p>
+                        Connect technology investments to measurable
+                        business priorities and outcomes.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="ea-value-card h-100">
+
+                    <span class="ea-value-number">
+                        02
+                    </span>
+
+                    <h3>
+                        Reduced Duplication
+                    </h3>
+
+                    <p>
+                        Identify overlapping platforms, redundant
+                        applications and repeated capabilities.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="ea-value-card h-100">
+
+                    <span class="ea-value-number">
+                        03
+                    </span>
+
+                    <h3>
+                        Risk Visibility
+                    </h3>
+
+                    <p>
+                        Expose security, compliance, integration,
+                        resilience and vendor-dependency risks.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="ea-value-card h-100">
+
+                    <span class="ea-value-number">
+                        04
+                    </span>
+
+                    <h3>
+                        Investment Prioritization
+                    </h3>
+
+                    <p>
+                        Direct funding toward platforms and capabilities
+                        with the greatest enterprise value.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <div class="ea-problem-solution-panel mt-4">
+
+            <div class="ea-problem-column">
+
+                <span class="ea-column-label problem-label">
+                    Without Enterprise Architecture
+                </span>
+
+                <ul>
+
+                    <li>
+                        Teams purchase overlapping SaaS platforms.
+                    </li>
+
+                    <li>
+                        Applications create isolated copies of data.
+                    </li>
+
+                    <li>
+                        Security standards differ by project.
+                    </li>
+
+                    <li>
+                        Integrations become brittle point-to-point links.
+                    </li>
+
+                    <li>
+                        Technology decisions are made without enterprise
+                        context.
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <div class="ea-transformation-arrow">
+                →
+            </div>
+
+            <div class="ea-solution-column">
+
+                <span class="ea-column-label solution-label">
+                    With Enterprise Architecture
+                </span>
+
+                <ul>
+
+                    <li>
+                        Capabilities and platforms are mapped centrally.
+                    </li>
+
+                    <li>
+                        Data ownership and integration patterns are clear.
+                    </li>
+
+                    <li>
+                        Security and compliance are designed consistently.
+                    </li>
+
+                    <li>
+                        Reusable reference architectures guide delivery.
+                    </li>
+
+                    <li>
+                        Decisions support long-term strategic direction.
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ENTERPRISE ARCHITECTURE LANDSCAPE IMAGE                       -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="ea-landscape-image-title">
+
+        <div class="ea-visual-section">
+
+            <div class="text-center mb-4">
+
+            <span class="section-kicker">
+                Enterprise Architecture Visualization
+            </span>
+
+                <h2 id="ea-landscape-image-title"
+                    class="fw-bold mt-2">
+                    Enterprise Landscape Overview
+                </h2>
+
+                <p class="text-secondary mx-auto ea-visual-description">
+                    This enterprise landscape presents the organization as
+                    a connected set of horizontal architectural layers.
+
+                    Business strategy and capabilities establish direction,
+                    while channels, applications, integration, data,
+                    infrastructure, cybersecurity, governance and operations
+                    work together to deliver enterprise outcomes.
+                </p>
+
+            </div>
+
+            <div class="card border-0 shadow-lg overflow-hidden ea-image-card">
+
+                <div class="card-header ea-image-card-header">
+
+                    <div>
+
+                    <span class="ea-image-header-label">
+                        Architecture Reference View
+                    </span>
+
+                        <h3 class="h5 fw-bold mb-0 mt-1">
+                            Business Strategy to Technology Execution
+                        </h3>
+
+                    </div>
+
+                    <span class="badge rounded-pill text-bg-light text-primary">
+                    Horizontal Enterprise Layers
+                </span>
+
+                </div>
+
+                <div class="card-body bg-white p-2 p-lg-3 text-center">
+
+                    <img th:src="@{/images/enterprise-architecture-overview.png}"
+                         src="/images/enterprise-architecture-overview.png"
+                         class="img-fluid ea-training-image"
+                         alt="Enterprise Architecture landscape showing business strategy, capabilities, channels, applications, integration, data, infrastructure, security, governance and operations"
+                         role="button"
+                         tabindex="0"
+                         data-bs-toggle="modal"
+                         data-bs-target="#eaLandscapeImageModal">
+
+                </div>
+
+                <div class="card-footer border-0 bg-light p-3">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+
+                            <div class="ea-image-insight h-100">
+
+                            <span class="ea-image-insight-number">
+                                1
+                            </span>
+
+                                <div>
+
+                                    <strong>
+                                        Business-Led
+                                    </strong>
+
+                                    <p class="mb-0">
+                                        Architecture begins with strategy,
+                                        outcomes and business capabilities—not
+                                        with individual technology products.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="ea-image-insight h-100">
+
+                            <span class="ea-image-insight-number">
+                                2
+                            </span>
+
+                                <div>
+
+                                    <strong>
+                                        Layered and Connected
+                                    </strong>
+
+                                    <p class="mb-0">
+                                        Applications, APIs, data, cloud
+                                        platforms and security controls form
+                                        an interconnected enterprise system.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="ea-image-insight h-100">
+
+                            <span class="ea-image-insight-number">
+                                3
+                            </span>
+
+                                <div>
+
+                                    <strong>
+                                        Governed End to End
+                                    </strong>
+
+                                    <p class="mb-0">
+                                        Standards, risk management,
+                                        cybersecurity and operating models
+                                        apply across every architecture layer.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+                <strong>
+                    Video discussion point:
+                </strong>
+
+                Enterprise Architecture is not an isolated technology
+                diagram. It demonstrates how strategy, people, processes,
+                information, applications and technology cooperate to
+                produce measurable business value.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- CITY PLANNING ANALOGY                                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="ea-analogy-title">
+
+        <span class="section-kicker">
+            Real-Life Analogy
+        </span>
+
+        <h2 id="ea-analogy-title"
+            class="fw-bold mt-2">
+            Enterprise Architecture is similar to planning a modern city
+        </h2>
+
+        <div class="ea-city-analogy mt-4">
+
+            <article class="ea-city-card">
+
+                <span class="ea-city-code">
+                    Z
+                </span>
+
+                <h3>
+                    Zoning and Land Use
+                </h3>
+
+                <p>
+                    Determines where residential, commercial,
+                    industrial and public capabilities belong.
+                </p>
+
+                <div class="ea-city-equivalent">
+                    Business capability architecture
+                </div>
+
+            </article>
+
+            <article class="ea-city-card">
+
+                <span class="ea-city-code">
+                    R
+                </span>
+
+                <h3>
+                    Roads and Transportation
+                </h3>
+
+                <p>
+                    Connects locations and enables people and goods to
+                    move reliably.
+                </p>
+
+                <div class="ea-city-equivalent">
+                    Integration and API architecture
+                </div>
+
+            </article>
+
+            <article class="ea-city-card">
+
+                <span class="ea-city-code">
+                    U
+                </span>
+
+                <h3>
+                    Utilities
+                </h3>
+
+                <p>
+                    Provides shared electricity, water,
+                    telecommunications and essential services.
+                </p>
+
+                <div class="ea-city-equivalent">
+                    Cloud, platform and shared services
+                </div>
+
+            </article>
+
+            <article class="ea-city-card">
+
+                <span class="ea-city-code">
+                    S
+                </span>
+
+                <h3>
+                    Safety and Regulation
+                </h3>
+
+                <p>
+                    Establishes building codes, emergency services,
+                    inspections and public safety controls.
+                </p>
+
+                <div class="ea-city-equivalent">
+                    Cybersecurity, compliance and governance
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+            <strong>
+                Teaching takeaway:
+            </strong>
+
+            A city would become chaotic if every building owner created
+            roads, utilities and safety rules independently. Large
+            enterprises face the same problem when every technology team
+            makes architecture decisions without shared standards and
+            enterprise context.
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ARCHITECTURE DOMAINS                                          -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="architecture-domains"
+             aria-labelledby="architecture-domains-title">
+
+        <span class="section-kicker">
+            Core Architecture Domains
+        </span>
+
+        <h2 id="architecture-domains-title"
+            class="fw-bold mt-2">
+            Enterprise Architecture examines the organization through
+            multiple connected views
+        </h2>
+
+        <div class="ea-domain-grid mt-4">
+
+            <!-- Business Architecture -->
+
+            <article class="ea-domain-card business-domain-card">
+
+                <div class="ea-domain-heading">
+
+                    <span class="ea-domain-code">
+                        BA
+                    </span>
+
+                    <div>
+
+                        <span class="ea-domain-label">
+                            Domain 1
+                        </span>
+
+                        <h3>
+                            Business Architecture
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    Describes what the organization does, why it exists
+                    and which capabilities, processes, roles and outcomes
+                    are required.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Business strategy and goals
+                    </li>
+
+                    <li>
+                        Business capability maps
+                    </li>
+
+                    <li>
+                        Value streams and customer journeys
+                    </li>
+
+                    <li>
+                        Organizational roles and operating model
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <!-- Application Architecture -->
+
+            <article class="ea-domain-card application-domain-card">
+
+                <div class="ea-domain-heading">
+
+                    <span class="ea-domain-code">
+                        AA
+                    </span>
+
+                    <div>
+
+                        <span class="ea-domain-label">
+                            Domain 2
+                        </span>
+
+                        <h3>
+                            Application Architecture
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    Describes applications, services, platforms,
+                    interfaces and how they support business
+                    capabilities.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Application portfolio
+                    </li>
+
+                    <li>
+                        SaaS and custom applications
+                    </li>
+
+                    <li>
+                        Service and API boundaries
+                    </li>
+
+                    <li>
+                        Integration dependencies
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <!-- Data Architecture -->
+
+            <article class="ea-domain-card data-domain-card">
+
+                <div class="ea-domain-heading">
+
+                    <span class="ea-domain-code">
+                        DA
+                    </span>
+
+                    <div>
+
+                        <span class="ea-domain-label">
+                            Domain 3
+                        </span>
+
+                        <h3>
+                            Data Architecture
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    Describes enterprise information, data ownership,
+                    movement, quality, lifecycle and governance.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Master and reference data
+                    </li>
+
+                    <li>
+                        Operational and analytical data
+                    </li>
+
+                    <li>
+                        Data classification and retention
+                    </li>
+
+                    <li>
+                        Data lineage and quality
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <!-- Technology Architecture -->
+
+            <article class="ea-domain-card technology-domain-card">
+
+                <div class="ea-domain-heading">
+
+                    <span class="ea-domain-code">
+                        TA
+                    </span>
+
+                    <div>
+
+                        <span class="ea-domain-label">
+                            Domain 4
+                        </span>
+
+                        <h3>
+                            Technology Architecture
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    Describes infrastructure, cloud services, networks,
+                    runtime platforms, databases and operational
+                    technologies.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Public cloud and data centers
+                    </li>
+
+                    <li>
+                        Networks and connectivity
+                    </li>
+
+                    <li>
+                        Runtime and container platforms
+                    </li>
+
+                    <li>
+                        Resilience and observability
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <!-- Security Architecture -->
+
+            <article class="ea-domain-card security-domain-card">
+
+                <div class="ea-domain-heading">
+
+                    <span class="ea-domain-code">
+                        SA
+                    </span>
+
+                    <div>
+
+                        <span class="ea-domain-label">
+                            Cross-Cutting Domain
+                        </span>
+
+                        <h3>
+                            Security Architecture
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    Protects identities, systems, data, networks and
+                    transactions across every architecture domain.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Identity and access management
+                    </li>
+
+                    <li>
+                        Zero Trust and network security
+                    </li>
+
+                    <li>
+                        Encryption, PKI and secrets
+                    </li>
+
+                    <li>
+                        Regulatory and audit controls
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <!-- Integration Architecture -->
+
+            <article class="ea-domain-card integration-domain-card">
+
+                <div class="ea-domain-heading">
+
+                    <span class="ea-domain-code">
+                        IA
+                    </span>
+
+                    <div>
+
+                        <span class="ea-domain-label">
+                            Cross-Cutting Domain
+                        </span>
+
+                        <h3>
+                            Integration Architecture
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    Defines how applications, partners, data platforms
+                    and business processes exchange information.
+                </p>
+
+                <ul>
+
+                    <li>
+                        REST and event-driven APIs
+                    </li>
+
+                    <li>
+                        Messaging and streaming
+                    </li>
+
+                    <li>
+                        Batch and file integration
+                    </li>
+
+                    <li>
+                        Workflow orchestration
+                    </li>
+
+                </ul>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- BUSINESS CAPABILITY VIEW                                      -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="capability-view-title">
+
+        <span class="section-kicker">
+            Capability-Oriented Thinking
+        </span>
+
+        <h2 id="capability-view-title"
+            class="fw-bold mt-2">
+            Start with what the business must be capable of doing
+        </h2>
+
+        <p class="text-secondary">
+            Business capabilities are more stable than individual
+            applications. A platform may be replaced, but capabilities
+            such as customer management, procurement, order fulfillment,
+            financial accounting and identity management continue to
+            exist.
+        </p>
+
+        <div class="ea-capability-map mt-4">
+
+            <div class="ea-capability-layer strategic-layer">
+
+                <span>
+                    Strategic Capabilities
+                </span>
+
+                <div>
+
+                    <strong>
+                        Corporate Strategy
+                    </strong>
+
+                    <strong>
+                        Market Planning
+                    </strong>
+
+                    <strong>
+                        Product Portfolio
+                    </strong>
+
+                    <strong>
+                        Risk Governance
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="ea-capability-layer core-layer">
+
+                <span>
+                    Core Business Capabilities
+                </span>
+
+                <div>
+
+                    <strong>
+                        Customer Management
+                    </strong>
+
+                    <strong>
+                        Product Management
+                    </strong>
+
+                    <strong>
+                        Sales and Commerce
+                    </strong>
+
+                    <strong>
+                        Order Fulfillment
+                    </strong>
+
+                    <strong>
+                        Service Delivery
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="ea-capability-layer supporting-layer">
+
+                <span>
+                    Supporting Capabilities
+                </span>
+
+                <div>
+
+                    <strong>
+                        Finance
+                    </strong>
+
+                    <strong>
+                        Human Resources
+                    </strong>
+
+                    <strong>
+                        Procurement
+                    </strong>
+
+                    <strong>
+                        Legal
+                    </strong>
+
+                    <strong>
+                        IT Operations
+                    </strong>
+
+                    <strong>
+                        Cybersecurity
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="ea-capability-question mt-4">
+
+            <span class="ea-question-mark">
+                ?
+            </span>
+
+            <div>
+
+                <h3>
+                    The architecture question is not only:
+                    “Which application do we use?”
+                </h3>
+
+                <p class="mb-0">
+                    The stronger question is:
+                    <strong>
+                        “Which business capability are we trying to
+                        strengthen, and what people, process, data and
+                        technology changes are required?”
+                    </strong>
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- CURRENT TO TARGET STATE                                       -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="architecture-lifecycle"
+             aria-labelledby="architecture-lifecycle-title">
+
+        <span class="section-kicker">
+            Architecture Lifecycle
+        </span>
+
+        <h2 id="architecture-lifecycle-title"
+            class="fw-bold mt-2">
+            Enterprise Architecture moves the organization from current
+            state to target state
+        </h2>
+
+        <div class="ea-state-transformation mt-4">
+
+            <article class="ea-state-card current-state-card">
+
+                <span class="ea-state-label">
+                    CURRENT STATE
+                </span>
+
+                <h3>
+                    Where are we today?
+                </h3>
+
+                <ul>
+
+                    <li>
+                        Existing applications and vendors
+                    </li>
+
+                    <li>
+                        Current business processes
+                    </li>
+
+                    <li>
+                        Legacy technology and technical debt
+                    </li>
+
+                    <li>
+                        Data silos and integration dependencies
+                    </li>
+
+                    <li>
+                        Security, compliance and resilience gaps
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <div class="ea-state-arrow">
+
+                <span>
+                    Architecture Roadmap
+                </span>
+
+                <b>
+                    →
+                </b>
+
+                <small>
+                    Transitional states, priorities and investments
+                </small>
+
+            </div>
+
+            <article class="ea-state-card target-state-card">
+
+                <span class="ea-state-label">
+                    TARGET STATE
+                </span>
+
+                <h3>
+                    Where do we need to go?
+                </h3>
+
+                <ul>
+
+                    <li>
+                        Strategic business capabilities
+                    </li>
+
+                    <li>
+                        Simplified application portfolio
+                    </li>
+
+                    <li>
+                        Governed enterprise data
+                    </li>
+
+                    <li>
+                        Reusable integration platforms
+                    </li>
+
+                    <li>
+                        Secure and resilient cloud architecture
+                    </li>
+
+                </ul>
+
+            </article>
+
+        </div>
+
+        <div class="ea-lifecycle-flow mt-4">
+
+            <article>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Discover
+                </strong>
+
+                <small>
+                    Understand strategy, problems and stakeholders
+                </small>
+
+            </article>
+
+            <b>
+                →
+            </b>
+
+            <article>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Assess
+                </strong>
+
+                <small>
+                    Document current capabilities and technology
+                </small>
+
+            </article>
+
+            <b>
+                →
+            </b>
+
+            <article>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Design
+                </strong>
+
+                <small>
+                    Define target architecture and principles
+                </small>
+
+            </article>
+
+            <b>
+                →
+            </b>
+
+            <article>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Plan
+                </strong>
+
+                <small>
+                    Create transition architectures and roadmaps
+                </small>
+
+            </article>
+
+            <b>
+                →
+            </b>
+
+            <article>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Govern
+                </strong>
+
+                <small>
+                    Guide execution and measure outcomes
+                </small>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ENTERPRISE ARCHITECTURE ROADMAP IMAGE                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="ea-roadmap-image-title">
+
+        <div class="ea-visual-section ea-roadmap-visual-section">
+
+            <div class="text-center mb-4">
+
+            <span class="section-kicker">
+                Enterprise Transformation Roadmap
+            </span>
+
+                <h2 id="ea-roadmap-image-title"
+                    class="fw-bold mt-2">
+                    Current State → Transition Architecture → Target State
+                </h2>
+
+                <p class="text-secondary mx-auto ea-visual-description">
+                    Enterprise transformation rarely occurs in one large
+                    technology replacement.
+
+                    Architects define a controlled sequence of assessment,
+                    planning, modernization, migration and optimization
+                    activities that progressively move the organization
+                    toward its target architecture.
+                </p>
+
+            </div>
+
+            <div class="card border-0 shadow-lg overflow-hidden ea-image-card">
+
+                <div class="card-header ea-image-card-header ea-roadmap-card-header">
+
+                    <div>
+
+                    <span class="ea-image-header-label">
+                        Architecture Transformation View
+                    </span>
+
+                        <h3 class="h5 fw-bold mb-0 mt-1">
+                            From Fragmented Systems to a Modern Enterprise
+                        </h3>
+
+                    </div>
+
+                    <span class="badge rounded-pill text-bg-light text-success">
+                    Assess · Plan · Build · Migrate · Optimize
+                </span>
+
+                </div>
+
+                <div class="card-body bg-white p-2 p-lg-3 text-center">
+
+                    <img th:src="@{/images/enterprise-architecture-roadmap.png}"
+                         src="/images/enterprise-architecture-roadmap.png"
+                         class="img-fluid ea-training-image"
+                         alt="Enterprise Architecture roadmap showing current state, transition architecture activities and target state across business, applications, integration, data, infrastructure, security and operations"
+                         role="button"
+                         tabindex="0"
+                         data-bs-toggle="modal"
+                         data-bs-target="#eaRoadmapImageModal">
+
+                </div>
+
+                <div class="card-footer border-0 bg-light p-3">
+
+                    <div class="ea-roadmap-phase-summary">
+
+                        <div class="ea-roadmap-phase">
+
+                        <span>
+                            1
+                        </span>
+
+                            <strong>
+                                Assess
+                            </strong>
+
+                            <small>
+                                Document the existing architecture,
+                                dependencies, costs, risks and technical debt.
+                            </small>
+
+                        </div>
+
+                        <div class="ea-roadmap-phase-arrow">
+                            →
+                        </div>
+
+                        <div class="ea-roadmap-phase">
+
+                        <span>
+                            2
+                        </span>
+
+                            <strong>
+                                Plan
+                            </strong>
+
+                            <small>
+                                Define the target state, priorities,
+                                transition architectures and investment plan.
+                            </small>
+
+                        </div>
+
+                        <div class="ea-roadmap-phase-arrow">
+                            →
+                        </div>
+
+                        <div class="ea-roadmap-phase">
+
+                        <span>
+                            3
+                        </span>
+
+                            <strong>
+                                Build
+                            </strong>
+
+                            <small>
+                                Establish reusable platforms, standards,
+                                security controls and foundational services.
+                            </small>
+
+                        </div>
+
+                        <div class="ea-roadmap-phase-arrow">
+                            →
+                        </div>
+
+                        <div class="ea-roadmap-phase">
+
+                        <span>
+                            4
+                        </span>
+
+                            <strong>
+                                Migrate
+                            </strong>
+
+                            <small>
+                                Move applications, integrations and data in
+                                controlled, measurable implementation waves.
+                            </small>
+
+                        </div>
+
+                        <div class="ea-roadmap-phase-arrow">
+                            →
+                        </div>
+
+                        <div class="ea-roadmap-phase">
+
+                        <span>
+                            5
+                        </span>
+
+                            <strong>
+                                Optimize
+                            </strong>
+
+                            <small>
+                                Measure value, improve operations and refine
+                                the architecture as business needs evolve.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-lg-4">
+
+                    <article class="ea-roadmap-teaching-card h-100">
+
+                    <span class="ea-roadmap-teaching-label current-label">
+                        Current State
+                    </span>
+
+                        <h3>
+                            Understand reality
+                        </h3>
+
+                        <p class="mb-0">
+                            Capture legacy applications, data silos,
+                            point-to-point integrations, operational
+                            limitations, compliance gaps and accumulated
+                            technical debt.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="ea-roadmap-teaching-card h-100">
+
+                    <span class="ea-roadmap-teaching-label transition-label">
+                        Transition Architecture
+                    </span>
+
+                        <h3>
+                            Control the journey
+                        </h3>
+
+                        <p class="mb-0">
+                            Introduce temporary and reusable capabilities
+                            that allow the enterprise to modernize while
+                            continuing to operate critical business services.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="ea-roadmap-teaching-card h-100">
+
+                    <span class="ea-roadmap-teaching-label target-label">
+                        Target State
+                    </span>
+
+                        <h3>
+                            Deliver strategic outcomes
+                        </h3>
+
+                        <p class="mb-0">
+                            Create a modular, secure, governed, observable
+                            and resilient architecture aligned with future
+                            business capabilities.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-success border-0 shadow-sm mt-4 mb-0">
+
+                <strong>
+                    Video discussion point:
+                </strong>
+
+                A target architecture describes the destination. The
+                transition architecture explains how the enterprise reaches
+                that destination without disrupting existing customers,
+                employees and business operations.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ARCHITECTURE ARTIFACTS                                        -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="architecture-artifacts"
+             aria-labelledby="architecture-artifacts-title">
+
+        <span class="section-kicker">
+            Architecture Deliverables
+        </span>
+
+        <h2 id="architecture-artifacts-title"
+            class="fw-bold mt-2">
+            Common Enterprise Architecture artifacts
+        </h2>
+
+        <div class="ea-artifact-grid mt-4">
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    CM
+                </span>
+
+                <h3>
+                    Capability Map
+                </h3>
+
+                <p>
+                    Shows what the organization must be able to do,
+                    independent of systems and organization charts.
+                </p>
+
+            </article>
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    AP
+                </span>
+
+                <h3>
+                    Application Portfolio
+                </h3>
+
+                <p>
+                    Catalogs applications, owners, business usage,
+                    lifecycle, cost, risk and strategic fit.
+                </p>
+
+            </article>
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    DF
+                </span>
+
+                <h3>
+                    Data Flow Diagram
+                </h3>
+
+                <p>
+                    Shows how data moves between business processes,
+                    applications, partners and platforms.
+                </p>
+
+            </article>
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    RA
+                </span>
+
+                <h3>
+                    Reference Architecture
+                </h3>
+
+                <p>
+                    Provides an approved reusable design for recurring
+                    solution patterns.
+                </p>
+
+            </article>
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    PR
+                </span>
+
+                <h3>
+                    Architecture Principles
+                </h3>
+
+                <p>
+                    Establishes durable rules that guide technology and
+                    design decisions.
+                </p>
+
+            </article>
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    RM
+                </span>
+
+                <h3>
+                    Technology Roadmap
+                </h3>
+
+                <p>
+                    Sequences modernization, migration, retirement and
+                    capability-building initiatives.
+                </p>
+
+            </article>
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    TD
+                </span>
+
+                <h3>
+                    Technology Standards
+                </h3>
+
+                <p>
+                    Defines preferred, tolerated, emerging and retiring
+                    technologies.
+                </p>
+
+            </article>
+
+            <article class="ea-artifact-card">
+
+                <span class="ea-artifact-code">
+                    DR
+                </span>
+
+                <h3>
+                    Decision Record
+                </h3>
+
+                <p>
+                    Documents a decision, alternatives, rationale,
+                    tradeoffs and consequences.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- STAKEHOLDER VIEWS                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="ea-stakeholders-title">
+
+        <span class="section-kicker">
+            Stakeholder Perspectives
+        </span>
+
+        <h2 id="ea-stakeholders-title"
+            class="fw-bold mt-2">
+            Different leaders ask different architecture questions
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Stakeholder</th>
+                    <th>Primary concern</th>
+                    <th>Architecture question</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <strong>
+                            CEO / Business Executive
+                        </strong>
+                    </td>
+
+                    <td>
+                        Growth, efficiency and competitive position
+                    </td>
+
+                    <td>
+                        Will this architecture help us execute the
+                        business strategy?
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            CFO
+                        </strong>
+                    </td>
+
+                    <td>
+                        Investment, operating cost and financial risk
+                    </td>
+
+                    <td>
+                        Are we funding reusable capabilities or creating
+                        duplicate cost?
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            CIO / CTO
+                        </strong>
+                    </td>
+
+                    <td>
+                        Technology direction, delivery and resilience
+                    </td>
+
+                    <td>
+                        Is the technology portfolio scalable,
+                        supportable and strategically aligned?
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            CISO
+                        </strong>
+                    </td>
+
+                    <td>
+                        Cybersecurity, identity and regulatory exposure
+                    </td>
+
+                    <td>
+                        Are trust boundaries, controls and risks visible
+                        and consistently managed?
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Product Manager
+                        </strong>
+                    </td>
+
+                    <td>
+                        Customer outcomes and product roadmap
+                    </td>
+
+                    <td>
+                        Which enterprise capabilities can the product
+                        reuse instead of rebuilding?
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Engineering Team
+                        </strong>
+                    </td>
+
+                    <td>
+                        Implementation, maintainability and performance
+                    </td>
+
+                    <td>
+                        Which patterns, standards and platforms should
+                        guide the solution?
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Operations
+                        </strong>
+                    </td>
+
+                    <td>
+                        Reliability, monitoring and support
+                    </td>
+
+                    <td>
+                        Can this solution be operated, observed and
+                        recovered effectively?
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- GOVERNANCE                                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="ea-governance"
+             aria-labelledby="ea-governance-title">
+
+        <span class="section-kicker">
+            Architecture Governance
+        </span>
+
+        <h2 id="ea-governance-title"
+            class="fw-bold mt-2">
+            Governance turns architecture from documentation into
+            coordinated action
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-7">
+
+                <div class="ea-governance-flow h-100">
+
+                    <article>
+
+                        <span>
+                            1
+                        </span>
+
+                        <strong>
+                            Intake
+                        </strong>
+
+                        <small>
+                            Understand the initiative and business need
+                        </small>
+
+                    </article>
+
+                    <article>
+
+                        <span>
+                            2
+                        </span>
+
+                        <strong>
+                            Assessment
+                        </strong>
+
+                        <small>
+                            Evaluate architecture, security and data impact
+                        </small>
+
+                    </article>
+
+                    <article>
+
+                        <span>
+                            3
+                        </span>
+
+                        <strong>
+                            Decision
+                        </strong>
+
+                        <small>
+                            Approve, revise, defer or reject
+                        </small>
+
+                    </article>
+
+                    <article>
+
+                        <span>
+                            4
+                        </span>
+
+                        <strong>
+                            Guardrails
+                        </strong>
+
+                        <small>
+                            Define standards and required controls
+                        </small>
+
+                    </article>
+
+                    <article>
+
+                        <span>
+                            5
+                        </span>
+
+                        <strong>
+                            Follow-Through
+                        </strong>
+
+                        <small>
+                            Verify implementation and outcomes
+                        </small>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <aside class="ea-governance-principles h-100">
+
+                    <span class="section-kicker">
+                        Good Governance Is
+                    </span>
+
+                    <ul class="mt-3">
+
+                        <li>
+                            Transparent
+                        </li>
+
+                        <li>
+                            Risk-based
+                        </li>
+
+                        <li>
+                            Timely
+                        </li>
+
+                        <li>
+                            Evidence-driven
+                        </li>
+
+                        <li>
+                            Collaborative
+                        </li>
+
+                        <li>
+                            Accountable
+                        </li>
+
+                    </ul>
+
+                    <div class="alert alert-warning border-0 mb-0">
+
+                        Governance should not become a late-stage
+                        documentation checkpoint. Architects should
+                        engage while meaningful design choices can still
+                        be influenced.
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- EA MATURITY                                                   -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="ea-maturity-title">
+
+        <span class="section-kicker">
+            Enterprise Architecture Maturity
+        </span>
+
+        <h2 id="ea-maturity-title"
+            class="fw-bold mt-2">
+            EA practices typically mature through recognizable stages
+        </h2>
+
+        <div class="ea-maturity-ladder mt-4">
+
+            <article>
+
+                <span class="ea-maturity-level">
+                    Level 1
+                </span>
+
+                <h3>
+                    Reactive
+                </h3>
+
+                <p>
+                    Architecture is consulted mainly after major
+                    problems emerge.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span class="ea-maturity-level">
+                    Level 2
+                </span>
+
+                <h3>
+                    Documented
+                </h3>
+
+                <p>
+                    Teams create diagrams and inventories, but governance
+                    remains inconsistent.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span class="ea-maturity-level">
+                    Level 3
+                </span>
+
+                <h3>
+                    Standardized
+                </h3>
+
+                <p>
+                    Reference architectures, principles and reviews are
+                    broadly adopted.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span class="ea-maturity-level">
+                    Level 4
+                </span>
+
+                <h3>
+                    Strategic
+                </h3>
+
+                <p>
+                    Architecture actively shapes portfolios, investments
+                    and transformation roadmaps.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span class="ea-maturity-level">
+                    Level 5
+                </span>
+
+                <h3>
+                    Adaptive
+                </h3>
+
+                <p>
+                    Architecture data, governance and roadmaps evolve
+                    continuously with business change.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ACCORDION                                                     -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="ea-questions-title">
+
+        <span class="section-kicker">
+            Frequently Asked Questions
+        </span>
+
+        <h2 id="ea-questions-title"
+            class="fw-bold mt-2">
+            Common Enterprise Architecture questions
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-4"
+             id="eaOverviewAccordion">
+
+            <!-- Question 1 -->
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eaQuestionOne"
+                            aria-expanded="true"
+                            aria-controls="eaQuestionOne">
+
+                        Is Enterprise Architecture only about technology?
+                    </button>
+
+                </h3>
+
+                <div id="eaQuestionOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#eaOverviewAccordion">
+
+                    <div class="accordion-body">
+
+                        No. Enterprise Architecture begins with business
+                        strategy, capabilities, value streams, operating
+                        models and stakeholder outcomes.
+
+                        Technology architecture is essential, but it is
+                        only one part of the larger enterprise system.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Question 2 -->
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eaQuestionTwo"
+                            aria-expanded="false"
+                            aria-controls="eaQuestionTwo">
+
+                        How is an Enterprise Architect different from a
+                        Solution Architect?
+                    </button>
+
+                </h3>
+
+                <div id="eaQuestionTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eaOverviewAccordion">
+
+                    <div class="accordion-body">
+
+                        An Enterprise Architect works across business
+                        capabilities, portfolios, standards and long-term
+                        transformation.
+
+                        A Solution Architect normally focuses on the
+                        architecture of a specific initiative or solution.
+
+                        The two roles should collaborate closely so
+                        project-level decisions align with enterprise
+                        direction.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Question 3 -->
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eaQuestionThree"
+                            aria-expanded="false"
+                            aria-controls="eaQuestionThree">
+
+                        Does Enterprise Architecture slow down delivery?
+                    </button>
+
+                </h3>
+
+                <div id="eaQuestionThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eaOverviewAccordion">
+
+                    <div class="accordion-body">
+
+                        Poorly designed governance can slow delivery.
+
+                        Effective Enterprise Architecture accelerates
+                        delivery by providing reusable patterns,
+                        technology standards, approved platforms,
+                        security guardrails and earlier visibility into
+                        cross-functional risks.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Question 4 -->
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eaQuestionFour"
+                            aria-expanded="false"
+                            aria-controls="eaQuestionFour">
+
+                        Where should an Enterprise Architecture practice
+                        begin?
+                    </button>
+
+                </h3>
+
+                <div id="eaQuestionFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eaOverviewAccordion">
+
+                    <div class="accordion-body">
+
+                        Start with a small number of high-value artifacts:
+                        a business capability map, application portfolio,
+                        major data flows, technology standards, security
+                        principles and a prioritized modernization
+                        roadmap.
+
+                        The goal is not to document everything. The goal
+                        is to improve important decisions.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Question 5 -->
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eaQuestionFive"
+                            aria-expanded="false"
+                            aria-controls="eaQuestionFive">
+
+                        What role does Enterprise Architecture play in AI?
+                    </button>
+
+                </h3>
+
+                <div id="eaQuestionFive"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eaOverviewAccordion">
+
+                    <div class="accordion-body">
+
+                        AI solutions depend on enterprise identities,
+                        APIs, trusted data, security controls, cloud
+                        platforms, model access, cost governance,
+                        observability and human accountability.
+
+                        Enterprise Architecture helps ensure AI
+                        initiatives are integrated into the existing
+                        enterprise rather than deployed as isolated
+                        experiments.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL TAKEAWAY                                                -->
+    <!-- ============================================================= -->
+
+    <section class="ea-final-takeaway mt-5">
+
+        <span class="section-kicker text-white-50">
+            Final Mental Model
+        </span>
+
+        <h2 class="display-6 fw-bold mt-2">
+            Enterprise Architecture is the connective tissue between
+            strategy and execution
+        </h2>
+
+        <div class="ea-final-flow mt-4">
+
+            <div>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Understand Strategy
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Map Capabilities
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Design Target Architecture
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Build the Roadmap
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Govern Execution
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p class="lead mt-4 mb-0">
+            The objective is not to create more diagrams. The objective
+            is to help the enterprise make better, safer, faster and more
+            durable decisions.
+        </p>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ENTERPRISE LANDSCAPE FULL-SCREEN MODAL                        -->
+    <!-- ============================================================= -->
+
+    <div class="modal fade"
+         id="eaLandscapeImageModal"
+         tabindex="-1"
+         aria-labelledby="eaLandscapeImageModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-fullscreen">
+
+            <div class="modal-content bg-dark">
+
+                <div class="modal-header border-secondary text-white">
+
+                    <div>
+
+                        <h2 class="modal-title fs-5"
+                            id="eaLandscapeImageModalLabel">
+                            Enterprise Architecture Landscape Overview
+                        </h2>
+
+                        <div class="small text-white-50">
+                            Scroll horizontally or use browser zoom to inspect
+                            the detailed architecture layers.
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-0 p-md-3 ea-image-modal-body">
+
+                    <img th:src="@{/images/enterprise-architecture-overview.png}"
+                         src="/images/enterprise-architecture-overview.png"
+                         class="ea-modal-image"
+                         alt="Expanded Enterprise Architecture landscape overview">
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            data-bs-dismiss="modal">
+                        Close Architecture Diagram
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- ENTERPRISE ROADMAP FULL-SCREEN MODAL                          -->
+    <!-- ============================================================= -->
+
+    <div class="modal fade"
+         id="eaRoadmapImageModal"
+         tabindex="-1"
+         aria-labelledby="eaRoadmapImageModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-fullscreen">
+
+            <div class="modal-content bg-dark">
+
+                <div class="modal-header border-secondary text-white">
+
+                    <div>
+
+                        <h2 class="modal-title fs-5"
+                            id="eaRoadmapImageModalLabel">
+                            Current State to Target State Roadmap
+                        </h2>
+
+                        <div class="small text-white-50">
+                            Scroll horizontally or use browser zoom to inspect
+                            each transformation domain.
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-0 p-md-3 ea-image-modal-body">
+
+                    <img th:src="@{/images/enterprise-architecture-roadmap.png}"
+                         src="/images/enterprise-architecture-roadmap.png"
+                         class="ea-modal-image"
+                         alt="Expanded Enterprise Architecture transformation roadmap">
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            data-bs-dismiss="modal">
+                        Close Roadmap Diagram
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

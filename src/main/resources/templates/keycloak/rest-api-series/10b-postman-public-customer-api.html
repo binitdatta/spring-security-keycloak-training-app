@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Postman Public + Customer API Walkthrough | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-10b-postman-public-customer-api.css}">
+</head>
+
+<body class="postman-10b-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="p10b-hero">
+        <div class="container py-5">
+
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+
+                    <span class="page-badge">
+                        EPISODE 10B · POSTMAN API EXECUTION
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        From OAuth2 Tokens to Real REST API Calls
+                    </h1>
+
+                    <p class="lead mt-3">
+                        Part 10A explained how the Postman collection obtains and stores
+                        Keycloak access tokens. Part 10B now uses those tokens — and also
+                        deliberately uses no token for public APIs — to demonstrate how the
+                        Spring Boot Resource Server behaves at runtime.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Postman</span>
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">Spring Boot :8093</span>
+                        <span class="tech-chip">Public REST APIs</span>
+                        <span class="tech-chip">Bearer JWT</span>
+                        <span class="tech-chip">CUSTOMER Identity</span>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="hero-card">
+                        <span class="hero-label">WHAT WE PROVE</span>
+
+                        <div class="hero-flow mt-3">
+                            <div>Keycloak issues JWTs</div>
+                            <span>↓</span>
+                            <div>Public Catalog needs no token</div>
+                            <span>↓</span>
+                            <div>Customer API needs userToken</div>
+                            <span>↓</span>
+                            <div>Spring Security enforces policy</div>
+                        </div>
+                    </article>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- PURPOSE                                                    -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section">
+
+            <span class="section-kicker">01 · Purpose</span>
+
+            <h2 class="mt-2 fw-bold">
+                Move beyond token generation and prove the Resource Server policy.
+            </h2>
+
+            <p class="section-intro">
+                In the previous walkthrough, Postman created two collection variables:
+                <code>adminToken</code> and <code>userToken</code>. This page continues
+                from there. We first confirm the application project and token responses,
+                then exercise the public catalog endpoints, and finally call an authenticated
+                CUSTOMER endpoint.
+            </p>
+
+            <div class="security-map mt-4">
+
+                <article>
+                    <span>PUBLIC</span>
+                    <strong>Catalog Search</strong>
+                    <small>No Bearer token required</small>
+                </article>
+
+                <article>
+                    <span>PUBLIC</span>
+                    <strong>Product by SKU</strong>
+                    <small>No Bearer token required</small>
+                </article>
+
+                <article>
+                    <span>PUBLIC</span>
+                    <strong>Categories</strong>
+                    <small>No Bearer token required</small>
+                </article>
+
+                <article>
+                    <span>CUSTOMER</span>
+                    <strong>Who Am I</strong>
+                    <small>Requires <code>userToken</code></small>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREENSHOT 17                                              -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">02 · Screenshot 17 — Application Project</span>
+
+            <h2 class="mt-2 fw-bold">
+                The Postman collection is testing a real Spring Boot application.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-17.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-17.png}"
+                         alt="IntelliJ project tree for keycloak ecommerce resource server">
+                </a>
+            </div>
+
+            <div class="explanation-grid mt-4">
+
+                <article>
+                    <span>APPLICATION</span>
+                    <strong>Layered Spring Boot structure</strong>
+                    <p>
+                        The project contains configuration, controllers, DTOs, entities,
+                        exception handling, mappers, repositories, and services under
+                        <code>com.keycloak.ecommerce</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SUPPORTING ASSETS</span>
+                    <strong>Database + IAM definitions</strong>
+                    <p>
+                        The screenshot also shows <code>schema.sql</code>,
+                        <code>seed-data.sql</code>, <code>application.yml</code>, and the
+                        Keycloak realm JSON used to build the local test environment.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREENSHOT 18                                              -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">03 · Screenshot 18 — ADMIN Token Success</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak successfully issues the service-account access token.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-18.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-18.png}"
+                         alt="Successful Keycloak Client Credentials token response in Postman">
+                </a>
+            </div>
+
+            <div class="response-summary mt-4">
+
+                <article>
+                    <span>HTTP</span>
+                    <strong>200 OK</strong>
+                </article>
+
+                <article>
+                    <span>TOKEN TYPE</span>
+                    <strong>Bearer</strong>
+                </article>
+
+                <article>
+                    <span>LIFETIME</span>
+                    <strong>900 seconds</strong>
+                </article>
+
+                <article>
+                    <span>SCOPE</span>
+                    <strong>ecommerce-audience</strong>
+                </article>
+
+            </div>
+
+            <p class="section-intro mt-3">
+                This is the machine-to-machine token produced by the Client Credentials
+                request. In Part 10A, the post-response script stores its
+                <code>access_token</code> in the collection variable
+                <code>adminToken</code>.
+            </p>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREENSHOT 19                                              -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">04 · Screenshot 19 — CUSTOMER Token Success</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak also issues a user access token for Alice Nguyen.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-19.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-19.png}"
+                         alt="Successful Keycloak user token response for Alice Nguyen in Postman">
+                </a>
+            </div>
+
+            <div class="important-note mt-4">
+                The response includes an access token and, unlike the Client Credentials
+                response, also shows user-session-oriented fields such as
+                <code>refresh_token</code> and <code>session_state</code>. The collection
+                stores the access token in <code>userToken</code>.
+            </div>
+
+            <div class="warning-note mt-3">
+                This local lab uses Keycloak Direct Access Grants / OAuth2 Password Grant
+                to obtain the user token quickly from Postman. For modern interactive
+                browser or mobile applications, use Authorization Code + PKCE instead.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PUBLIC SEARCH                                              -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">05 · Public Catalog — Search Products</span>
+
+            <h2 class="mt-2 fw-bold">
+                The first API deliberately proves that authentication is not always required.
+            </h2>
+
+            <div class="flow-strip mt-4">
+                <div>Postman</div>
+                <span>→</span>
+                <div>GET /api/v1/products</div>
+                <span>→</span>
+                <div>No Bearer JWT</div>
+                <span>→</span>
+                <div>Spring Security permits GET</div>
+                <span>→</span>
+                <div>200 JSON</div>
+            </div>
+
+        </section>
+
+        <section class="walk-section mt-4">
+
+            <span class="section-kicker">06 · Screenshot 20 — Search Authorization</span>
+
+            <h2 class="mt-2 fw-bold">
+                Search Products inherits <code>No Auth</code>.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-20.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-20.png}"
+                         alt="Postman Search Products request showing No Auth">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                This directly corresponds to the Spring Security policy that permits
+                <code>GET</code> requests to product, category, and tag catalog endpoints.
+                No access token is necessary for this read-only catalog operation.
+            </p>
+
+        </section>
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">07 · Screenshot 21 — Search Query Parameter</span>
+
+            <h2 class="mt-2 fw-bold">
+                The request searches for products containing <code>NovaBook</code>.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-21.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-21.png}"
+                         alt="Postman Search Products query parameter name NovaBook">
+                </a>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request</div>
+                <pre th:inline="none"><code>GET {{baseUrl}}/api/v1/products?name=NovaBook</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                <code>{{baseUrl}}</code> resolves to the Spring Boot service,
+                <code>http://localhost:8093</code>. The <code>name</code> query parameter
+                narrows the product search.
+            </p>
+
+        </section>
+
+        <!-- Screens 22-24 are intentionally grouped -->
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">08 · Screenshots 22–24 — Headers, Body, Scripts</span>
+
+            <h2 class="mt-2 fw-bold">
+                A simple GET request needs very little client-side configuration.
+            </h2>
+
+            <div class="image-grid mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-22.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-22.png}"
+                             alt="Search Products headers">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-22 · Headers</strong>
+                        <span>No custom Bearer Authorization header is needed.</span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-23.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-23.png}"
+                             alt="Search Products body set to none">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-23 · Body</strong>
+                        <span>The GET search request does not carry a request body.</span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-24.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-24.png}"
+                             alt="Search Products scripts tab">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-24 · Scripts</strong>
+                        <span>No request-specific Postman script is required.</span>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">09 · Screenshot 25 — Search Products Response</span>
+
+            <h2 class="mt-2 fw-bold">
+                The public request succeeds with HTTP 200 and product JSON.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-25.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-25.png}"
+                         alt="Successful Search Products response containing NovaBook data">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                The response contains a paged <code>content</code> array. The screenshot
+                shows a NovaBook product with fields such as product ID, category,
+                SKU, product name, description, price, currency, stock quantity,
+                reorder level, status, weight, images, and tags.
+            </p>
+
+            <div class="important-note mt-4">
+                This is an important security demonstration: <strong>200 OK without a
+                token is correct behavior</strong> because the application explicitly
+                declares read-only catalog access as public.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PRODUCT BY SKU                                             -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">10 · Screenshots 26–27 — Get Product by SKU</span>
+
+            <h2 class="mt-2 fw-bold">
+                A second public endpoint retrieves one product by a stable SKU.
+            </h2>
+
+            <div class="image-grid two-col mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-26.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-26.png}"
+                             alt="Get Product by SKU request with No Auth">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-26 · Request Security</strong>
+                        <span>
+                            <code>GET /api/v1/products/sku/LAP-NB14-BLK</code>
+                            inherits No Auth.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-27.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-27.png}"
+                             alt="Successful product by SKU JSON response">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-27 · 200 Response</strong>
+                        <span>
+                            The API returns the NovaBook 14&quot; Ultrabook,
+                            including price, stock, status, and image metadata.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request</div>
+                <pre th:inline="none"><code>GET {{baseUrl}}/api/v1/products/sku/LAP-NB14-BLK</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CATEGORIES                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">11 · Screenshots 28–29 — List Categories</span>
+
+            <h2 class="mt-2 fw-bold">
+                Category browsing is also public read-only functionality.
+            </h2>
+
+            <div class="image-grid two-col mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-28.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-28.png}"
+                             alt="List Categories request showing No Auth">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-28 · Request Security</strong>
+                        <span>
+                            <code>GET /api/v1/categories</code> inherits
+                            the collection's No Auth policy.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-29.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-29.png}"
+                             alt="Successful List Categories response">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-29 · 200 Response</strong>
+                        <span>
+                            The JSON array contains category records such as
+                            Electronics and Home &amp; Kitchen.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CUSTOMER WHO AM I                                         -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">12 · Screenshot 30 — Authenticated CUSTOMER API</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>Who Am I</code> crosses the boundary from public access to authenticated identity.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-30.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-30.png}"
+                         alt="Who Am I authenticated customer API response for Alice Nguyen">
+                </a>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request</div>
+                <pre th:inline="none"><code>GET {{baseUrl}}/api/v1/customers/me
+
+Authorization: Bearer {{userToken}}</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                Unlike the catalog calls, <code>/api/v1/customers/me</code> is not public.
+                The Postman request uses the access token previously obtained for
+                <code>alice.nguyen</code>. Spring Security authenticates the JWT,
+                maps its Keycloak roles to Spring authorities, and permits the request
+                when the caller is authorized.
+            </p>
+
+            <div class="explanation-grid mt-4">
+
+                <article>
+                    <span>IDENTITY LINK</span>
+                    <strong>Keycloak subject → application customer</strong>
+                    <p>
+                        The response includes a <code>keycloakSubject</code> value.
+                        This provides the durable link between the identity represented by
+                        the Keycloak JWT and the corresponding application customer record.
+                    </p>
+                </article>
+
+                <article>
+                    <span>BUSINESS DATA</span>
+                    <strong>The API returns the caller's own profile</strong>
+                    <p>
+                        The response includes Alice's application-level profile information
+                        and related addresses. Authentication establishes identity; the
+                        business service uses that identity to retrieve the correct record.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECURITY MODEL                                             -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">13 · What Spring Security Is Proving</span>
+
+            <h2 class="mt-2 fw-bold">
+                The same REST API can contain public and protected resources.
+            </h2>
+
+            <div class="policy-table-wrap mt-4">
+                <table class="table policy-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Token</th>
+                        <th>Expected Policy</th>
+                        <th>Expected Result</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>GET product search</td>
+                        <td>None</td>
+                        <td>Public catalog read</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>GET product by SKU</td>
+                        <td>None</td>
+                        <td>Public catalog read</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>GET categories</td>
+                        <td>None</td>
+                        <td>Public catalog read</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>GET customers/me</td>
+                        <td><code>userToken</code></td>
+                        <td>CUSTOMER or ADMIN</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>GET customers/me</td>
+                        <td>None</td>
+                        <td>Authentication required</td>
+                        <td><span class="status-bad">401</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TEACHING SEQUENCE                                          -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">14 · Recommended Video Teaching Sequence</span>
+
+            <h2 class="mt-2 fw-bold">
+                Use these screenshots to tell one continuous security story.
+            </h2>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><p>Show the IntelliJ project so the audience knows Postman is calling a real Spring Boot backend.</p></article>
+                <article><span>2</span><p>Show the successful ADMIN token and explain machine identity.</p></article>
+                <article><span>3</span><p>Show the successful Alice token and explain human identity.</p></article>
+                <article><span>4</span><p>Call Search Products without a token and explain why No Auth is intentional.</p></article>
+                <article><span>5</span><p>Explain the <code>name=NovaBook</code> query parameter.</p></article>
+                <article><span>6</span><p>Show that GET needs no body and no special script.</p></article>
+                <article><span>7</span><p>Send the request and show the 200 product response.</p></article>
+                <article><span>8</span><p>Repeat the public-access proof with Product by SKU and Categories.</p></article>
+                <article><span>9</span><p>Open Who Am I and explain that the security model now changes.</p></article>
+                <article><span>10</span><p>Use <code>userToken</code>, send the request, and connect the Keycloak subject to Alice's application customer record.</p></article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAKEAWAY                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+
+                <span class="section-kicker">Episode 10B Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    OAuth2 security is not about making every endpoint private — it is about enforcing the right policy on every endpoint.
+                </h2>
+
+                <p class="mb-0">
+                    Public catalog reads succeed without authentication because the
+                    Spring Security configuration explicitly permits them. Customer
+                    identity APIs require a valid Keycloak JWT. Postman makes that
+                    difference visible: the same application returns 200 for intentional
+                    anonymous access and also uses authenticated identity when business
+                    operations require it.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

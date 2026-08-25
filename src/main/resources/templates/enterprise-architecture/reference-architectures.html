@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Reference Architectures | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Shared application styling -->
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+
+    <!-- Page-specific styling -->
+    <link rel="stylesheet"
+          th:href="@{/css/enterprise-architecture-reference-architectures.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="eara-hero">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-8">
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    <span class="module-number">
+                        EA 04
+                    </span>
+
+                    <span class="eara-eyebrow">
+                        Reusable Enterprise Design Guidance
+                    </span>
+
+                </div>
+
+                <h1 class="display-4 fw-bold mt-3">
+                    Reference Architectures Turn Enterprise Standards
+                    into Reusable Solution Blueprints
+                </h1>
+
+                <p class="lead mt-4 mb-0">
+                    A Reference Architecture captures a proven,
+                    reusable approach for solving a recurring class of
+                    business and technology problems.
+
+                    It combines architecture principles, logical
+                    building blocks, integration patterns, security
+                    controls, operational expectations and approved
+                    technology choices without forcing every solution
+                    to be identical.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <aside class="eara-hero-card">
+
+                    <span class="eara-hero-label">
+                        Working Mental Model
+                    </span>
+
+                    <h2>
+                        Standardize what matters.
+                        Adapt what differs.
+                    </h2>
+
+                    <div class="eara-hero-flow">
+
+                        <span>
+                            Principles
+                        </span>
+
+                        <b>
+                            ↓
+                        </b>
+
+                        <span>
+                            Standards and Guardrails
+                        </span>
+
+                        <b>
+                            ↓
+                        </b>
+
+                        <span>
+                            Reference Architecture
+                        </span>
+
+                        <b>
+                            ↓
+                        </b>
+
+                        <span>
+                            Solution Architecture
+                        </span>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- SESSION ROADMAP                                               -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-session-roadmap-title">
+
+        <span class="section-kicker">
+            YouTube Session Roadmap
+        </span>
+
+        <h2 id="eara-session-roadmap-title"
+            class="fw-bold mt-2">
+            A structured walkthrough of Reference Architecture
+        </h2>
+
+        <div class="eara-session-roadmap mt-4">
+
+            <a href="#reference-foundations"
+               class="eara-roadmap-step">
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Define the Concept
+                </strong>
+
+                <small>
+                    Purpose, scope and boundaries
+                </small>
+
+            </a>
+
+            <div class="eara-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#reference-anatomy"
+               class="eara-roadmap-step">
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Examine the Anatomy
+                </strong>
+
+                <small>
+                    Building blocks and decisions
+                </small>
+
+            </a>
+
+            <div class="eara-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#reference-types"
+               class="eara-roadmap-step">
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Compare the Types
+                </strong>
+
+                <small>
+                    Cloud, security, data and integration
+                </small>
+
+            </a>
+
+            <div class="eara-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#reference-example"
+               class="eara-roadmap-step">
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Study an Example
+                </strong>
+
+                <small>
+                    Secure enterprise web platform
+                </small>
+
+            </a>
+
+            <div class="eara-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#reference-governance"
+               class="eara-roadmap-step">
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Govern and Evolve
+                </strong>
+
+                <small>
+                    Adoption, exceptions and lifecycle
+                </small>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FOUNDATIONS                                                   -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="reference-foundations"
+             aria-labelledby="reference-foundations-title">
+
+        <span class="section-kicker">
+            Reference Architecture Foundations
+        </span>
+
+        <h2 id="reference-foundations-title"
+            class="fw-bold mt-2">
+            A Reference Architecture sits between enterprise direction
+            and project-specific design
+        </h2>
+
+        <p class="text-secondary">
+            Principles explain the architectural direction.
+
+            Standards identify approved technologies and mandatory
+            controls.
+
+            Reference Architectures organize those decisions into a
+            reusable blueprint.
+
+            Solution Architectures then apply the blueprint to a
+            particular product, project or business capability.
+        </p>
+
+        <div class="eara-definition-grid mt-4">
+
+            <article class="eara-definition-card
+                            eara-principle-card">
+
+                <span class="eara-definition-code">
+                    P
+                </span>
+
+                <h3>
+                    Architecture Principle
+                </h3>
+
+                <p>
+                    A durable statement that guides decisions across the
+                    enterprise.
+                </p>
+
+                <div>
+                    Security and privacy must be designed into every
+                    solution.
+                </div>
+
+            </article>
+
+            <article class="eara-definition-card
+                            eara-standard-card">
+
+                <span class="eara-definition-code">
+                    S
+                </span>
+
+                <h3>
+                    Technology Standard
+                </h3>
+
+                <p>
+                    A mandatory or approved implementation requirement.
+                </p>
+
+                <div>
+                    Browser applications use OIDC Authorization Code
+                    Grant with PKCE.
+                </div>
+
+            </article>
+
+            <article class="eara-definition-card
+                            eara-reference-card">
+
+                <span class="eara-definition-code">
+                    RA
+                </span>
+
+                <h3>
+                    Reference Architecture
+                </h3>
+
+                <p>
+                    A reusable arrangement of capabilities, components,
+                    interactions and controls.
+                </p>
+
+                <div>
+                    Enterprise web application reference architecture.
+                </div>
+
+            </article>
+
+            <article class="eara-definition-card
+                            eara-solution-card">
+
+                <span class="eara-definition-code">
+                    SA
+                </span>
+
+                <h3>
+                    Solution Architecture
+                </h3>
+
+                <p>
+                    A concrete design for a specific initiative and its
+                    requirements.
+                </p>
+
+                <div>
+                    Architecture for the Customer Order Management
+                    Portal.
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="eara-direction-stack mt-4">
+
+            <article>
+
+                <span>
+                    1
+                </span>
+
+                <div>
+
+                    <strong>
+                        Enterprise Strategy
+                    </strong>
+
+                    <small>
+                        Defines the outcomes and capabilities the
+                        organization needs.
+                    </small>
+
+                </div>
+
+            </article>
+
+            <div class="eara-direction-arrow">
+                ↓
+            </div>
+
+            <article>
+
+                <span>
+                    2
+                </span>
+
+                <div>
+
+                    <strong>
+                        Architecture Principles and Policies
+                    </strong>
+
+                    <small>
+                        Establish durable direction and mandatory
+                        organizational rules.
+                    </small>
+
+                </div>
+
+            </article>
+
+            <div class="eara-direction-arrow">
+                ↓
+            </div>
+
+            <article>
+
+                <span>
+                    3
+                </span>
+
+                <div>
+
+                    <strong>
+                        Standards and Reference Architectures
+                    </strong>
+
+                    <small>
+                        Provide approved technologies, patterns,
+                        building blocks and controls.
+                    </small>
+
+                </div>
+
+            </article>
+
+            <div class="eara-direction-arrow">
+                ↓
+            </div>
+
+            <article>
+
+                <span>
+                    4
+                </span>
+
+                <div>
+
+                    <strong>
+                        Solution Architecture
+                    </strong>
+
+                    <small>
+                        Applies reusable guidance to a specific business
+                        and technical context.
+                    </small>
+
+                </div>
+
+            </article>
+
+            <div class="eara-direction-arrow">
+                ↓
+            </div>
+
+            <article>
+
+                <span>
+                    5
+                </span>
+
+                <div>
+
+                    <strong>
+                        Implementation and Evidence
+                    </strong>
+
+                    <small>
+                        Demonstrates that the approved architecture was
+                        implemented and operates correctly.
+                    </small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- WHY REFERENCE ARCHITECTURES MATTER                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-value-title">
+
+        <span class="section-kicker">
+            Enterprise Value
+        </span>
+
+        <h2 id="eara-value-title"
+            class="fw-bold mt-2">
+            Reference Architectures reduce repeated design work without
+            eliminating engineering judgment
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eara-value-card h-100">
+
+                    <span class="eara-value-number">
+                        01
+                    </span>
+
+                    <h3>
+                        Faster Delivery
+                    </h3>
+
+                    <p>
+                        Teams begin from an approved architecture rather
+                        than designing every foundational decision again.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eara-value-card h-100">
+
+                    <span class="eara-value-number">
+                        02
+                    </span>
+
+                    <h3>
+                        Consistent Controls
+                    </h3>
+
+                    <p>
+                        Security, privacy, resilience, observability and
+                        compliance controls are applied predictably.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eara-value-card h-100">
+
+                    <span class="eara-value-number">
+                        03
+                    </span>
+
+                    <h3>
+                        Reduced Risk
+                    </h3>
+
+                    <p>
+                        Proven patterns reduce avoidable design errors
+                        and expose important tradeoffs early.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eara-value-card h-100">
+
+                    <span class="eara-value-number">
+                        04
+                    </span>
+
+                    <h3>
+                        Enterprise Reuse
+                    </h3>
+
+                    <p>
+                        Shared services, platforms, APIs and operational
+                        capabilities are reused across initiatives.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <div class="eara-problem-solution mt-4">
+
+            <article class="eara-without-reference">
+
+                <span class="eara-comparison-label">
+                    WITHOUT A REFERENCE ARCHITECTURE
+                </span>
+
+                <ul>
+
+                    <li>
+                        Every team selects its own identity pattern.
+                    </li>
+
+                    <li>
+                        Logging and monitoring vary by application.
+                    </li>
+
+                    <li>
+                        Cloud networks are designed inconsistently.
+                    </li>
+
+                    <li>
+                        Security controls are discovered late.
+                    </li>
+
+                    <li>
+                        Similar problems create duplicate platforms.
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <div class="eara-comparison-arrow">
+                →
+            </div>
+
+            <article class="eara-with-reference">
+
+                <span class="eara-comparison-label">
+                    WITH A REFERENCE ARCHITECTURE
+                </span>
+
+                <ul>
+
+                    <li>
+                        Approved identity and authorization flows are reused.
+                    </li>
+
+                    <li>
+                        Standard observability is built into every service.
+                    </li>
+
+                    <li>
+                        Cloud landing-zone and networking patterns are clear.
+                    </li>
+
+                    <li>
+                        Mandatory controls are visible during design.
+                    </li>
+
+                    <li>
+                        Teams focus on business-specific differentiation.
+                    </li>
+
+                </ul>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- IMAGE PLACEHOLDER                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-main-image-title">
+
+        <div class="eara-image-placeholder">
+
+            <div class="eara-placeholder-icon">
+                IMAGE
+            </div>
+
+            <div>
+
+                <span class="section-kicker">
+                    Reference Architecture Image Placeholder
+                </span>
+
+                <h2 id="eara-main-image-title"
+                    class="h3 fw-bold mt-2">
+                    From Enterprise Principles to Reusable Solution
+                    Blueprints
+                </h2>
+
+                <p>
+                    Suggested image: a horizontal architecture showing
+                    enterprise strategy, principles, standards, reusable
+                    platform capabilities, security controls, reference
+                    architecture building blocks, solution architecture
+                    adaptation and implementation evidence.
+                </p>
+
+                <code>
+                    Suggested path:
+                    /images/reference-architecture-overview.png
+                </code>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ANATOMY                                                       -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="reference-anatomy"
+             aria-labelledby="reference-anatomy-title">
+
+        <span class="section-kicker">
+            Anatomy of a Reference Architecture
+        </span>
+
+        <h2 id="reference-anatomy-title"
+            class="fw-bold mt-2">
+            A useful Reference Architecture contains decisions,
+            boundaries and implementation guidance
+        </h2>
+
+        <div class="eara-anatomy-grid mt-4">
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    01
+                </span>
+
+                <h3>
+                    Purpose and Scope
+                </h3>
+
+                <p>
+                    Defines the class of problems the architecture is
+                    intended to solve.
+                </p>
+
+                <div>
+                    Example: Internet-facing enterprise web applications.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    02
+                </span>
+
+                <h3>
+                    Architecture Context
+                </h3>
+
+                <p>
+                    Identifies users, external systems, trust boundaries,
+                    business capabilities and major constraints.
+                </p>
+
+                <div>
+                    Shows what is inside and outside the architecture.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    03
+                </span>
+
+                <h3>
+                    Logical Building Blocks
+                </h3>
+
+                <p>
+                    Defines reusable components and responsibilities
+                    without immediately fixing every vendor product.
+                </p>
+
+                <div>
+                    Identity provider, API gateway, application runtime,
+                    data store.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    04
+                </span>
+
+                <h3>
+                    Interaction Patterns
+                </h3>
+
+                <p>
+                    Explains how components communicate and exchange
+                    information.
+                </p>
+
+                <div>
+                    REST APIs, events, messaging, batch and file transfer.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    05
+                </span>
+
+                <h3>
+                    Security Controls
+                </h3>
+
+                <p>
+                    Identifies required identity, encryption, network,
+                    logging and authorization controls.
+                </p>
+
+                <div>
+                    OIDC, OAuth2, mTLS, PKI, RBAC and secrets management.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    06
+                </span>
+
+                <h3>
+                    Operational Requirements
+                </h3>
+
+                <p>
+                    Defines observability, availability, recovery,
+                    support and performance expectations.
+                </p>
+
+                <div>
+                    SLOs, monitoring, backup, recovery and incident response.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    07
+                </span>
+
+                <h3>
+                    Technology Standards
+                </h3>
+
+                <p>
+                    Maps logical building blocks to preferred or approved
+                    technology choices.
+                </p>
+
+                <div>
+                    Cloud services, protocols, runtimes and databases.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    08
+                </span>
+
+                <h3>
+                    Adaptation Points
+                </h3>
+
+                <p>
+                    Identifies where solution teams may make
+                    context-specific choices.
+                </p>
+
+                <div>
+                    Database engine, deployment topology or message broker.
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eara-anatomy-number">
+                    09
+                </span>
+
+                <h3>
+                    Evidence and Verification
+                </h3>
+
+                <p>
+                    Defines how teams demonstrate conformance to the
+                    architecture.
+                </p>
+
+                <div>
+                    Tests, configurations, diagrams, logs and review records.
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- MANDATORY VERSUS ADAPTABLE                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-flexibility-title">
+
+        <span class="section-kicker">
+            Guardrails and Flexibility
+        </span>
+
+        <h2 id="eara-flexibility-title"
+            class="fw-bold mt-2">
+            Reference Architectures should distinguish mandatory
+            requirements from adaptable design choices
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-6">
+
+                <article class="eara-requirement-card
+                                eara-mandatory-card h-100">
+
+                    <span class="eara-requirement-label">
+                        MANDATORY GUARDRAILS
+                    </span>
+
+                    <h3>
+                        Decisions that should not vary casually
+                    </h3>
+
+                    <ul>
+
+                        <li>
+                            Enterprise identity provider integration
+                        </li>
+
+                        <li>
+                            Required TLS and encryption standards
+                        </li>
+
+                        <li>
+                            Centralized security and audit logging
+                        </li>
+
+                        <li>
+                            Sensitive-data classification and protection
+                        </li>
+
+                        <li>
+                            Approved network trust boundaries
+                        </li>
+
+                        <li>
+                            Minimum availability and recovery requirements
+                        </li>
+
+                        <li>
+                            Secrets and key-management controls
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eara-requirement-card
+                                eara-adaptable-card h-100">
+
+                    <span class="eara-requirement-label">
+                        ADAPTABLE DESIGN CHOICES
+                    </span>
+
+                    <h3>
+                        Decisions influenced by solution context
+                    </h3>
+
+                    <ul>
+
+                        <li>
+                            Programming language and framework
+                        </li>
+
+                        <li>
+                            Relational versus document database
+                        </li>
+
+                        <li>
+                            Synchronous versus asynchronous integration
+                        </li>
+
+                        <li>
+                            Serverless, container or virtual-machine runtime
+                        </li>
+
+                        <li>
+                            Caching strategy
+                        </li>
+
+                        <li>
+                            User-interface technology
+                        </li>
+
+                        <li>
+                            Deployment cadence and release model
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+            <strong>
+                Teaching takeaway:
+            </strong>
+
+            A Reference Architecture should create safe boundaries for
+            design freedom.
+
+            It should not turn every application into a copy of the same
+            implementation.
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TYPES                                                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="reference-types"
+             aria-labelledby="reference-types-title">
+
+        <span class="section-kicker">
+            Common Reference Architecture Types
+        </span>
+
+        <h2 id="reference-types-title"
+            class="fw-bold mt-2">
+            Different recurring problems require different reusable
+            architecture views
+        </h2>
+
+        <div class="eara-type-grid mt-4">
+
+            <article class="eara-type-card">
+
+                <span class="eara-type-code">
+                    APP
+                </span>
+
+                <h3>
+                    Application Reference Architecture
+                </h3>
+
+                <p>
+                    Defines application layers, service boundaries,
+                    identity, APIs, data access and runtime patterns.
+                </p>
+
+                <div>
+                    Example: secure enterprise web application.
+                </div>
+
+            </article>
+
+            <article class="eara-type-card">
+
+                <span class="eara-type-code">
+                    CLD
+                </span>
+
+                <h3>
+                    Cloud Reference Architecture
+                </h3>
+
+                <p>
+                    Defines landing zones, accounts, networks, IAM,
+                    logging, security and shared cloud services.
+                </p>
+
+                <div>
+                    Example: multi-account AWS enterprise foundation.
+                </div>
+
+            </article>
+
+            <article class="eara-type-card">
+
+                <span class="eara-type-code">
+                    SEC
+                </span>
+
+                <h3>
+                    Security Reference Architecture
+                </h3>
+
+                <p>
+                    Defines trust zones, identity, encryption,
+                    authorization, monitoring and incident controls.
+                </p>
+
+                <div>
+                    Example: Zero Trust access architecture.
+                </div>
+
+            </article>
+
+            <article class="eara-type-card">
+
+                <span class="eara-type-code">
+                    INT
+                </span>
+
+                <h3>
+                    Integration Reference Architecture
+                </h3>
+
+                <p>
+                    Defines APIs, messaging, events, orchestration,
+                    partner integration and data movement.
+                </p>
+
+                <div>
+                    Example: enterprise API and event platform.
+                </div>
+
+            </article>
+
+            <article class="eara-type-card">
+
+                <span class="eara-type-code">
+                    DAT
+                </span>
+
+                <h3>
+                    Data Reference Architecture
+                </h3>
+
+                <p>
+                    Defines operational data, analytical platforms,
+                    governance, lineage, quality and consumption.
+                </p>
+
+                <div>
+                    Example: cloud lakehouse and analytics platform.
+                </div>
+
+            </article>
+
+            <article class="eara-type-card">
+
+                <span class="eara-type-code">
+                    AI
+                </span>
+
+                <h3>
+                    AI and Agentic AI Reference Architecture
+                </h3>
+
+                <p>
+                    Defines model access, grounding, tool execution,
+                    identity, cost controls, observability and human review.
+                </p>
+
+                <div>
+                    Example: governed enterprise Agentic AI platform.
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- DETAILED EXAMPLE                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="reference-example"
+             aria-labelledby="reference-example-title">
+
+        <span class="section-kicker">
+            Worked Example
+        </span>
+
+        <h2 id="reference-example-title"
+            class="fw-bold mt-2">
+            Secure Enterprise Web Application Reference Architecture
+        </h2>
+
+        <p class="text-secondary">
+            The following logical architecture can guide many browser
+            applications without prescribing one exact business domain,
+            programming language or cloud provider.
+        </p>
+
+        <div class="eara-example-stack mt-4">
+
+            <article class="eara-example-layer
+                            eara-channel-layer">
+
+                <div class="eara-example-heading">
+
+                    <span>
+                        1
+                    </span>
+
+                    <strong>
+                        Users and Channels
+                    </strong>
+
+                </div>
+
+                <div class="eara-example-components">
+
+                    <span>
+                        Browser
+                    </span>
+
+                    <span>
+                        Mobile Application
+                    </span>
+
+                    <span>
+                        Partner Client
+                    </span>
+
+                    <span>
+                        Administrative Console
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eara-example-relationship">
+
+                <span>
+                    HTTPS, DNS, TLS and edge protection
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eara-example-layer
+                            eara-edge-layer">
+
+                <div class="eara-example-heading">
+
+                    <span>
+                        2
+                    </span>
+
+                    <strong>
+                        Edge and Delivery
+                    </strong>
+
+                </div>
+
+                <div class="eara-example-components">
+
+                    <span>
+                        Global DNS
+                    </span>
+
+                    <span>
+                        CDN
+                    </span>
+
+                    <span>
+                        Web Application Firewall
+                    </span>
+
+                    <span>
+                        Load Balancer
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eara-example-relationship">
+
+                <span>
+                    Authenticated browser and API traffic
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eara-example-layer
+                            eara-identity-layer">
+
+                <div class="eara-example-heading">
+
+                    <span>
+                        3
+                    </span>
+
+                    <strong>
+                        Identity and Access
+                    </strong>
+
+                </div>
+
+                <div class="eara-example-components">
+
+                    <span>
+                        Enterprise Identity Provider
+                    </span>
+
+                    <span>
+                        OAuth2 and OIDC
+                    </span>
+
+                    <span>
+                        MFA
+                    </span>
+
+                    <span>
+                        RBAC and ABAC
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eara-example-relationship">
+
+                <span>
+                    Tokens, claims, roles and policy enforcement
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eara-example-layer
+                            eara-application-layer">
+
+                <div class="eara-example-heading">
+
+                    <span>
+                        4
+                    </span>
+
+                    <strong>
+                        Application and API Runtime
+                    </strong>
+
+                </div>
+
+                <div class="eara-example-components">
+
+                    <span>
+                        Web Application
+                    </span>
+
+                    <span>
+                        API Gateway
+                    </span>
+
+                    <span>
+                        Business Services
+                    </span>
+
+                    <span>
+                        Workflow Engine
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eara-example-relationship">
+
+                <span>
+                    APIs, messaging, events and transactions
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eara-example-layer
+                            eara-data-layer">
+
+                <div class="eara-example-heading">
+
+                    <span>
+                        5
+                    </span>
+
+                    <strong>
+                        Data and Integration
+                    </strong>
+
+                </div>
+
+                <div class="eara-example-components">
+
+                    <span>
+                        Relational Database
+                    </span>
+
+                    <span>
+                        Cache
+                    </span>
+
+                    <span>
+                        Message Broker
+                    </span>
+
+                    <span>
+                        Enterprise APIs
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eara-example-relationship">
+
+                <span>
+                    Secure and observable cloud foundation
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eara-example-layer
+                            eara-platform-layer">
+
+                <div class="eara-example-heading">
+
+                    <span>
+                        6
+                    </span>
+
+                    <strong>
+                        Cloud and Platform Foundation
+                    </strong>
+
+                </div>
+
+                <div class="eara-example-components">
+
+                    <span>
+                        Virtual Network
+                    </span>
+
+                    <span>
+                        Containers or PaaS
+                    </span>
+
+                    <span>
+                        Secrets and KMS
+                    </span>
+
+                    <span>
+                        Backup and Recovery
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eara-cross-cutting-controls">
+
+                <span>
+                    Centralized Logging
+                </span>
+
+                <span>
+                    Metrics and Tracing
+                </span>
+
+                <span>
+                    Vulnerability Management
+                </span>
+
+                <span>
+                    Policy and Compliance
+                </span>
+
+                <span>
+                    Cost Management
+                </span>
+
+                <span>
+                    Incident Response
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- REQUIREMENTS TABLE                                            -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-requirement-table-title">
+
+        <span class="section-kicker">
+            Reference Requirements
+        </span>
+
+        <h2 id="eara-requirement-table-title"
+            class="fw-bold mt-2">
+            Example requirements for the secure web application
+            architecture
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Architecture concern</th>
+                    <th>Reference requirement</th>
+                    <th>Evidence expected</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Authentication
+                        </strong>
+                    </td>
+
+                    <td>
+                        Browser users authenticate through the approved
+                        OIDC identity provider using Authorization Code
+                        Grant with PKCE.
+                    </td>
+
+                    <td>
+                        Client registration, redirect URIs, flow trace
+                        and security configuration.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            API Authorization
+                        </strong>
+                    </td>
+
+                    <td>
+                        Protected APIs validate access-token signature,
+                        issuer, audience, expiration and required roles.
+                    </td>
+
+                    <td>
+                        Resource-server configuration and authorization tests.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Network Protection
+                        </strong>
+                    </td>
+
+                    <td>
+                        Public traffic passes through approved edge
+                        protection and private services remain isolated.
+                    </td>
+
+                    <td>
+                        Network diagram, WAF rules and firewall configuration.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Data Protection
+                        </strong>
+                    </td>
+
+                    <td>
+                        Sensitive data is encrypted in transit and at rest
+                        using approved key-management services.
+                    </td>
+
+                    <td>
+                        TLS validation, encryption configuration and key policy.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Observability
+                        </strong>
+                    </td>
+
+                    <td>
+                        Services emit structured logs, metrics and traces
+                        with correlation identifiers.
+                    </td>
+
+                    <td>
+                        Dashboards, log examples, alerts and trace records.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Resilience
+                        </strong>
+                    </td>
+
+                    <td>
+                        Critical components have documented availability,
+                        recovery and backup objectives.
+                    </td>
+
+                    <td>
+                        SLOs, recovery test results and operational runbooks.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>
+                            Secrets
+                        </strong>
+                    </td>
+
+                    <td>
+                        Application secrets are stored outside source code
+                        and rotated through approved services.
+                    </td>
+
+                    <td>
+                        Secrets-manager configuration and rotation evidence.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- LIFECYCLE                                                     -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-lifecycle-title">
+
+        <span class="section-kicker">
+            Reference Architecture Lifecycle
+        </span>
+
+        <h2 id="eara-lifecycle-title"
+            class="fw-bold mt-2">
+            A Reference Architecture must evolve as business needs,
+            risks and technology change
+        </h2>
+
+        <div class="eara-lifecycle mt-4">
+
+            <article>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Identify Repeated Need
+                </strong>
+
+                <small>
+                    Find a recurring class of enterprise solutions.
+                </small>
+
+            </article>
+
+            <div class="eara-lifecycle-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Gather Evidence
+                </strong>
+
+                <small>
+                    Review existing solutions, incidents and lessons.
+                </small>
+
+            </article>
+
+            <div class="eara-lifecycle-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Design Blueprint
+                </strong>
+
+                <small>
+                    Define building blocks, patterns and controls.
+                </small>
+
+            </article>
+
+            <div class="eara-lifecycle-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Validate
+                </strong>
+
+                <small>
+                    Test the architecture through implementations and POCs.
+                </small>
+
+            </article>
+
+            <div class="eara-lifecycle-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Publish and Enable
+                </strong>
+
+                <small>
+                    Provide diagrams, templates, examples and training.
+                </small>
+
+            </article>
+
+            <div class="eara-lifecycle-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    6
+                </span>
+
+                <strong>
+                    Measure and Evolve
+                </strong>
+
+                <small>
+                    Improve using adoption, exceptions and production evidence.
+                </small>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- GOVERNANCE                                                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="reference-governance"
+             aria-labelledby="eara-governance-title">
+
+        <span class="section-kicker">
+            Adoption and Governance
+        </span>
+
+        <h2 id="eara-governance-title"
+            class="fw-bold mt-2">
+            A Reference Architecture creates value only when teams can
+            understand, adopt and verify it
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-7">
+
+                <article class="eara-adoption-card h-100">
+
+                    <span class="eara-adoption-label">
+                        ENABLE ADOPTION
+                    </span>
+
+                    <div class="eara-adoption-grid mt-3">
+
+                        <div>
+
+                            <strong>
+                                Clear Diagrams
+                            </strong>
+
+                            <span>
+                                Logical, physical and deployment views
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Starter Implementations
+                            </strong>
+
+                            <span>
+                                Working code and infrastructure examples
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Automation
+                            </strong>
+
+                            <span>
+                                Templates, pipelines and policy checks
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Training
+                            </strong>
+
+                            <span>
+                                Explanations, labs and recorded sessions
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Decision Guidance
+                            </strong>
+
+                            <span>
+                                When to use, adapt or avoid the pattern
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Support Model
+                            </strong>
+
+                            <span>
+                                Named owners and architecture office hours
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <aside class="eara-governance-card h-100">
+
+                    <span class="eara-adoption-label">
+                        GOVERNANCE QUESTIONS
+                    </span>
+
+                    <ul>
+
+                        <li>
+                            Who owns the Reference Architecture?
+                        </li>
+
+                        <li>
+                            Which requirements are mandatory?
+                        </li>
+
+                        <li>
+                            Which choices may solution teams adapt?
+                        </li>
+
+                        <li>
+                            How is conformance demonstrated?
+                        </li>
+
+                        <li>
+                            Who approves an exception?
+                        </li>
+
+                        <li>
+                            When must the architecture be reviewed?
+                        </li>
+
+                        <li>
+                            How are production lessons incorporated?
+                        </li>
+
+                    </ul>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- IMAGE PLACEHOLDER 2                                           -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-governance-image-title">
+
+        <div class="eara-image-placeholder
+                    eara-governance-placeholder">
+
+            <div class="eara-placeholder-icon">
+                IMAGE
+            </div>
+
+            <div>
+
+                <span class="section-kicker">
+                    Adoption Lifecycle Image Placeholder
+                </span>
+
+                <h2 id="eara-governance-image-title"
+                    class="h3 fw-bold mt-2">
+                    Reference Architecture Adoption and Feedback Loop
+                </h2>
+
+                <p>
+                    Suggested image: architecture team publishes an
+                    approved blueprint, product teams adapt it, automated
+                    controls validate implementation, exceptions are
+                    reviewed and production evidence feeds the next
+                    architecture version.
+                </p>
+
+                <code>
+                    Suggested path:
+                    /images/reference-architecture-lifecycle.png
+                </code>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ANTI-PATTERNS                                                 -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-antipattern-title">
+
+        <span class="section-kicker">
+            Reference Architecture Anti-Patterns
+        </span>
+
+        <h2 id="eara-antipattern-title"
+            class="fw-bold mt-2">
+            Common reasons Reference Architectures fail
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-6">
+
+                <article class="eara-antipattern-card h-100">
+
+                    <span class="eara-antipattern-label">
+                        TOO ABSTRACT
+                    </span>
+
+                    <h3>
+                        The architecture contains attractive boxes but no
+                        actionable guidance
+                    </h3>
+
+                    <p>
+                        Teams cannot determine which controls,
+                        technologies or implementation decisions are
+                        expected.
+                    </p>
+
+                    <div>
+                        Result: the diagram is admired but not adopted.
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eara-antipattern-card h-100">
+
+                    <span class="eara-antipattern-label">
+                        TOO PRESCRIPTIVE
+                    </span>
+
+                    <h3>
+                        Every solution is forced into one implementation
+                    </h3>
+
+                    <p>
+                        Context-specific needs are ignored and engineers
+                        are prevented from making legitimate design choices.
+                    </p>
+
+                    <div>
+                        Result: teams bypass the architecture.
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eara-antipattern-card h-100">
+
+                    <span class="eara-antipattern-label">
+                        VENDOR DIAGRAM DISGUISED AS EA
+                    </span>
+
+                    <h3>
+                        A product catalog is presented as an architecture
+                    </h3>
+
+                    <p>
+                        The diagram shows cloud services or vendor
+                        products without explaining capabilities,
+                        responsibilities or tradeoffs.
+                    </p>
+
+                    <div>
+                        Result: technology selection replaces architecture.
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eara-antipattern-card h-100">
+
+                    <span class="eara-antipattern-label">
+                        NO LIFECYCLE OWNERSHIP
+                    </span>
+
+                    <h3>
+                        The blueprint becomes outdated and loses credibility
+                    </h3>
+
+                    <p>
+                        Security requirements, technologies and operating
+                        practices change while the architecture remains static.
+                    </p>
+
+                    <div>
+                        Result: teams rely on unofficial patterns.
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ARTIFACTS                                                     -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-artifacts-title">
+
+        <span class="section-kicker">
+            Reference Architecture Package
+        </span>
+
+        <h2 id="eara-artifacts-title"
+            class="fw-bold mt-2">
+            A complete package includes more than one diagram
+        </h2>
+
+        <div class="eara-artifact-grid mt-4">
+
+            <article>
+
+                <span>
+                    CTX
+                </span>
+
+                <h3>
+                    Context Diagram
+                </h3>
+
+                <p>
+                    Shows users, external systems, trust boundaries and scope.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    LOG
+                </span>
+
+                <h3>
+                    Logical Architecture
+                </h3>
+
+                <p>
+                    Defines capabilities, responsibilities and component relationships.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    DEP
+                </span>
+
+                <h3>
+                    Deployment View
+                </h3>
+
+                <p>
+                    Shows networks, regions, runtime platforms and infrastructure.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    SEC
+                </span>
+
+                <h3>
+                    Security View
+                </h3>
+
+                <p>
+                    Shows identities, trust zones, controls and sensitive flows.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    INT
+                </span>
+
+                <h3>
+                    Integration View
+                </h3>
+
+                <p>
+                    Defines APIs, events, messaging and external connections.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    STD
+                </span>
+
+                <h3>
+                    Standards Mapping
+                </h3>
+
+                <p>
+                    Maps logical components to approved technology standards.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    ADR
+                </span>
+
+                <h3>
+                    Decision Records
+                </h3>
+
+                <p>
+                    Documents important alternatives, rationale and consequences.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    LAB
+                </span>
+
+                <h3>
+                    Working Example
+                </h3>
+
+                <p>
+                    Demonstrates the pattern through code, infrastructure and tests.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- MATURITY                                                      -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-maturity-title">
+
+        <span class="section-kicker">
+            Reference Architecture Maturity
+        </span>
+
+        <h2 id="eara-maturity-title"
+            class="fw-bold mt-2">
+            Mature practices move from static diagrams to automated
+            enterprise enablement
+        </h2>
+
+        <div class="eara-maturity-ladder mt-4">
+
+            <article>
+
+                <span>
+                    Level 1
+                </span>
+
+                <h3>
+                    Informal Patterns
+                </h3>
+
+                <p>
+                    Architects share preferred approaches through
+                    meetings and personal experience.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 2
+                </span>
+
+                <h3>
+                    Documented Blueprints
+                </h3>
+
+                <p>
+                    Logical diagrams and written guidance are available.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 3
+                </span>
+
+                <h3>
+                    Standardized Packages
+                </h3>
+
+                <p>
+                    Architecture, security, standards and examples are
+                    published together.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 4
+                </span>
+
+                <h3>
+                    Reusable Platforms
+                </h3>
+
+                <p>
+                    Shared services and platform engineering implement
+                    common architecture building blocks.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    Level 5
+                </span>
+
+                <h3>
+                    Automated Guardrails
+                </h3>
+
+                <p>
+                    Templates, policy checks and delivery pipelines
+                    verify conformance continuously.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ACCORDION                                                     -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eara-faq-title">
+
+        <span class="section-kicker">
+            Frequently Asked Questions
+        </span>
+
+        <h2 id="eara-faq-title"
+            class="fw-bold mt-2">
+            Reference Architecture questions
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-4"
+             id="referenceArchitectureAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#earaQuestionOne"
+                            aria-expanded="true"
+                            aria-controls="earaQuestionOne">
+
+                        Is a Reference Architecture the same as a
+                        Solution Architecture?
+                    </button>
+
+                </h3>
+
+                <div id="earaQuestionOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#referenceArchitectureAccordion">
+
+                    <div class="accordion-body">
+
+                        No.
+
+                        A Reference Architecture describes a reusable
+                        pattern for a class of solutions.
+
+                        A Solution Architecture applies and adapts that
+                        pattern to a specific business initiative,
+                        workload, data set, user group and operational
+                        context.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#earaQuestionTwo"
+                            aria-expanded="false"
+                            aria-controls="earaQuestionTwo">
+
+                        Should a Reference Architecture name specific
+                        vendor products?
+                    </button>
+
+                </h3>
+
+                <div id="earaQuestionTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#referenceArchitectureAccordion">
+
+                    <div class="accordion-body">
+
+                        It may include a standards mapping that identifies
+                        preferred products or cloud services.
+
+                        The logical architecture should still explain
+                        capabilities and responsibilities so the design
+                        remains understandable beyond one vendor catalog.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#earaQuestionThree"
+                            aria-expanded="false"
+                            aria-controls="earaQuestionThree">
+
+                        Must every project follow the Reference Architecture
+                        exactly?
+                    </button>
+
+                </h3>
+
+                <div id="earaQuestionThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#referenceArchitectureAccordion">
+
+                    <div class="accordion-body">
+
+                        No.
+
+                        Mandatory controls should be explicit, while
+                        adaptation points should allow legitimate
+                        solution-specific choices.
+
+                        Material deviations should be documented and
+                        reviewed through the architecture exception
+                        process.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#earaQuestionFour"
+                            aria-expanded="false"
+                            aria-controls="earaQuestionFour">
+
+                        Who should own a Reference Architecture?
+                    </button>
+
+                </h3>
+
+                <div id="earaQuestionFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#referenceArchitectureAccordion">
+
+                    <div class="accordion-body">
+
+                        Ownership is usually shared between Enterprise
+                        Architecture, domain architects, security,
+                        platform engineering and operations.
+
+                        One accountable owner should coordinate updates,
+                        adoption guidance, exceptions and lifecycle review.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#earaQuestionFive"
+                            aria-expanded="false"
+                            aria-controls="earaQuestionFive">
+
+                        How often should a Reference Architecture be reviewed?
+                    </button>
+
+                </h3>
+
+                <div id="earaQuestionFive"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#referenceArchitectureAccordion">
+
+                    <div class="accordion-body">
+
+                        Review it on a defined schedule and whenever
+                        material changes occur in business strategy,
+                        security threats, regulations, technology
+                        standards, cloud services or production evidence.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#earaQuestionSix"
+                            aria-expanded="false"
+                            aria-controls="earaQuestionSix">
+
+                        How does a Reference Architecture help Agentic AI?
+                    </button>
+
+                </h3>
+
+                <div id="earaQuestionSix"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#referenceArchitectureAccordion">
+
+                    <div class="accordion-body">
+
+                        It can define approved model-access patterns,
+                        identity propagation, tool authorization, RAG
+                        data controls, human approval, observability,
+                        prompt and response logging, intellectual-property
+                        protection and token-cost governance.
+
+                        This prevents each AI team from rebuilding
+                        foundational security and operational controls.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL TAKEAWAY                                                -->
+    <!-- ============================================================= -->
+
+    <section class="eara-final-takeaway mt-5">
+
+        <span class="section-kicker text-white-50">
+            Final Mental Model
+        </span>
+
+        <h2 class="display-6 fw-bold mt-2">
+            A Reference Architecture converts enterprise knowledge into
+            reusable delivery acceleration
+        </h2>
+
+        <div class="eara-final-flow mt-4">
+
+            <div>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Capture Principles
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Define Building Blocks
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Establish Guardrails
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Enable Adaptation
+                </strong>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Verify and Improve
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p class="lead mt-4 mb-0">
+            The objective is not to make every system identical.
+
+            The objective is to reuse proven enterprise capabilities,
+            reduce avoidable risk and allow solution teams to concentrate
+            on the business problems that genuinely require innovation.
+        </p>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

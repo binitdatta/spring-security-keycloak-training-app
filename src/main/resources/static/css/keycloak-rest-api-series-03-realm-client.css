@@ -1,0 +1,501 @@
+/* ==========================================================================
+   Episode 03 - Keycloak Realm & Client
+   ========================================================================== */
+
+:root {
+    --kc03-blue-50: #eef6ff;
+    --kc03-blue-100: #dcecff;
+    --kc03-blue-500: #1473e6;
+    --kc03-blue-600: #075fc8;
+    --kc03-blue-700: #064a9b;
+    --kc03-cyan: #17c5e8;
+    --kc03-navy: #071b3e;
+    --kc03-ink: #14233b;
+    --kc03-muted: #5d708d;
+    --kc03-border: #d8e5f3;
+    --kc03-page: #f5f9ff;
+    --kc03-code: #071932;
+    --kc03-green: #15805a;
+    --kc03-orange: #b86c00;
+}
+
+body.realm-page {
+    background: var(--kc03-page);
+    color: var(--kc03-ink);
+}
+
+.realm-hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(circle at 88% 14%, rgba(82,198,255,.34), transparent 25%),
+        linear-gradient(135deg, #063e8c 0%, #0870dd 56%, #1793ef 100%);
+}
+
+.realm-hero .container { position: relative; z-index: 1; }
+
+.episode-badge,
+.section-kicker {
+    display: inline-block;
+    font-size: .74rem;
+    font-weight: 900;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.episode-badge { color: #daf1ff; }
+.section-kicker { color: var(--kc03-blue-600); }
+
+.realm-hero h1 { letter-spacing: -.035em; }
+
+.realm-hero .lead {
+    max-width: 920px;
+    color: rgba(255,255,255,.92);
+    line-height: 1.65;
+}
+
+.tech-chip {
+    padding: .52rem .78rem;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 999px;
+    background: rgba(255,255,255,.11);
+    font-size: .79rem;
+    font-weight: 750;
+}
+
+.hero-card {
+    padding: 1.5rem;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 22px;
+    background: rgba(5,28,68,.78);
+    box-shadow: 0 28px 70px rgba(2,25,65,.25);
+}
+
+.hero-card > span { color: #9fe9ff; }
+
+.mini-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+}
+
+.mini-stack div {
+    padding: .45rem .65rem;
+    border-radius: 9px;
+    background: rgba(255,255,255,.10);
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+.episode-section { scroll-margin-top: 90px; }
+
+.episode-section h2 {
+    color: var(--kc03-navy);
+    letter-spacing: -.025em;
+}
+
+.section-intro {
+    max-width: 1080px;
+    color: var(--kc03-muted);
+    line-height: 1.75;
+}
+
+.important-note,
+.warning-note {
+    padding: 1rem 1.2rem;
+    border-left: 4px solid var(--kc03-blue-500);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 25px rgba(9,45,92,.05);
+    color: #405875;
+}
+
+.warning-note {
+    border-left-color: #e39a22;
+    background: #fffaf1;
+}
+
+.realm-map {
+    display: flex;
+    gap: .6rem;
+    align-items: stretch;
+}
+
+.realm-map article {
+    flex: 1;
+    padding: 1rem;
+    border: 1px solid var(--kc03-border);
+    border-radius: 15px;
+    background: #fff;
+    text-align: center;
+}
+
+.realm-map article span {
+    color: var(--kc03-blue-600);
+    font-size: .68rem;
+    font-weight: 900;
+}
+
+.realm-map strong,
+.realm-map small {
+    display: block;
+}
+
+.realm-map strong {
+    margin-top: .35rem;
+    color: var(--kc03-navy);
+    font-size: .88rem;
+}
+
+.realm-map small {
+    margin-top: .25rem;
+    color: var(--kc03-muted);
+}
+
+.realm-map > div {
+    align-self: center;
+    color: var(--kc03-blue-500);
+    font-weight: 900;
+}
+
+.realm-table {
+    overflow: hidden;
+    border: 1px solid var(--kc03-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(10,48,94,.05);
+}
+
+.realm-table thead th {
+    background: var(--kc03-blue-100);
+    color: var(--kc03-navy);
+}
+
+.realm-table td {
+    color: #48617e;
+    line-height: 1.55;
+}
+
+.role-card,
+.client-card,
+.code-card,
+.audience-card {
+    padding: 1.4rem;
+    border: 1px solid var(--kc03-border);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(10,48,94,.05);
+}
+
+.role-card > span,
+.client-type,
+.eyebrow,
+.code-card > span {
+    color: var(--kc03-blue-600);
+    font-size: .7rem;
+    font-weight: 900;
+    letter-spacing: .1em;
+}
+
+.role-card h3 {
+    margin-top: .6rem;
+    color: var(--kc03-navy);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.role-card p,
+.code-card p {
+    margin-bottom: 0;
+    color: var(--kc03-muted);
+}
+
+.role-admin { border-top: 4px solid #d84d4d; }
+.role-customer { border-top: 4px solid #1473e6; }
+.role-manager { border-top: 4px solid #15805a; }
+
+.audience-card {
+    display: grid;
+    grid-template-columns: minmax(220px, .7fr) 2fr;
+    gap: 1rem;
+    align-items: center;
+}
+
+.audience-card h3 {
+    margin-top: .35rem;
+    color: var(--kc03-navy);
+    font-weight: 800;
+}
+
+.audience-flow,
+.simple-flow,
+.ui-flow {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.audience-flow div,
+.simple-flow div,
+.ui-flow div {
+    flex: 1;
+    padding: .8rem;
+    border: 1px solid var(--kc03-border);
+    border-radius: 12px;
+    background: var(--kc03-blue-50);
+    color: var(--kc03-navy);
+    font-size: .82rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.audience-flow span,
+.simple-flow span,
+.ui-flow span {
+    color: var(--kc03-blue-500);
+    font-weight: 900;
+}
+
+.client-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+}
+
+.client-heading strong {
+    color: var(--kc03-navy);
+}
+
+.client-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0,1fr));
+    gap: .7rem;
+    margin-top: 1rem;
+}
+
+.client-grid div {
+    padding: .8rem;
+    border-radius: 12px;
+    background: #f8fbff;
+    border: 1px solid #e0eaf5;
+}
+
+.client-grid span,
+.client-grid strong {
+    display: block;
+}
+
+.client-grid span {
+    color: var(--kc03-muted);
+    font-size: .7rem;
+}
+
+.client-grid strong {
+    margin-top: .3rem;
+    color: var(--kc03-navy);
+    font-size: .85rem;
+}
+
+.code-card pre {
+    margin: .8rem 0;
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--kc03-code);
+    color: #e6f2ff;
+    font-size: .82rem;
+}
+
+.role-pill {
+    display: inline-flex;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    font-size: .73rem;
+    font-weight: 900;
+}
+
+.role-pill.admin {
+    background: #fff0f0;
+    color: #ad2c2c;
+}
+
+.role-pill.customer {
+    background: var(--kc03-blue-50);
+    color: var(--kc03-blue-600);
+}
+
+.code-panel {
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--kc03-code);
+    box-shadow: 0 18px 48px rgba(4,25,54,.13);
+}
+
+.code-panel-title {
+    padding: .8rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+    background: #0b2852;
+    color: #cbe6ff;
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+.code-panel pre {
+    max-height: 680px;
+    margin: 0;
+    padding: 1.25rem;
+    overflow: auto;
+    color: #e7f2ff;
+    background: var(--kc03-code);
+    font-size: .80rem;
+    line-height: 1.55;
+}
+
+.step-list {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.step-list article {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--kc03-border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.step-list article > span {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--kc03-blue-500);
+    color: #fff;
+    font-weight: 900;
+}
+
+.step-list strong { color: var(--kc03-navy); }
+
+.step-list p {
+    margin: .25rem 0 0;
+    color: var(--kc03-muted);
+}
+
+.command-grid,
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: .8rem;
+}
+
+.command-grid article {
+    padding: 1rem;
+    border: 1px solid var(--kc03-border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.command-grid article > span {
+    color: var(--kc03-blue-600);
+    font-size: .7rem;
+    font-weight: 900;
+}
+
+.command-grid pre {
+    margin: .65rem 0 0;
+    padding: .8rem;
+    border-radius: 10px;
+    background: var(--kc03-code);
+    color: #e7f2ff;
+    font-size: .78rem;
+}
+
+.check-grid div {
+    padding: .9rem 1rem;
+    border: 1px solid var(--kc03-border);
+    border-radius: 12px;
+    background: #fff;
+    color: #405875;
+}
+
+.takeaway-card {
+    padding: 2rem;
+    border: 1px solid #a9cef8;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 100% 0, rgba(20,115,230,.10), transparent 30%),
+        #fff;
+    box-shadow: 0 18px 52px rgba(9,45,92,.09);
+}
+
+.takeaway-card p {
+    color: var(--kc03-muted);
+    line-height: 1.7;
+}
+
+.reference-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.reference-card a {
+    padding: .65rem .85rem;
+    border: 1px solid var(--kc03-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--kc03-blue-600);
+    text-decoration: none;
+    font-weight: 750;
+}
+
+.reference-card a:hover {
+    background: var(--kc03-blue-50);
+}
+
+@media (max-width: 1100px) {
+    .realm-map,
+    .simple-flow,
+    .ui-flow,
+    .audience-flow {
+        flex-direction: column;
+    }
+
+    .realm-map > div,
+    .simple-flow span,
+    .ui-flow span,
+    .audience-flow span {
+        transform: rotate(90deg);
+    }
+
+    .client-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+    .audience-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .client-grid,
+    .command-grid,
+    .check-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .client-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .step-list article {
+        grid-template-columns: 1fr;
+    }
+}

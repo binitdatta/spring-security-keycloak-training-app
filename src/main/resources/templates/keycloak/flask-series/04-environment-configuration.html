@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 04 - Environment Configuration | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-04-environment-configuration.css}">
+</head>
+
+<body class="env-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="env-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 04 · ENVIRONMENT CONFIGURATION
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding the VendorGate <code>.env</code> file
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        The <code>.env</code> file externalizes values that change by environment:
+                        Flask runtime behavior, Keycloak/OIDC settings, database connectivity,
+                        API audience validation, and browser CORS policy. The Python source code
+                        can remain unchanged while configuration differs between a developer laptop,
+                        test environment, container, or Kubernetes deployment.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Configuration Domains</div>
+
+                        <div class="hero-flow mt-3">
+                            <div>Flask Runtime</div>
+                            <span>↓</span>
+                            <div>Keycloak / OIDC</div>
+                            <span>↓</span>
+                            <div>MySQL</div>
+                            <span>↓</span>
+                            <div>API Security + CORS</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · PURPOSE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Why use environment variables instead of hard-coding configuration?
+            </h2>
+
+            <p class="section-intro mt-3">
+                Application code should describe <strong>behavior</strong>; environment configuration
+                should describe <strong>where and how that code runs</strong>. The same VendorGate
+                source can therefore connect to different Keycloak realms, databases, callback URLs,
+                and frontend origins without changing Python code.
+            </p>
+
+            <div class="purpose-grid mt-4">
+                <article>
+                    <span class="card-number">01</span>
+                    <h3>Environment Portability</h3>
+                    <p>
+                        Local, QA, staging, and production environments can use different values
+                        while running the same application build.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">02</span>
+                    <h3>Secret Separation</h3>
+                    <p>
+                        Passwords, client secrets, and application keys do not belong in source code
+                        or Git history.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">03</span>
+                    <h3>Operational Clarity</h3>
+                    <p>
+                        Administrators can see the external dependencies and runtime endpoints that
+                        the application expects.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">04</span>
+                    <h3>Container / Kubernetes Friendly</h3>
+                    <p>
+                        Docker, Kubernetes, Vault, and CI/CD systems can inject the same settings as
+                        process environment variables or managed secrets.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · THE FILE</span>
+
+            <h2 class="mt-2 fw-bold">
+                VendorGate local development configuration
+            </h2>
+
+            <p class="section-intro">
+                The file below is intended for local development. The comments already document
+                the correct production principle: inject real secrets through the environment or
+                a secret-management platform and do not commit a populated <code>.env</code>.
+            </p>
+
+            <div class="security-warning mt-4">
+                <strong>Training / publishing warning:</strong>
+                never expose a real <code>OIDC_CLIENT_SECRET</code>, database password, or
+                <code>FLASK_SECRET_KEY</code> in a public Git repository, screenshot, article,
+                or YouTube video. Use demonstrative placeholder values when publishing.
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">.env</div>
+<pre><code># ---------------------------------------------------------------------------
+# VendorGate runtime configuration
+# Copy to .env for local development. In production, inject these as real
+# environment variables / secrets (Kubernetes Secret, Vault, etc.) — never
+# commit a populated .env file.
+# ---------------------------------------------------------------------------
+
+# Flask
+FLASK_ENV=development
+FLASK_SECRET_KEY=change-me-to-a-long-random-value
+FLASK_DEBUG=1
+SESSION_COOKIE_SECURE=0
+
+# Keycloak / OIDC (Authorization Code Flow + PKCE)
+OIDC_ISSUER=http://localhost:8080/realms/vendorgate
+OIDC_CLIENT_ID=vendorgate-webapp
+OIDC_CLIENT_SECRET=&lt;redacted-for-training&gt;
+OIDC_REDIRECT_URI=http://localhost:5000/auth/callback
+OIDC_POST_LOGOUT_REDIRECT_URI=http://localhost:5000/
+OIDC_SCOPES=openid profile email roles
+
+# MySQL 8 (schema/DDL owned by DBA — app never issues DDL)
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_DB=vendorgate
+MYSQL_USER=root
+MYSQL_PASSWORD=&lt;redacted-for-training&gt;
+SQLALCHEMY_ECHO=0
+
+OIDC_API_AUDIENCE=vendorgate-api
+CORS_ORIGINS=http://localhost:4200</code></pre>
+            </div>
+
+            <div class="version-note mt-3">
+                The source file supplied for this lab contains concrete local values.
+                This training page intentionally redacts the client secret and database password
+                so the page itself is safe to show on screen.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · FLASK SETTINGS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Flask runtime and session behavior
+            </h2>
+
+            <div class="variable-grid mt-4">
+
+                <article>
+                    <div class="variable-name">FLASK_ENV</div>
+                    <div class="variable-value">development</div>
+                    <p>
+                        Communicates the intended local environment. In modern Flask versions,
+                        do not rely on <code>FLASK_ENV</code> itself to toggle framework behavior;
+                        treat it as an application/environment convention if your own configuration
+                        layer reads it.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="variable-name">FLASK_SECRET_KEY</div>
+                    <div class="variable-value">long random secret</div>
+                    <p>
+                        Protects cryptographically signed Flask session data and other security
+                        mechanisms that depend on the application secret key. Production requires a
+                        strong, unpredictable value that is stored as a secret.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="variable-name">FLASK_DEBUG</div>
+                    <div class="variable-value">1</div>
+                    <p>
+                        Enables development-time debugging behavior when the application is configured
+                        to use it. Debug mode must be disabled in production because detailed error
+                        information is not appropriate for an internet-facing service.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="variable-name">SESSION_COOKIE_SECURE</div>
+                    <div class="variable-value">0</div>
+                    <p>
+                        Allows local HTTP development. Production deployments behind HTTPS should
+                        normally set the Secure attribute so browser session cookies are not sent
+                        over plaintext HTTP.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · KEYCLOAK / OIDC SETTINGS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Connecting Flask to the VendorGate Keycloak realm
+            </h2>
+
+            <p class="section-intro">
+                These values describe the OpenID Connect relationship between the Flask application
+                and Keycloak. The browser login flow uses Authorization Code Flow with PKCE while
+                Keycloak remains the authority that authenticates the user and issues tokens.
+            </p>
+
+            <div class="oidc-flow mt-4">
+                <div class="flow-box">
+                    <span>1</span>
+                    <strong>Flask UI</strong>
+                    <small>Starts login</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>2</span>
+                    <strong>Keycloak</strong>
+                    <small>Authenticates user</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>3</span>
+                    <strong>Callback</strong>
+                    <small>Authorization code returns</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>4</span>
+                    <strong>Tokens</strong>
+                    <small>Session / identity established</small>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 config-table">
+                    <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Lab Value</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>OIDC_ISSUER</code></td>
+                        <td><code>http://localhost:8080/realms/vendorgate</code></td>
+                        <td>
+                            Canonical realm issuer. OIDC discovery metadata and issuer validation
+                            are anchored to this value.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_CLIENT_ID</code></td>
+                        <td><code>vendorgate-webapp</code></td>
+                        <td>
+                            Identifies the Flask web application to Keycloak.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_CLIENT_SECRET</code></td>
+                        <td><span class="secret-pill">SECRET</span></td>
+                        <td>
+                            Credential for a confidential server-side client. Do not expose it to
+                            browsers or commit it to source control.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_REDIRECT_URI</code></td>
+                        <td><code>http://localhost:5000/auth/callback</code></td>
+                        <td>
+                            Browser endpoint that receives the authorization response from Keycloak.
+                            It must match an allowed redirect URI configured on the Keycloak client.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_POST_LOGOUT_REDIRECT_URI</code></td>
+                        <td><code>http://localhost:5000/</code></td>
+                        <td>
+                            Browser destination after the OIDC logout sequence completes.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>OIDC_SCOPES</code></td>
+                        <td><code>openid profile email roles</code></td>
+                        <td>
+                            Requests OpenID Connect identity plus profile, email, and role-related
+                            information made available by the realm/client configuration.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · MYSQL SETTINGS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Database connectivity is externalized too
+            </h2>
+
+            <p class="section-intro">
+                VendorGate treats schema creation as an explicit DBA/deployment step rather than
+                allowing the application to create or drop database objects automatically.
+                The <code>.env</code> file only tells the application how to connect.
+            </p>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 config-table">
+                    <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Lab Value</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>MYSQL_HOST</code></td>
+                        <td><code>localhost</code></td>
+                        <td>Hostname of the MySQL 8 server.</td>
+                    </tr>
+                    <tr>
+                        <td><code>MYSQL_PORT</code></td>
+                        <td><code>3306</code></td>
+                        <td>TCP port used by MySQL.</td>
+                    </tr>
+                    <tr>
+                        <td><code>MYSQL_DB</code></td>
+                        <td><code>vendorgate</code></td>
+                        <td>Database/schema used by the application.</td>
+                    </tr>
+                    <tr>
+                        <td><code>MYSQL_USER</code></td>
+                        <td><code>root</code></td>
+                        <td>
+                            Local development database user. Production should normally use a
+                            dedicated application identity with only the privileges it requires.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>MYSQL_PASSWORD</code></td>
+                        <td><span class="secret-pill">SECRET</span></td>
+                        <td>Database credential. It belongs in secret storage, not source code.</td>
+                    </tr>
+                    <tr>
+                        <td><code>SQLALCHEMY_ECHO</code></td>
+                        <td><code>0</code></td>
+                        <td>
+                            Controls SQL logging when the application maps this setting into
+                            SQLAlchemy configuration. Keeping verbose SQL output off is a sensible
+                            default outside focused troubleshooting.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · API AUDIENCE + CORS</span>
+
+            <h2 class="mt-2 fw-bold">
+                Two variables protect very different boundaries
+            </h2>
+
+            <div class="boundary-grid mt-4">
+
+                <article>
+                    <span class="boundary-badge">TOKEN BOUNDARY</span>
+                    <h3><code>OIDC_API_AUDIENCE=vendorgate-api</code></h3>
+                    <p>
+                        Defines the API audience that an access token is expected to target.
+                        Audience checking prevents the API from blindly accepting a token that was
+                        issued for some unrelated client or resource.
+                    </p>
+                    <div class="mini-flow">
+                        Keycloak Access Token → <code>aud</code> claim → VendorGate API validation
+                    </div>
+                </article>
+
+                <article>
+                    <span class="boundary-badge">BROWSER BOUNDARY</span>
+                    <h3><code>CORS_ORIGINS=http://localhost:4200</code></h3>
+                    <p>
+                        Defines the browser origin allowed to make cross-origin API requests when
+                        the Flask application applies CORS policy. CORS is a browser security policy;
+                        it is not a substitute for OAuth2 authentication or authorization.
+                    </p>
+                    <div class="mini-flow">
+                        Browser Origin → CORS Policy → Flask API
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · LOCAL DEVELOPMENT VS PRODUCTION</span>
+
+            <h2 class="mt-2 fw-bold">
+                The same variable names can be supplied in very different ways
+            </h2>
+
+            <div class="env-comparison mt-4">
+                <div class="comparison-card">
+                    <span class="comparison-label">LOCAL LAPTOP</span>
+                    <h3><code>.env</code></h3>
+                    <p>
+                        Convenient for local development. The file stays on the developer machine
+                        and is loaded into the process environment.
+                    </p>
+                    <div class="code-mini">
+<pre><code>cp .env.example .env
+# edit local values
+# run application</code></pre>
+                    </div>
+                </div>
+
+                <div class="comparison-arrow">→</div>
+
+                <div class="comparison-card production">
+                    <span class="comparison-label">PRODUCTION</span>
+                    <h3>Injected configuration</h3>
+                    <p>
+                        Values are supplied by the runtime platform. Secrets should come from
+                        Kubernetes Secrets, Vault, a cloud secret manager, or another approved
+                        secret-management mechanism.
+                    </p>
+                    <div class="code-mini">
+<pre><code>OIDC_ISSUER=...
+MYSQL_HOST=...
+FLASK_SECRET_KEY=...
+OIDC_CLIENT_SECRET=...</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · SOURCE CONTROL HYGIENE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Commit the template, not the populated secret file
+            </h2>
+
+            <div class="git-grid mt-4">
+                <article class="good-card">
+                    <span>✓ COMMIT</span>
+                    <h3><code>.env.example</code></h3>
+                    <p>
+                        Documents the required variable names and safe example values so another
+                        engineer can configure the application.
+                    </p>
+                </article>
+
+                <article class="bad-card">
+                    <span>✕ DO NOT COMMIT</span>
+                    <h3><code>.env</code></h3>
+                    <p>
+                        May contain passwords, client secrets, cryptographic keys, internal
+                        hostnames, or environment-specific values.
+                    </p>
+                </article>
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Recommended .gitignore entry</div>
+<pre><code>.env
+.env.*
+!.env.example</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · STARTUP MENTAL MODEL</span>
+
+            <h2 class="mt-2 fw-bold">
+                Configuration enters the application before request processing begins
+            </h2>
+
+            <div class="startup-flow mt-4">
+                <div>.env / Process Environment</div>
+                <span>→</span>
+                <div>Application Configuration</div>
+                <span>→</span>
+                <div>Flask + Authlib + SQLAlchemy</div>
+                <span>→</span>
+                <div>Keycloak + MySQL Connections</div>
+                <span>→</span>
+                <div>HTTP Requests</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">10 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    The <code>.env</code> file is an external configuration contract.
+                </h2>
+
+                <p>
+                    It tells VendorGate which Keycloak realm and client to use, where the OAuth2
+                    callbacks return, how to connect to MySQL, which API audience is trusted, which
+                    browser origin may call the API, and how Flask should behave locally.
+                </p>
+
+                <p class="mb-0">
+                    The important enterprise pattern is not the physical <code>.env</code> file
+                    itself. The pattern is <strong>externalized configuration</strong>: local
+                    developers may use a file, while production platforms inject the same logical
+                    settings through managed environment variables and secret stores.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

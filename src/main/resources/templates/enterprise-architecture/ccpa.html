@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCPA / CPRA Architecture | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-ccpa.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 22</span><span class="hero-pill">CCPA / CPRA</span></div>
+<h1 class="hero-title mt-4">California Privacy Architecture Requires Data Inventory, Rights Automation and Preference Propagation</h1><p class="hero-copy mt-4">CCPA/CPRA-aware architecture makes consumer personal-information collection, use, disclosure, retention, service-provider relationships and rights workflows operationally visible and manageable.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Know the consumer data. Honor choices. Control sharing. Delete when required.</h2><div class="mental-stack mt-4"><div class="m1">Consumer Data</div><span>↓</span><div class="m2">Purpose</div><span>↓</span><div class="m3">Rights</div><span>↓</span><div class="m4">Third Parties</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of ccpa / cpra</h2><div class="roadmap mt-4"><article><span>1</span><h3>Inventory Data</h3><p>Categories and systems</p></article><b>→</b><article><span>2</span><h3>Map Purpose</h3><p>Use and retention</p></article><b>→</b><article><span>3</span><h3>Automate Rights</h3><p>Access, delete and correct</p></article><b>→</b><article><span>4</span><h3>Propagate Preferences</h3><p>Sharing and opt-out controls</p></article><b>→</b><article><span>5</span><h3>Govern Third Parties</h3><p>Contracts and data flows</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">SCOPE</span><h2 class="section-heading">CCPA/CPRA architecture starts with California consumer personal-information flows</h2></div></div>
+<p class="section-intro mt-4">California privacy law establishes rights and obligations around defined personal information and certain business practices. Architecture should identify consumer data, purposes, disclosures, sharing/selling behavior, service-provider relationships, retention and rights workflows.</p>
+<div class="warning mt-4"><strong>Training note:</strong> this page is architecture guidance, not legal advice. Applicability, thresholds, exemptions, notice and rights obligations should be validated with qualified privacy counsel.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">CONSUMER RIGHTS</span><h2 class="section-heading">Architecture must make rights operational</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>KNOW / ACCESS</span><h3>Locate consumer information</h3><p>Identify categories, sources, purposes and disclosures.</p></article>
+<article><span>DELETE</span><h3>Remove where required</h3><p>Propagate deletion across systems and service providers.</p></article>
+<article><span>CORRECT</span><h3>Fix inaccurate information</h3><p>Update authoritative and replicated systems.</p></article>
+<article><span>OPT-OUT / LIMIT</span><h3>Honor applicable privacy choices</h3><p>Propagate preferences to relevant processing and downstream sharing.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">PRIVACY ARCHITECTURE LAYERS</span><h2 class="section-heading">Map consumer information horizontally</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>COLLECTION</span><strong>Notice · Purpose · Minimization · Preference</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Consumer Rights · Authentication · Authorization</strong></div>
+<div class="layer l3"><span>DATA</span><strong>Classification · Retention · Deletion · Security</strong></div>
+<div class="layer l4"><span>THIRD PARTIES</span><strong>Service Providers · Contractors · Sharing / Selling</strong></div>
+<div class="layer l5"><span>GOVERNANCE</span><strong>Records · Requests · Incidents · Evidence</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">DATA INVENTORY</span><h2 class="section-heading">You cannot honor rights against unknown data</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>CATEGORY</span><h3>What information is collected?</h3><p>Identifiers, commercial data, internet activity and other applicable categories.</p></article>
+<article><span>PURPOSE</span><h3>Why is it used?</h3><p>Business purpose and downstream processing should be explicit.</p></article>
+<article><span>DISCLOSURE</span><h3>Who receives it?</h3><p>Service providers, contractors and other third parties.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">PREFERENCE PROPAGATION</span><h2 class="section-heading">Privacy choice must travel with the data flow</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>CONSUMER</span><strong>Privacy Request</strong></div><b>→</b>
+<div class="flow-node f2"><span>PREFERENCE SERVICE</span><strong>Record Choice</strong></div><b>→</b>
+<div class="flow-node f3"><span>APPLICATIONS</span><strong>Enforce Choice</strong></div><b>→</b>
+<div class="flow-node f4"><span>THIRD PARTIES</span><strong>Propagate Where Required</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">RETENTION & MINIMIZATION</span><h2 class="section-heading">Collect less and keep it for less time</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>MINIMIZE</span><h3>Only required fields</h3><p>Reduces rights and breach complexity.</p></article>
+<article><span>RETENTION</span><h3>Defined lifecycle</h3><p>Personal information should not remain indefinitely without justification.</p></article>
+<article><span>DELETE</span><h3>Automate purge</h3><p>Remove expired data across primary and downstream stores.</p></article>
+<article><span>VERIFY</span><h3>Prove deletion</h3><p>Know which systems and providers actually removed data.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">THIRD-PARTY GOVERNANCE</span><h2 class="section-heading">Contract classification must match technical behavior</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>SERVICE PROVIDER</span><h3>Purpose-limited processing</h3><p>Ensure contract and technical integration align.</p></article>
+<article><span>CONTRACTOR</span><h3>Defined obligations</h3><p>Map role and restrictions to data access.</p></article>
+<article><span>OTHER THIRD PARTY</span><h3>Sharing / selling analysis</h3><p>Understand where consumer choice mechanisms may apply.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common CCPA/CPRA architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Privacy rights handled only by email</h3><p>Manual search does not scale across enterprise systems.</p></article>
+<article><span>02</span><h3>No data inventory</h3><p>Teams cannot identify what must be returned or deleted.</p></article>
+<article><span>03</span><h3>Preference not propagated</h3><p>Front-end choice changes but downstream sharing continues.</p></article>
+<article><span>04</span><h3>Retention = forever</h3><p>Unnecessary historical data increases risk.</p></article>
+<article><span>05</span><h3>Unknown third parties</h3><p>Data flows exceed expected contracts and notices.</p></article>
+<article><span>06</span><h3>No identity verification process</h3><p>Rights responses may disclose data to the wrong requester.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Consumer Data Inventory</strong><p>Categories, purposes and systems.</p></article>
+<article><span>02</span><strong>Data Flow Map</strong><p>Service providers, contractors and third parties.</p></article>
+<article><span>03</span><strong>Rights Architecture</strong><p>Access, delete, correct and preference handling.</p></article>
+<article><span>04</span><strong>Preference Propagation</strong><p>How choices reach applications and partners.</p></article>
+<article><span>05</span><strong>Retention Architecture</strong><p>Lifecycle, deletion and evidence.</p></article>
+<article><span>06</span><strong>Third-Party Register</strong><p>Role, contract and data behavior.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Privacy rights become credible only when the architecture can execute them</h2>
+<p class="mt-3">The enterprise should be able to locate consumer data, validate requests, propagate preferences, control third parties, enforce retention and prove what happened across the full data lifecycle.</p><div class="final-flow mt-4"><div>Inventory</div><b>→</b><div>Purpose</div><b>→</b><div>Rights</div><b>→</b><div>Preferences</div><b>→</b><div>Lifecycle</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

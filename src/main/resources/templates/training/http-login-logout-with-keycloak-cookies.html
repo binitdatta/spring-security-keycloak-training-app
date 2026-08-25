@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Login and Logout HTTP Calls | Training
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <div class="module-header">
+
+        <span class="module-number">
+            Module 5
+        </span>
+
+        <h1>
+            OAuth2/OIDC Login and Logout:
+            HTTP Call by HTTP Call
+        </h1>
+
+        <p>
+            Follow the browser redirects, Keycloak authentication
+            request, authorization-code callback, PKCE-protected token
+            exchange, Spring Security session creation, and
+            RP-initiated OIDC logout.
+        </p>
+
+    </div>
+
+    <div class="alert alert-info border-0 shadow-sm mt-4"
+         role="alert">
+
+        <div class="fw-bold mb-1">
+            Runtime ports can differ
+        </div>
+
+        <div>
+            The captured browser trace used
+            <code>http://localhost:8089</code> for the application and
+            <code>http://localhost:8080</code> for Keycloak.
+
+            The project defaults are application port
+            <code>8080</code> and Keycloak port <code>8081</code>.
+
+            Environment variables can override these values without
+            changing the OAuth2/OIDC sequence.
+        </div>
+
+    </div>
+
+    <section class="mt-5"
+             aria-labelledby="actors-title">
+
+        <div class="section-heading-row">
+
+            <div>
+                <span class="section-kicker">
+                    Participants
+                </span>
+
+                <h2 id="actors-title"
+                    class="fw-bold mt-2">
+                    Who sends each HTTP message?
+                </h2>
+            </div>
+
+        </div>
+
+        <div class="row g-3 mt-1">
+
+            <div class="col-md-4">
+                <div class="actor-card h-100">
+
+                    <div class="actor-icon">
+                        B
+                    </div>
+
+                    <h3>
+                        Browser
+                    </h3>
+
+                    <p>
+                        Follows redirects, displays the Keycloak login
+                        page, submits credentials, and carries cookies.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="actor-card h-100">
+
+                    <div class="actor-icon">
+                        S
+                    </div>
+
+                    <h3>
+                        Spring Boot OAuth2 Client
+                    </h3>
+
+                    <p>
+                        Creates the authorization request, stores state
+                        and PKCE data, handles the callback, and creates
+                        the application session.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="actor-card h-100">
+
+                    <div class="actor-icon">
+                        K
+                    </div>
+
+                    <h3>
+                        Keycloak 26
+                    </h3>
+
+                    <p>
+                        Authenticates the user, issues the authorization
+                        code and tokens, maintains SSO, and ends the
+                        provider session.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- OAUTH2 / OIDC PARTICIPANT FLOW DIAGRAM                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="participant-flow-title">
+
+    <span class="section-kicker">
+        End-to-End Flow
+    </span>
+
+        <h2 id="participant-flow-title"
+            class="fw-bold mt-2">
+            OAuth2 / OIDC HTTP Flow Between the Participants
+        </h2>
+
+        <p class="text-secondary">
+            The diagram below shows the browser-visible front-channel
+            redirects, the server-to-server token exchange, application
+            session creation, Keycloak SSO cookies, and coordinated logout.
+        </p>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4">
+
+            <div class="card-body p-3 p-lg-4 bg-white text-center">
+
+                <a th:href="@{/images/oauth2-calls.png}"
+                   href="/images/oauth2-calls.png"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   title="Open the OAuth2 and OIDC flow diagram at full size">
+
+                    <img th:src="@{/images/oauth2-calls.png}"
+                         src="/images/oauth2-calls.png"
+                         class="img-fluid rounded-3"
+                         alt="OAuth2 and OpenID Connect login and logout flow between the browser, Spring Boot OAuth2 Client, and Keycloak 26">
+
+                </a>
+
+                <p class="small text-secondary mt-3 mb-0">
+                    Select the diagram to open the full-size image in a new
+                    browser tab.
+                </p>
+
+            </div>
+        </div>
+
+    </section>
+    <!-- ============================================================= -->
+    <!-- COOKIES AND STATEFUL IDENTITY SESSIONS                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="cookie-state-title">
+
+        <span class="section-kicker">
+            HTTP session foundation
+        </span>
+
+        <h2 id="cookie-state-title"
+            class="fw-bold mt-2">
+            How cookies give stateless HTTP a stateful identity session
+        </h2>
+
+        <p class="text-secondary">
+            HTTP and HTTPS are stateless protocols: each request arrives
+            as a new message, and the server does not automatically know
+            that two requests came from the same authenticated browser.
+            Identity providers such as Keycloak, Okta, and Microsoft
+            Entra ID use browser cookies to reconnect those independent
+            requests to server-side authentication and SSO state.
+        </p>
+
+        <div class="row g-3 mt-1">
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <span class="badge text-bg-secondary mb-3">
+                            1. Stateless request
+                        </span>
+
+                        <h3 class="h5 fw-bold">
+                            The browser contacts the server
+                        </h3>
+
+                        <p class="mb-0 text-secondary">
+                            A new HTTPS request contains a method, URL,
+                            headers, and possibly a body. By itself, it
+                            does not carry a memory of the preceding
+                            login.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <span class="badge text-bg-primary mb-3">
+                            2. Set-Cookie
+                        </span>
+
+                        <h3 class="h5 fw-bold">
+                            The server creates a browser handle
+                        </h3>
+
+                        <p class="mb-0 text-secondary">
+                            After starting or completing authentication,
+                            the application or IdP returns a
+                            <code>Set-Cookie</code> response header. The
+                            value normally identifies or protects a
+                            session maintained by that server.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <span class="badge text-bg-info mb-3">
+                            3. Cookie header
+                        </span>
+
+                        <h3 class="h5 fw-bold">
+                            The browser carries the handle
+                        </h3>
+
+                        <p class="mb-0 text-secondary">
+                            On later requests whose host, path,
+                            <code>Secure</code>, and
+                            <code>SameSite</code> rules match, the
+                            browser automatically sends the cookie in
+                            the <code>Cookie</code> request header.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <span class="badge text-bg-success mb-3">
+                            4. Session restored
+                        </span>
+
+                        <h3 class="h5 fw-bold">
+                            The server recognizes the browser
+                        </h3>
+
+                        <p class="mb-0 text-secondary">
+                            The server validates the cookie and resumes
+                            the associated authentication session, user
+                            session, application session, or SSO
+                            session. This creates stateful behavior over
+                            stateless HTTP messages.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="alert alert-primary border-0 shadow-sm mt-4"
+             role="alert">
+
+            <strong>
+                The cookie is not the entire session.
+            </strong>
+
+            In a conventional server-side design, the cookie is an
+            opaque, signed, encrypted, or integrity-protected handle.
+            The authoritative session, authentication progress, user
+            identity, expiry, MFA context, and client relationships are
+            maintained and validated by the application or identity
+            provider.
+
+        </div>
+
+        <h3 class="h4 fw-bold mt-5">
+            One browser login commonly creates two independent sessions
+        </h3>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+                <tr>
+                    <th>Session boundary</th>
+                    <th>Owner</th>
+                    <th>Typical cookie</th>
+                    <th>Purpose</th>
+                    <th>What happens if only this session ends?</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <strong>Application session</strong>
+                    </td>
+                    <td>
+                        Spring Boot, .NET, Node.js, Flask, or another
+                        relying-party application
+                    </td>
+                    <td>
+                        <code>JSESSIONID</code> or a framework-specific
+                        session cookie
+                    </td>
+                    <td>
+                        Restores the application's local authenticated
+                        principal, security context, saved request,
+                        CSRF state, and application-specific data.
+                    </td>
+                    <td>
+                        The user is locally logged out, but the IdP SSO
+                        session may still silently authenticate the user
+                        again.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>Identity-provider SSO session</strong>
+                    </td>
+                    <td>
+                        Keycloak, Okta, Microsoft Entra ID, or another
+                        IdP
+                    </td>
+                    <td>
+                        Provider-specific SSO and authentication-session
+                        cookies
+                    </td>
+                    <td>
+                        Allows the IdP to recognize the browser across
+                        authorization requests and across multiple
+                        relying-party applications.
+                    </td>
+                    <td>
+                        New authorization requests require a fresh IdP
+                        login, although an application's existing local
+                        session may continue until it expires or is
+                        invalidated.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="row g-3 mt-4">
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <h3 class="h5 fw-bold">
+                            OAuth 2.0 and OIDC
+                        </h3>
+
+                        <p class="mb-0 text-secondary">
+                            Cookies maintain the browser's application
+                            session and IdP SSO session. OAuth
+                            authorization codes and access tokens
+                            perform protocol authorization, while the
+                            OIDC ID token communicates authentication
+                            claims to the client. Provider cookies are
+                            not substitutes for access tokens.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <h3 class="h5 fw-bold">
+                            SAML 2.0
+                        </h3>
+
+                        <p class="mb-0 text-secondary">
+                            The browser carries the SAML
+                            <code>AuthnRequest</code> and
+                            <code>Response</code> between the service
+                            provider and IdP. The IdP's own session
+                            cookie lets it satisfy a later SAML request
+                            through SSO without asking for credentials
+                            again.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <h3 class="h5 fw-bold">
+                            Logout
+                        </h3>
+
+                        <p class="mb-0 text-secondary">
+                            Local logout invalidates the application
+                            session cookie. OIDC RP-Initiated Logout or
+                            SAML Single Logout additionally asks the IdP
+                            to terminate its SSO session and expire its
+                            provider cookies.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="alert alert-warning border-0 shadow-sm mt-4 mb-0"
+             role="alert">
+
+            <strong>
+                Security consequence:
+            </strong>
+
+            because browsers attach matching cookies automatically,
+            cookie-authenticated requests require CSRF protection.
+            Production session cookies should normally use HTTPS with
+            appropriate <code>Secure</code>, <code>HttpOnly</code>,
+            <code>SameSite</code>, host, path, lifetime, rotation, and
+            invalidation controls.
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- KEYCLOAK COOKIE INVENTORY AND HAR LIFECYCLE                    -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="keycloak-cookie-title">
+
+        <span class="section-kicker">
+            Keycloak 26 cookie lifecycle
+        </span>
+
+        <h2 id="keycloak-cookie-title"
+            class="fw-bold mt-2">
+            Cookies used by Keycloak to establish and maintain the
+            session
+        </h2>
+
+        <div class="alert alert-info border-0 shadow-sm mt-3"
+             role="alert">
+
+            <strong>
+                Keycloak does not set every cookie at all times.
+            </strong>
+
+            The exact inventory depends on the Keycloak version, login
+            flow, realm options, browser adapter, locale, Remember Me,
+            admin-console activity, identity brokering, and logout
+            path. The first table below documents the cookies actually
+            present in this HAR capture. The second table lists
+            additional conditional Keycloak cookies that may appear in
+            other flows.
+
+        </div>
+
+        <h3 class="h4 fw-bold mt-4">
+            What the captured login and logout actually did
+        </h3>
+
+        <div class="row g-3 mt-1">
+
+            <div class="col-lg">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-3">
+
+                        <span class="badge text-bg-primary mb-2">
+                            Start authorization
+                        </span>
+
+                        <p class="small mb-0">
+                            Keycloak receives
+                            <code>AUTH_SESSION_ID</code>,
+                            <code>KC_AUTH_SESSION_HASH</code>, and
+                            <code>KC_RESTART</code> while processing the
+                            authorization request.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-3">
+
+                        <span class="badge text-bg-info mb-2">
+                            Show login page
+                        </span>
+
+                        <p class="small mb-0">
+                            Keycloak refreshes
+                            <code>KC_RESTART</code> so the browser can
+                            resume or safely restart the authentication
+                            flow.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-3">
+
+                        <span class="badge text-bg-success mb-2">
+                            Authentication succeeds
+                        </span>
+
+                        <p class="small mb-0">
+                            Keycloak sets
+                            <code>KEYCLOAK_IDENTITY</code> and
+                            <code>KEYCLOAK_SESSION</code>, establishing
+                            the provider-side SSO session.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-3">
+
+                        <span class="badge text-bg-dark mb-2">
+                            Spring callback
+                        </span>
+
+                        <p class="small mb-0">
+                            Spring Boot creates a new
+                            <code>JSESSIONID</code>. This is the local
+                            application session, not a Keycloak cookie.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-3">
+
+                        <span class="badge text-bg-warning mb-2">
+                            Provider logout
+                        </span>
+
+                        <p class="small mb-0">
+                            Keycloak expires
+                            <code>KEYCLOAK_IDENTITY</code> and
+                            <code>KEYCLOAK_SESSION</code> and emits an
+                            authentication-session cookie for the logout
+                            transaction.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <h3 class="h4 fw-bold mt-5">
+            Keycloak cookies observed in this HAR
+        </h3>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+                <tr>
+                    <th>Cookie</th>
+                    <th>Keycloak purpose</th>
+                    <th>When it appears in this trace</th>
+                    <th>Attributes observed in the HAR</th>
+                    <th>Lifecycle</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <code>AUTH_SESSION_ID</code>
+                    </td>
+                    <td>
+                        Holds a signed and encoded reference to
+                        Keycloak's root authentication session. It lets
+                        Keycloak reconnect browser requests and browser
+                        tabs to the temporary authentication workflow;
+                        clustered deployments can also attach routing
+                        information.
+                    </td>
+                    <td>
+                        Sent to the authorization endpoint and the
+                        credential-processing endpoint. During logout,
+                        Keycloak sets a fresh value for the logout
+                        authentication transaction.
+                    </td>
+                    <td>
+                        Realm path,
+                        <code>Secure</code>,
+                        <code>HttpOnly</code>,
+                        <code>SameSite=None</code>, session lifetime.
+                    </td>
+                    <td>
+                        Temporary authentication-session cookie. It is
+                        not an OAuth access token and does not itself
+                        prove application authorization.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>KC_AUTH_SESSION_HASH</code>
+                    </td>
+                    <td>
+                        Contains a short-lived hash derived from the
+                        authentication-session ID. Keycloak's login-page
+                        JavaScript can use it to coordinate authentication
+                        progress across browser tabs without exposing the
+                        signed authentication-session cookie itself.
+                    </td>
+                    <td>
+                        Sent with the authorization request and the
+                        credential POST. Its original
+                        <code>Set-Cookie</code> occurred before the
+                        relevant portion of this recording.
+                    </td>
+                    <td>
+                        Realm path,
+                        <code>Secure</code>,
+                        <code>SameSite=None</code>, JavaScript-readable,
+                        approximately 60-second lifetime.
+                    </td>
+                    <td>
+                        Very short-lived coordination value; not a user
+                        SSO credential.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>KC_RESTART</code>
+                    </td>
+                    <td>
+                        Carries an encrypted and integrity-protected
+                        restart representation of the authentication
+                        request and its client notes. It allows Keycloak
+                        to restart an interrupted or expired login flow
+                        with the required context.
+                    </td>
+                    <td>
+                        Refreshed when Keycloak returns the login page
+                        and sent back when credentials are submitted.
+                    </td>
+                    <td>
+                        Realm path,
+                        <code>Secure</code>,
+                        <code>HttpOnly</code>,
+                        <code>SameSite=None</code>, session lifetime.
+                    </td>
+                    <td>
+                        Used during authentication and expired when the
+                        authentication session is removed or no longer
+                        needs restart support.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>KEYCLOAK_IDENTITY</code>
+                    </td>
+                    <td>
+                        A Keycloak-internal signed identity cookie that
+                        links the browser to the authenticated Keycloak
+                        user session. Keycloak validates it when
+                        deciding whether the browser already has SSO.
+                        It is not the OIDC ID token returned to the
+                        client application.
+                    </td>
+                    <td>
+                        Set after Keycloak accepts the credentials and
+                        before it redirects the browser back with the
+                        authorization code.
+                    </td>
+                    <td>
+                        Realm path,
+                        <code>Secure</code>,
+                        <code>HttpOnly</code>,
+                        <code>SameSite=None</code>. In this trace it is
+                        a browser-session cookie.
+                    </td>
+                    <td>
+                        Normally lasts for the browser session, or can
+                        become persistent when Keycloak Remember Me is
+                        used. Explicitly deleted during IdP logout.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>KEYCLOAK_SESSION</code>
+                    </td>
+                    <td>
+                        Contains a hash of the Keycloak user-session ID.
+                        It is intentionally JavaScript-readable for
+                        OpenID Connect session-status iframe support,
+                        allowing supported adapters to detect login or
+                        logout state changes.
+                    </td>
+                    <td>
+                        Set alongside
+                        <code>KEYCLOAK_IDENTITY</code> after successful
+                        authentication.
+                    </td>
+                    <td>
+                        Realm path,
+                        <code>Secure</code>,
+                        <code>SameSite=None</code>, not
+                        <code>HttpOnly</code>. The captured
+                        <code>Max-Age</code> is
+                        <code>36000</code> seconds.
+                    </td>
+                    <td>
+                        Lifetime is aligned with the Keycloak SSO
+                        session maximum. Explicitly deleted during IdP
+                        logout.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="alert alert-secondary mt-3 mb-0">
+
+            <strong>
+                Separate application cookies in the same HAR:
+            </strong>
+
+            <code>JSESSIONID</code> belongs to Spring Boot and restores
+            the Spring Security session. The cookie named
+            <code>session</code> belongs to another application or
+            framework component in the captured environment. Neither
+            should be described as a Keycloak cookie merely because it
+            appears on a request sent to Keycloak.
+
+        </div>
+
+        <h3 class="h4 fw-bold mt-5">
+            Additional Keycloak cookies that are conditional
+        </h3>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-secondary">
+                <tr>
+                    <th>Cookie</th>
+                    <th>When Keycloak may use it</th>
+                    <th>Purpose</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        <code>KEYCLOAK_LOCALE</code>
+                    </td>
+                    <td>
+                        Locale selection or a localized login/account
+                        flow
+                    </td>
+                    <td>
+                        Remembers the language or locale selected for
+                        Keycloak-hosted pages.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>KEYCLOAK_REMEMBER_ME</code>
+                    </td>
+                    <td>
+                        The realm enables Remember Me and the user uses
+                        that login option
+                    </td>
+                    <td>
+                        Stores a remembered username/login hint. It is
+                        distinct from the SSO identity cookie; Remember
+                        Me can also extend the persistence of the
+                        Keycloak login session.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>KC_STATE_CHECKER</code>
+                    </td>
+                    <td>
+                        Detached authentication, terminal information,
+                        or error-page flows
+                    </td>
+                    <td>
+                        Protects state-changing operations associated
+                        with a detached authentication session.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>WELCOME_STATE_CHECKER</code>
+                    </td>
+                    <td>
+                        Initial Keycloak welcome/bootstrap page
+                    </td>
+                    <td>
+                        Short-lived state/CSRF protection for actions on
+                        the welcome page.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>KEYCLOAK_3P_COOKIE_SAMESITE</code><br>
+                        <code>KEYCLOAK_3P_COOKIE</code>
+                    </td>
+                    <td>
+                        JavaScript-adapter or console checks for
+                        third-party-cookie support
+                    </td>
+                    <td>
+                        Temporary, non-sensitive test cookies used only
+                        to determine whether the browser permits
+                        Keycloak cookies in a third-party iframe
+                        context.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <code>AUTH_SESSION_ID_LEGACY</code><br>
+                        <code>KEYCLOAK_IDENTITY_LEGACY</code><br>
+                        <code>KEYCLOAK_SESSION_LEGACY</code>
+                    </td>
+                    <td>
+                        Older Keycloak releases
+                    </td>
+                    <td>
+                        Legacy compatibility cookies. Keycloak 26
+                        removed these legacy variants, so they should
+                        not be expected in a normal Keycloak 26 trace.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="alert alert-danger border-0 shadow-sm mt-4 mb-0"
+             role="alert">
+
+            <strong>
+                Localhost trace warning:
+            </strong>
+
+            cookies are scoped by hostname and path, not by TCP port.
+            Because the application and Keycloak both use
+            <code>localhost</code>, an application cookie scoped to
+            <code>Path=/</code> can be sent to both
+            <code>localhost:8089</code> and
+            <code>localhost:8080</code>. Production deployments should
+            use distinct HTTPS hostnames and restrictive cookie scope;
+            never infer cookie ownership from the destination port
+            alone.
+
+        </div>
+
+    </section>
+
+    <ul class="nav nav-pills protocol-tabs mt-5"
+        id="protocolTab"
+        role="tablist">
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link active"
+                    id="login-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#login-flow"
+                    type="button"
+                    role="tab"
+                    aria-controls="login-flow"
+                    aria-selected="true">
+
+                Login: Authorization Code + PKCE
+            </button>
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="logout-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#logout-flow"
+                    type="button"
+                    role="tab"
+                    aria-controls="logout-flow"
+                    aria-selected="false">
+
+                Logout: Application + Keycloak SSO
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content mt-4">
+
+        <!-- ========================================================= -->
+        <!-- LOGIN FLOW                                                -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade show active"
+                 id="login-flow"
+                 role="tabpanel"
+                 aria-labelledby="login-tab"
+                 tabindex="0">
+
+            <div class="card border-0 shadow-sm protocol-summary-card mb-4">
+
+                <div class="card-body p-4">
+
+                    <h2 class="h4 fw-bold">
+                        Login sequence at a glance
+                    </h2>
+
+                    <p class="text-secondary mb-0">
+                        Blue rows are browser-visible front-channel
+                        calls. Dark rows are back-channel calls made
+                        directly between Spring Boot and Keycloak; they
+                        do not appear in the browser Network tab.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="http-sequence"
+                 aria-label="OAuth2 and OIDC login HTTP sequence">
+
+                <!-- Step 1 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        1
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Spring Boot
+                            </span>
+
+                            <span class="http-method get">
+                                GET
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Start OAuth2 login
+                        </h3>
+
+                        <code class="endpoint">
+                            /oauth2/authorization/keycloak
+                        </code>
+
+                        <p>
+                            The Login link targets Spring Security's
+                            authorization-request base URI. No Keycloak
+                            token exists yet.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 2 -->
+
+                <article class="http-call redirect-call">
+
+                    <div class="call-number">
+                        2
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-info">
+                                Spring Boot → Browser
+                            </span>
+
+                            <span class="http-status redirect">
+                                302 Found
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Spring redirects the browser to Keycloak
+                        </h3>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                Response header
+                            </div>
+
+                            <pre><code>Location: {issuer}/protocol/openid-connect/auth
+  ?response_type=code
+  &amp;client_id=spring-security-training-web
+  &amp;scope=openid profile email roles
+  &amp;redirect_uri={baseUrl}/login/oauth2/code/keycloak
+  &amp;state={random-correlation-value}
+  &amp;nonce={random-oidc-value}
+  &amp;code_challenge={BASE64URL(SHA256(code_verifier))}
+  &amp;code_challenge_method=S256</code></pre>
+
+                        </div>
+
+                        <p>
+                            Spring stores the authorization request,
+                            including <code>state</code> and the original
+                            PKCE <code>code_verifier</code>, so it can
+                            validate the callback later.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 3 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        3
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Keycloak
+                            </span>
+
+                            <span class="http-method get">
+                                GET
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Request Keycloak's authorization endpoint
+                        </h3>
+
+                        <code class="endpoint">
+                            /realms/spring-security-training/protocol/openid-connect/auth?...
+                        </code>
+
+                        <p>
+                            Keycloak validates the client, redirect URI,
+                            requested scopes, and PKCE parameters, then
+                            starts or resumes an authentication session.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 4 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        4
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-success">
+                                Keycloak → Browser
+                            </span>
+
+                            <span class="http-status ok">
+                                200 OK
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Display the Keycloak login page
+                        </h3>
+
+                        <p>
+                            The browser receives HTML, CSS, JavaScript,
+                            and Keycloak authentication-session cookies.
+                            The user's password is entered only into the
+                            Keycloak-hosted page.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 5 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        5
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Keycloak
+                            </span>
+
+                            <span class="http-method post">
+                                POST
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Submit credentials to Keycloak
+                        </h3>
+
+                        <code class="endpoint">
+                            /realms/spring-security-training/login-actions/authenticate?session_code=...&amp;execution=...
+                        </code>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                Form body — simplified
+                            </div>
+
+                            <pre><code>username=adminuser
+password=********
+credentialId=</code></pre>
+
+                        </div>
+
+                        <p>
+                            Keycloak, not Spring Boot, verifies the user
+                            credentials and completes any configured
+                            authentication steps.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 6 -->
+
+                <article class="http-call key-redirect">
+
+                    <div class="call-number">
+                        6
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-warning">
+                                Keycloak → Browser
+                            </span>
+
+                            <span class="http-status redirect">
+                                302 Found
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Critical authorization response:
+                            Keycloak redirects with the code
+                        </h3>
+
+                        <div class="callout-emphasis">
+
+                            This is the required
+                            <strong>
+                                302 redirect sent by Keycloak after
+                                successful authentication
+                            </strong>.
+
+                            The browser is sent back to Spring's
+                            registered redirect URI. Tokens are not
+                            placed in this browser redirect.
+
+                        </div>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                Response header — sanitized
+                            </div>
+
+                            <pre><code>HTTP/1.1 302 Found
+
+Location: {baseUrl}/login/oauth2/code/keycloak
+  ?code={short-lived-one-time-authorization-code}
+  &amp;state={same-state-sent-in-step-2}
+  &amp;session_state={keycloak-session-reference}
+  &amp;iss={keycloak-realm-issuer}</code></pre>
+
+                        </div>
+
+                        <p>
+                            Spring rejects the response if
+                            <code>state</code> does not match the value
+                            stored before the redirect.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 7 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        7
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Spring Boot
+                            </span>
+
+                            <span class="http-method get">
+                                GET
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Invoke Spring Security's OAuth2 callback
+                            endpoint
+                        </h3>
+
+                        <code class="endpoint">
+                            /login/oauth2/code/keycloak?code=...&amp;state=...
+                        </code>
+
+                        <p>
+                            <code>OAuth2LoginAuthenticationFilter</code>
+                            processes this request. Application
+                            controllers do not need to implement the
+                            callback.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 8 -->
+
+                <article class="http-call back-channel">
+
+                    <div class="call-number">
+                        8
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-dark">
+                                Spring Boot → Keycloak
+                            </span>
+
+                            <span class="http-method post">
+                                POST
+                            </span>
+
+                            <span class="badge rounded-pill text-bg-secondary">
+                                Back channel
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Exchange the authorization code for tokens
+                        </h3>
+
+                        <code class="endpoint">
+                            /realms/spring-security-training/protocol/openid-connect/token
+                        </code>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                application/x-www-form-urlencoded
+                            </div>
+
+                            <pre><code>grant_type=authorization_code
+code={authorization-code-from-step-6}
+redirect_uri={baseUrl}/login/oauth2/code/keycloak
+client_id=spring-security-training-web
+code_verifier={original-random-secret}</code></pre>
+
+                        </div>
+
+                        <p>
+                            The application's browser client is public:
+                            <code>client-authentication-method: none</code>.
+
+                            It sends the PKCE verifier but does not send
+                            a client secret.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 9 -->
+
+                <article class="http-call back-channel">
+
+                    <div class="call-number">
+                        9
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-dark">
+                                Keycloak → Spring Boot
+                            </span>
+
+                            <span class="http-status ok">
+                                200 OK
+                            </span>
+
+                            <span class="badge rounded-pill text-bg-secondary">
+                                Back channel
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Return the OIDC token response
+                        </h3>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                JSON response — token values masked
+                            </div>
+
+                            <pre><code>{
+  "access_token": "eyJ...",
+  "id_token": "eyJ...",
+  "refresh_token": "eyJ...",
+  "token_type": "Bearer",
+  "expires_in": 300,
+  "scope": "openid profile email roles"
+}</code></pre>
+
+                        </div>
+
+                        <p>
+                            Keycloak accepts the code only once and only
+                            when the submitted verifier hashes to the
+                            earlier S256 challenge.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 10 -->
+
+                <article class="http-call app-processing">
+
+                    <div class="call-number">
+                        10
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-success">
+                                Inside Spring Security
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Validate identity and create the
+                            authenticated session
+                        </h3>
+
+                        <p>
+                            Spring validates the issuer, signature,
+                            audience, timestamps, nonce, and
+                            authorization response.
+
+                            It then maps Keycloak roles to authorities,
+                            creates an
+                            <code>OAuth2AuthenticationToken</code>,
+                            stores the <code>SecurityContext</code>, and
+                            associates it with <code>JSESSIONID</code>.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 11 -->
+
+                <article class="http-call redirect-call">
+
+                    <div class="call-number">
+                        11
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-info">
+                                Spring Boot → Browser
+                            </span>
+
+                            <span class="http-status redirect">
+                                302 Found
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Redirect to the original saved request or
+                            home page
+                        </h3>
+
+                        <code class="endpoint">
+                            Location: /
+                        </code>
+
+                        <p>
+                            The browser now has the application's session
+                            cookie. The ID and access tokens remain
+                            managed by the server-side OAuth2 client
+                            infrastructure rather than appearing in the
+                            URL.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Step 12 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        12
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Spring Boot
+                            </span>
+
+                            <span class="http-method get">
+                                GET
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Load the authenticated application page
+                        </h3>
+
+                        <code class="endpoint">
+                            /
+                        </code>
+
+                        <p>
+                            Spring Security restores the authenticated
+                            <code>SecurityContext</code> from the HTTP
+                            session, and Thymeleaf displays the username
+                            and role-sensitive navigation.
+                        </p>
+
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- LOGOUT FLOW                                               -->
+        <!-- ========================================================= -->
+
+        <section class="tab-pane fade"
+                 id="logout-flow"
+                 role="tabpanel"
+                 aria-labelledby="logout-tab"
+                 tabindex="0">
+
+            <div class="card border-0 shadow-sm protocol-summary-card mb-4">
+
+                <div class="card-body p-4">
+
+                    <h2 class="h4 fw-bold">
+                        Logout sequence at a glance
+                    </h2>
+
+                    <p class="text-secondary mb-0">
+                        The application performs local session cleanup
+                        and then uses OIDC RP-Initiated Logout so the
+                        Keycloak SSO session is also terminated.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="http-sequence"
+                 aria-label="OIDC logout HTTP sequence">
+
+                <!-- Logout Step 1 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        1
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Spring Boot
+                            </span>
+
+                            <span class="http-method post">
+                                POST
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Submit the Spring Security logout form
+                        </h3>
+
+                        <code class="endpoint">
+                            /logout
+                        </code>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                Form body
+                            </div>
+
+                            <pre><code>_csrf={valid-csrf-token}</code></pre>
+
+                        </div>
+
+                        <p>
+                            Because CSRF protection is enabled for the
+                            browser chain, logout is performed by POST
+                            with a valid CSRF token. The request also
+                            carries <code>JSESSIONID</code>.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Logout Step 2 -->
+
+                <article class="http-call redirect-call">
+
+                    <div class="call-number">
+                        2
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-info">
+                                Spring Boot → Browser
+                            </span>
+
+                            <span class="http-status redirect">
+                                302 Found
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Clear the local session and redirect to
+                            Keycloak logout
+                        </h3>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                Response — simplified
+                            </div>
+
+                            <pre><code>HTTP/1.1 302 Found
+
+Set-Cookie: JSESSIONID=; Max-Age=0; Path=/
+
+Location: {issuer}/protocol/openid-connect/logout
+  ?id_token_hint={previous-id-token}
+  &amp;post_logout_redirect_uri={baseUrl}/</code></pre>
+
+                        </div>
+
+                        <p>
+                            <code>
+                                OidcClientInitiatedLogoutSuccessHandler
+                            </code>
+                            uses provider discovery to find Keycloak's
+                            end-session endpoint and supplies an
+                            ID-token hint.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Logout Step 3 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        3
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Keycloak
+                            </span>
+
+                            <span class="http-method get">
+                                GET
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Invoke Keycloak's OIDC logout endpoint
+                        </h3>
+
+                        <code class="endpoint">
+                            /realms/spring-security-training/protocol/openid-connect/logout?...
+                        </code>
+
+                        <p>
+                            The browser sends Keycloak's SSO cookies.
+                            Keycloak uses the session and ID-token hint
+                            to identify the login session being ended.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Logout Step 4 -->
+
+                <article class="http-call key-redirect">
+
+                    <div class="call-number">
+                        4
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-warning">
+                                Keycloak → Browser
+                            </span>
+
+                            <span class="http-status redirect">
+                                302 Found
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Terminate SSO and redirect back to the
+                            application
+                        </h3>
+
+                        <div class="code-card compact-code mt-3">
+
+                            <div class="code-title">
+                                Response — simplified
+                            </div>
+
+                            <pre><code>HTTP/1.1 302 Found
+
+Set-Cookie: KEYCLOAK_IDENTITY=; Max-Age=0
+Set-Cookie: KEYCLOAK_SESSION=; Max-Age=0
+
+Location: {baseUrl}/</code></pre>
+
+                        </div>
+
+                        <p>
+                            At this point, both the local Spring session
+                            and Keycloak's browser SSO session have been
+                            cleared.
+                        </p>
+
+                    </div>
+                </article>
+
+                <!-- Logout Step 5 -->
+
+                <article class="http-call front-channel">
+
+                    <div class="call-number">
+                        5
+                    </div>
+
+                    <div class="call-content">
+
+                        <div class="call-meta">
+
+                            <span class="badge text-bg-primary">
+                                Browser → Spring Boot
+                            </span>
+
+                            <span class="http-method get">
+                                GET
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Load the public home page as an anonymous
+                            user
+                        </h3>
+
+                        <code class="endpoint">
+                            /
+                        </code>
+
+                        <p>
+                            The application returns
+                            <code>200 OK</code>. The navbar now displays
+                            Login instead of the username and Logout
+                            button.
+                        </p>
+
+                    </div>
+                </article>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- DEVTOOLS SUMMARY                                              -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="trace-table-title">
+
+        <span class="section-kicker">
+            Captured browser trace
+        </span>
+
+        <h2 id="trace-table-title"
+            class="fw-bold mt-2">
+            Protocol calls visible in DevTools
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-3">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Phase</th>
+                    <th>Request</th>
+                    <th>Response</th>
+                    <th>Meaning</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>Login</td>
+
+                    <td>
+                        <code>
+                            GET /oauth2/authorization/keycloak
+                        </code>
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-info">
+                            302
+                        </span>
+                    </td>
+
+                    <td>
+                        Spring sends the browser to Keycloak.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Login</td>
+
+                    <td>
+                        <code>
+                            GET .../protocol/openid-connect/auth
+                        </code>
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-success">
+                            200
+                        </span>
+                    </td>
+
+                    <td>
+                        Keycloak returns its login page.
+                    </td>
+                </tr>
+
+                <tr class="table-warning">
+                    <td>Login</td>
+
+                    <td>
+                        <code>
+                            POST .../login-actions/authenticate
+                        </code>
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-warning">
+                            302
+                        </span>
+                    </td>
+
+                    <td>
+                        Keycloak sends the authorization code to
+                        Spring's callback.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Login</td>
+
+                    <td>
+                        <code>
+                            GET /login/oauth2/code/keycloak?code=...&amp;state=...
+                        </code>
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-info">
+                            302
+                        </span>
+                    </td>
+
+                    <td>
+                        Spring completes token processing and redirects
+                        to the saved page.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Logout</td>
+
+                    <td>
+                        <code>
+                            POST /logout
+                        </code>
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-info">
+                            302
+                        </span>
+                    </td>
+
+                    <td>
+                        Spring clears its session and sends the browser
+                        to Keycloak logout.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Logout</td>
+
+                    <td>
+                        <code>
+                            GET .../protocol/openid-connect/logout
+                        </code>
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-warning">
+                            302
+                        </span>
+                    </td>
+
+                    <td>
+                        Keycloak clears SSO and redirects back.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Logout</td>
+
+                    <td>
+                        <code>
+                            GET /
+                        </code>
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-success">
+                            200
+                        </span>
+                    </td>
+
+                    <td>
+                        The public home page is rendered anonymously.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="alert alert-secondary mt-3 mb-0">
+
+            <strong>
+                Why the token call is absent:
+            </strong>
+
+            The browser trace cannot show Spring Boot's server-to-server
+            POST to Keycloak's token endpoint.
+
+            Chrome's
+            <code>
+                /.well-known/appspecific/com.chrome.devtools.json
+            </code>
+            request is a DevTools probe, not an OAuth2 or OIDC protocol
+            step.
+
+        </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- SECURITY VALUE ACCORDION                                      -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="concepts-title">
+
+        <span class="section-kicker">
+            Teaching notes
+        </span>
+
+        <h2 id="concepts-title"
+            class="fw-bold mt-2">
+            What each security value protects
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-3"
+             id="securityConceptsAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#statePanel"
+                            aria-expanded="true"
+                            aria-controls="statePanel">
+
+                        Why is state returned unchanged?
+                    </button>
+                </h3>
+
+                <div id="statePanel"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#securityConceptsAccordion">
+
+                    <div class="accordion-body">
+
+                        <code>state</code> correlates the authorization
+                        response with the browser session that initiated
+                        it and protects against login CSRF and response
+                        injection.
+
+                        Spring creates and validates it automatically.
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#noncePanel"
+                            aria-expanded="false"
+                            aria-controls="noncePanel">
+
+                        What does the OIDC nonce protect?
+                    </button>
+                </h3>
+
+                <div id="noncePanel"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#securityConceptsAccordion">
+
+                    <div class="accordion-body">
+
+                        <code>nonce</code> binds the ID token to the
+                        authentication request.
+
+                        Spring compares the ID token's nonce claim with
+                        the original request value to help prevent replay
+                        and token-substitution attacks.
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#pkcePanel"
+                            aria-expanded="false"
+                            aria-controls="pkcePanel">
+
+                        Why send a code challenge and verifier?
+                    </button>
+                </h3>
+
+                <div id="pkcePanel"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#securityConceptsAccordion">
+
+                    <div class="accordion-body">
+
+                        The authorization request contains only the
+                        S256 hash called <code>code_challenge</code>.
+
+                        The token request later proves possession of the
+                        original <code>code_verifier</code>.
+
+                        A stolen authorization code is therefore
+                        insufficient by itself.
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#redirectPanel"
+                            aria-expanded="false"
+                            aria-controls="redirectPanel">
+
+                        Why does Keycloak use a 302 redirect?
+                    </button>
+                </h3>
+
+                <div id="redirectPanel"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#securityConceptsAccordion">
+
+                    <div class="accordion-body">
+
+                        The authorization endpoint is a front-channel
+                        browser flow.
+
+                        After authentication, Keycloak must return
+                        control to the registered client redirect URI.
+
+                        It does so with an HTTP
+                        <code>302 Found</code> response whose
+                        <code>Location</code> contains the one-time
+                        authorization code and correlation parameters.
+
+                        The redirect does not contain the user's
+                        password, access token, or ID token.
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#logoutPanel"
+                            aria-expanded="false"
+                            aria-controls="logoutPanel">
+
+                        Why is local logout alone insufficient?
+                    </button>
+                </h3>
+
+                <div id="logoutPanel"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#securityConceptsAccordion">
+
+                    <div class="accordion-body">
+
+                        Deleting only <code>JSESSIONID</code> signs the
+                        user out of this application, but the Keycloak
+                        SSO session may remain active.
+
+                        RP-Initiated Logout coordinates both sides so a
+                        new login does not silently reuse the previous
+                        provider session.
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="alert alert-danger border-0 shadow-sm mt-5"
+         role="alert">
+
+        <strong>
+            HAR-file safety:
+        </strong>
+
+        Browser exports can contain passwords, authorization codes,
+        cookies, ID tokens, access tokens, refresh tokens, CSRF values,
+        and session identifiers.
+
+        Sanitize them before sharing or committing them.
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Keycloak Kubernetes Theme Deployment | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-kubernetes-theme-deployment.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+    <section class="kkd-hero">
+        <div class="container py-5 py-lg-6">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-7">
+                    <span class="kkd-eyebrow">Keycloak 26.7.1 · Kubernetes · Custom Themes</span>
+
+                    <h1 class="display-4 fw-bold mt-3 mb-3">
+                        Deploy a Custom-Themed Keycloak to Kubernetes
+                    </h1>
+
+                    <p class="lead mb-4">
+                        Package your organization&apos;s Keycloak theme into an immutable container image,
+                        push that image to a registry, and deploy it with Kubernetes or the Keycloak Operator—
+                        without cloning or rebuilding Keycloak from source.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="kkd-pill">Official Keycloak Image</span>
+                        <span class="kkd-pill">Custom Theme</span>
+                        <span class="kkd-pill">Container Registry</span>
+                        <span class="kkd-pill">Kubernetes</span>
+                        <span class="kkd-pill">Keycloak Operator</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="kkd-hero-card">
+                        <span class="kkd-card-label">THE KEY DISTINCTION</span>
+                        <h2 class="h3 fw-bold mt-2">Build a container image—not Keycloak source code.</h2>
+
+                        <div class="kkd-hero-equation mt-4">
+                            <div>
+                                <span>1</span>
+                                <strong>Official Keycloak 26.7.1 Image</strong>
+                                <small>Prebuilt runtime from quay.io</small>
+                            </div>
+                            <b>+</b>
+                            <div>
+                                <span>2</span>
+                                <strong>Your Custom Theme</strong>
+                                <small>Versioned in your Git / Bitbucket repository</small>
+                            </div>
+                            <b>=</b>
+                            <div class="kkd-result-node">
+                                <span>3</span>
+                                <strong>Your Enterprise Keycloak Image</strong>
+                                <small>Ready for Kubernetes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- DIRECT ANSWER                                             -->
+        <!-- ========================================================= -->
+        <section class="kkd-section" aria-labelledby="direct-answer-title">
+            <span class="kkd-section-kicker">Direct Answer</span>
+            <h2 id="direct-answer-title" class="fw-bold mt-2">
+                You normally do not fork, clone, or compile Keycloak itself
+            </h2>
+
+            <div class="row g-4 mt-2">
+                <div class="col-lg-7">
+                    <article class="kkd-answer-card kkd-good h-100">
+                        <span class="kkd-answer-badge">Recommended</span>
+                        <h3>Maintain a small enterprise Keycloak runtime repository</h3>
+                        <p>
+                            Store your theme, Containerfile, Kubernetes manifests, and deployment documentation
+                            in your Git or Bitbucket repository. During CI/CD, build a new container image
+                            <strong>FROM the official Keycloak image</strong> and copy the theme into
+                            <code>/opt/keycloak/themes</code>.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-lg-5">
+                    <article class="kkd-answer-card kkd-avoid h-100">
+                        <span class="kkd-answer-badge">Usually unnecessary</span>
+                        <h3>Do not maintain a Keycloak source fork just for branding</h3>
+                        <p>
+                            Cloning the Keycloak source tree and compiling the product is appropriate only when
+                            you intentionally need product-level source changes—not for ordinary theme customization.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- END-TO-END ARCHITECTURE                                   -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="architecture-title">
+            <span class="kkd-section-kicker">End-to-End Architecture</span>
+            <h2 id="architecture-title" class="fw-bold mt-2">
+                From Git commit to running Keycloak Pods
+            </h2>
+            <p class="text-secondary kkd-section-intro">
+                The theme becomes part of the immutable runtime image before Kubernetes starts the Pod.
+                Kubernetes does not copy the theme into Keycloak at runtime in this model.
+            </p>
+
+            <div class="kkd-architecture-flow mt-4" aria-label="Keycloak custom theme Kubernetes deployment flow">
+                <article>
+                    <span>1</span>
+                    <strong>Git / Bitbucket</strong>
+                    <small>Theme + Containerfile + manifests</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>2</span>
+                    <strong>Official Keycloak</strong>
+                    <small>quay.io/keycloak/keycloak:26.7.1</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>3</span>
+                    <strong>Container Build</strong>
+                    <small>COPY theme + kc.sh build</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>4</span>
+                    <strong>Image Registry</strong>
+                    <small>Versioned immutable image</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>5</span>
+                    <strong>Kubernetes</strong>
+                    <small>Deployment or Keycloak Operator</small>
+                </article>
+                <div>→</div>
+                <article class="kkd-flow-result">
+                    <span>6</span>
+                    <strong>Keycloak Pods</strong>
+                    <small>Theme already inside the image</small>
+                </article>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- REPOSITORY STRUCTURE                                      -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="repo-title">
+            <span class="kkd-section-kicker">Source Control</span>
+            <h2 id="repo-title" class="fw-bold mt-2">
+                What should live in your Git / Bitbucket repository?
+            </h2>
+
+            <div class="row g-4 mt-2">
+                <div class="col-xl-7">
+                    <div class="kkd-code-card h-100">
+                        <div class="kkd-code-title">rollingstone-keycloak/</div>
+<pre><code>rollingstone-keycloak/
+│
+├── Containerfile
+│
+├── themes/
+│   └── brightblue/
+│       ├── login/
+│       │   ├── theme.properties
+│       │   └── resources/
+│       │       ├── css/
+│       │       └── img/
+│       ├── account/
+│       ├── admin/
+│       ├── email/
+│       └── welcome/
+│
+├── kubernetes/
+│   ├── keycloak.yaml
+│   ├── service.yaml          # if not using the Operator
+│   ├── ingress.yaml          # or platform ingress/gateway resources
+│   └── README.md
+│
+├── README.md
+└── .gitignore</code></pre>
+                    </div>
+                </div>
+
+                <div class="col-xl-5">
+                    <div class="kkd-concept-card h-100">
+                        <span class="kkd-section-kicker">Repository Principle</span>
+                        <h3 class="h4 fw-bold mt-2">Version your customization, not the Keycloak product source.</h3>
+                        <p>
+                            The repository expresses what your organization adds to Keycloak. The Keycloak runtime
+                            itself is supplied by the official container image referenced in the Containerfile.
+                        </p>
+
+                        <div class="kkd-mini-callout mt-3">
+                            <strong>Git owns</strong>
+                            <span>Theme files, Containerfile, Kubernetes manifests, CI/CD pipeline, documentation.</span>
+                        </div>
+
+                        <div class="kkd-mini-callout mt-3">
+                            <strong>Container registry owns</strong>
+                            <span>The built runtime artifact that Kubernetes actually deploys.</span>
+                        </div>
+
+                        <div class="kkd-mini-callout mt-3">
+                            <strong>Kubernetes owns</strong>
+                            <span>Desired runtime state: image, replicas, secrets references, networking, probes, and rollout behavior.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CONTAINERFILE                                             -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="containerfile-title">
+            <span class="kkd-section-kicker">Build Artifact</span>
+            <h2 id="containerfile-title" class="fw-bold mt-2">
+                Containerfile: extend the official Keycloak 26.7.1 image
+            </h2>
+
+            <div class="row g-4 mt-2">
+                <div class="col-xl-8">
+                    <div class="kkd-code-card">
+                        <div class="kkd-code-title">Containerfile</div>
+<pre><code>FROM quay.io/keycloak/keycloak:26.7.1 AS builder
+
+ENV KC_HEALTH_ENABLED=true
+ENV KC_METRICS_ENABLED=true
+ENV KC_DB=postgres
+
+COPY --chown=keycloak:keycloak \
+     themes/brightblue \
+     /opt/keycloak/themes/brightblue
+
+RUN /opt/keycloak/bin/kc.sh build
+
+
+FROM quay.io/keycloak/keycloak:26.7.1
+
+COPY --from=builder /opt/keycloak/ /opt/keycloak/
+
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]</code></pre>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <div class="kkd-explanation-stack">
+                        <article>
+                            <span>FROM</span>
+                            <h3>Start with the official runtime</h3>
+                            <p>No Keycloak Maven build or source checkout is required.</p>
+                        </article>
+                        <article>
+                            <span>COPY</span>
+                            <h3>Add your theme</h3>
+                            <p>The theme becomes part of the filesystem inside the image.</p>
+                        </article>
+                        <article>
+                            <span>BUILD</span>
+                            <h3>Pre-augment Keycloak</h3>
+                            <p><code>kc.sh build</code> prepares an optimized runtime image for deployment.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BUILD AND PUSH                                            -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="build-push-title">
+            <span class="kkd-section-kicker">CI / CD</span>
+            <h2 id="build-push-title" class="fw-bold mt-2">
+                Build, tag, and push the enterprise Keycloak image
+            </h2>
+
+            <div class="row g-4 mt-2">
+                <div class="col-lg-4">
+                    <article class="kkd-step-card h-100">
+                        <span class="kkd-step-number">1</span>
+                        <h3>Build</h3>
+<pre><code>docker build \
+  -t rollingstone-keycloak:26.7.1-theme-v1 \
+  -f Containerfile .</code></pre>
+                    </article>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="kkd-step-card h-100">
+                        <span class="kkd-step-number">2</span>
+                        <h3>Tag</h3>
+<pre><code>docker tag \
+  rollingstone-keycloak:26.7.1-theme-v1 \
+  registry.example.com/iam/rollingstone-keycloak:26.7.1-theme-v1</code></pre>
+                    </article>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="kkd-step-card h-100">
+                        <span class="kkd-step-number">3</span>
+                        <h3>Push</h3>
+<pre><code>docker push \
+  registry.example.com/iam/rollingstone-keycloak:26.7.1-theme-v1</code></pre>
+                    </article>
+                </div>
+            </div>
+
+            <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+                <strong>Enterprise practice:</strong>
+                use immutable version tags such as <code>26.7.1-theme-v1</code>,
+                <code>26.7.1-theme-v2</code>, and promote tested images across environments rather than rebuilding differently in each environment.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- OPERATOR VS GENERIC K8S                                   -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="deploy-options-title">
+            <span class="kkd-section-kicker">Runtime Deployment</span>
+            <h2 id="deploy-options-title" class="fw-bold mt-2">
+                Two ways to run the custom image in Kubernetes
+            </h2>
+
+            <ul class="nav nav-pills kkd-deploy-tabs mt-4" id="kkdDeploymentTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active"
+                            id="operator-tab"
+                            data-bs-toggle="pill"
+                            data-bs-target="#operator-panel"
+                            type="button"
+                            role="tab"
+                            aria-controls="operator-panel"
+                            aria-selected="true">
+                        A. Keycloak Operator
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link"
+                            id="deployment-tab"
+                            data-bs-toggle="pill"
+                            data-bs-target="#deployment-panel"
+                            type="button"
+                            role="tab"
+                            aria-controls="deployment-panel"
+                            aria-selected="false">
+                        B. Generic Kubernetes Deployment
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content mt-4">
+
+                <section class="tab-pane fade show active" id="operator-panel" role="tabpanel" aria-labelledby="operator-tab" tabindex="0">
+                    <div class="kkd-deploy-panel">
+                        <div class="row g-4">
+                            <div class="col-xl-5">
+                                <span class="kkd-section-kicker">Recommended Keycloak-Native Model</span>
+                                <h3 class="h3 fw-bold mt-2">Deploy with the Keycloak Operator</h3>
+                                <p>
+                                    Install the Operator, then create a <code>Keycloak</code> Custom Resource that points to the custom image in your registry.
+                                    The Operator manages the generated Kubernetes workload for you.
+                                </p>
+
+                                <ol class="kkd-number-list">
+                                    <li>Install a compatible Keycloak Operator.</li>
+                                    <li>Create database, TLS, hostname, and secret prerequisites.</li>
+                                    <li>Set <code>spec.image</code> to your enterprise image.</li>
+                                    <li>Use multiple instances for production availability where appropriate.</li>
+                                    <li>Let the Operator reconcile the desired state.</li>
+                                </ol>
+                            </div>
+
+                            <div class="col-xl-7">
+                                <div class="kkd-code-card">
+                                    <div class="kkd-code-title">kubernetes/keycloak.yaml</div>
+<pre><code>apiVersion: k8s.keycloak.org/v2beta1
+kind: Keycloak
+metadata:
+  name: rollingstone-keycloak
+spec:
+  instances: 2
+
+  image: registry.example.com/iam/rollingstone-keycloak:26.7.1-theme-v1
+
+  update:
+    strategy: Auto
+
+  hostname:
+    hostname: login.example.com
+
+  db:
+    vendor: postgres
+    host: postgres.example.svc
+    database: keycloak
+    usernameSecret:
+      name: keycloak-db
+      key: username
+    passwordSecret:
+      name: keycloak-db
+      key: password
+
+  http:
+    tlsSecret: keycloak-tls
+</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-pane fade" id="deployment-panel" role="tabpanel" aria-labelledby="deployment-tab" tabindex="0">
+                    <div class="kkd-deploy-panel">
+                        <div class="row g-4">
+                            <div class="col-xl-5">
+                                <span class="kkd-section-kicker">Generic Kubernetes</span>
+                                <h3 class="h3 fw-bold mt-2">Manage the Deployment yourself</h3>
+                                <p>
+                                    Kubernetes can run the same custom image without the Keycloak Operator.
+                                    Your platform team then owns the Deployment, Service, probes, networking, environment variables, secrets, and rollout configuration directly.
+                                </p>
+                            </div>
+
+                            <div class="col-xl-7">
+                                <div class="kkd-code-card">
+                                    <div class="kkd-code-title">kubernetes/deployment.yaml — simplified</div>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rollingstone-keycloak
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rollingstone-keycloak
+  template:
+    metadata:
+      labels:
+        app: rollingstone-keycloak
+    spec:
+      containers:
+        - name: keycloak
+          image: registry.example.com/iam/rollingstone-keycloak:26.7.1-theme-v1
+          args:
+            - start
+            - --optimized
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9000
+          env:
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-db
+                  key: url
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-db
+                  key: username
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-db
+                  key: password</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- THEME ACTIVATION                                          -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="activation-title">
+            <span class="kkd-section-kicker">Theme Activation</span>
+            <h2 id="activation-title" class="fw-bold mt-2">
+                Image deployment makes the theme available; realm configuration selects it
+            </h2>
+
+            <div class="kkd-two-stage mt-4">
+                <article>
+                    <span>STAGE 1</span>
+                    <h3>Container image contains the theme</h3>
+                    <code>/opt/keycloak/themes/brightblue</code>
+                    <p>
+                        Kubernetes starts Keycloak with the theme already present inside every Pod.
+                    </p>
+                </article>
+                <div>→</div>
+                <article class="kkd-stage-result">
+                    <span>STAGE 2</span>
+                    <h3>Keycloak realm selects the theme</h3>
+                    <p class="mb-2"><strong>Realm Settings → Themes</strong></p>
+                    <code>Login = brightblue</code><br>
+                    <code>Account = brightblue</code><br>
+                    <code>Admin = brightblue</code><br>
+                    <code>Email = brightblue</code>
+                </article>
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm mt-4 mb-0">
+                <strong>Welcome theme:</strong>
+                the welcome page is configured at the Keycloak server level rather than as a normal realm theme selection.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CI/CD LIFECYCLE                                           -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="lifecycle-title">
+            <span class="kkd-section-kicker">Theme Lifecycle</span>
+            <h2 id="lifecycle-title" class="fw-bold mt-2">
+                What happens when the theme changes?
+            </h2>
+
+            <div class="kkd-lifecycle mt-4">
+                <article>
+                    <span>1</span>
+                    <h3>Developer changes theme</h3>
+                    <p>CSS, images, templates, messages, or React-compatible theme resources change in Git.</p>
+                </article>
+                <article>
+                    <span>2</span>
+                    <h3>CI builds a new image</h3>
+                    <p><code>26.7.1-theme-v2</code> is produced from the same official Keycloak version.</p>
+                </article>
+                <article>
+                    <span>3</span>
+                    <h3>Registry stores the artifact</h3>
+                    <p>The exact tested runtime image is available for deployment.</p>
+                </article>
+                <article>
+                    <span>4</span>
+                    <h3>Manifest references v2</h3>
+                    <p>The Operator CR or Deployment changes to the new immutable tag.</p>
+                </article>
+                <article>
+                    <span>5</span>
+                    <h3>Kubernetes rolls out Pods</h3>
+                    <p>New Pods start with the updated theme already packaged inside.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- RESPONSIBILITY MATRIX                                     -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="responsibility-title">
+            <span class="kkd-section-kicker">Responsibility Model</span>
+            <h2 id="responsibility-title" class="fw-bold mt-2">
+                Be explicit about what belongs where
+            </h2>
+
+            <div class="table-responsive shadow-sm rounded-4 mt-4">
+                <table class="table table-hover align-middle mb-0 bg-white kkd-table">
+                    <thead class="table-primary">
+                    <tr>
+                        <th>Concern</th>
+                        <th>Where it belongs</th>
+                        <th>Example</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><strong>Theme source</strong></td>
+                        <td>Git / Bitbucket</td>
+                        <td><code>themes/brightblue/</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Container build definition</strong></td>
+                        <td>Git / Bitbucket</td>
+                        <td><code>Containerfile</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Built Keycloak runtime</strong></td>
+                        <td>Container registry</td>
+                        <td><code>rollingstone-keycloak:26.7.1-theme-v1</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Database credentials</strong></td>
+                        <td>Kubernetes Secret / external secret manager integration</td>
+                        <td><code>keycloak-db</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Replica count and runtime image</strong></td>
+                        <td>Keycloak CR or Kubernetes Deployment</td>
+                        <td><code>instances: 2</code> or <code>replicas: 2</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Realm theme selection</strong></td>
+                        <td>Keycloak realm configuration</td>
+                        <td><code>Login Theme = brightblue</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Keycloak product source</strong></td>
+                        <td>Not required for standard theme deployment</td>
+                        <td>Use official container image instead</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PRODUCTION CHECKLIST                                      -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="production-title">
+            <span class="kkd-section-kicker">Production Readiness</span>
+            <h2 id="production-title" class="fw-bold mt-2">
+                Theme deployment is only one part of production Keycloak
+            </h2>
+
+            <div class="row g-4 mt-2">
+                <div class="col-md-6 col-xl-4"><article class="kkd-check-card h-100"><span>01</span><h3>External Database</h3><p>Use a supported production database and manage credentials outside the image.</p></article></div>
+                <div class="col-md-6 col-xl-4"><article class="kkd-check-card h-100"><span>02</span><h3>TLS and Hostname</h3><p>Configure production hostname, certificates, ingress, or gateway termination deliberately.</p></article></div>
+                <div class="col-md-6 col-xl-4"><article class="kkd-check-card h-100"><span>03</span><h3>Health and Metrics</h3><p>Enable health and metrics capabilities as needed for platform observability and readiness checks.</p></article></div>
+                <div class="col-md-6 col-xl-4"><article class="kkd-check-card h-100"><span>04</span><h3>Replica Strategy</h3><p>Use an availability model appropriate to your business uptime and maintenance requirements.</p></article></div>
+                <div class="col-md-6 col-xl-4"><article class="kkd-check-card h-100"><span>05</span><h3>Image Governance</h3><p>Pin Keycloak and theme versions, scan images, and promote the same tested artifact across environments.</p></article></div>
+                <div class="col-md-6 col-xl-4"><article class="kkd-check-card h-100"><span>06</span><h3>Upgrade Testing</h3><p>Regression-test login, required actions, account pages, admin pages, and email templates when Keycloak changes.</p></article></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ROLLING UPDATE NOTE                                       -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="rolling-title">
+            <span class="kkd-section-kicker">Updates</span>
+            <h2 id="rolling-title" class="fw-bold mt-2">
+                Do not assume every image change is automatically a zero-downtime rolling update
+            </h2>
+
+            <div class="kkd-warning-panel mt-3">
+                <div class="kkd-warning-mark">!</div>
+                <div>
+                    <h3 class="h5 fw-bold">Treat rolling-update compatibility as a deployment decision.</h3>
+                    <p class="mb-0">
+                        Keycloak distinguishes between changes that are compatible with rolling updates and changes that require recreation.
+                        Validate the change type and the Operator behavior for the Keycloak version you are running—especially when the image tag,
+                        Keycloak version, providers, build-time features, or optimized image contents change.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- OFFICIAL REFERENCES                                       -->
+        <!-- ========================================================= -->
+        <section class="kkd-section mt-5" aria-labelledby="references-title">
+            <span class="kkd-section-kicker">Official Documentation</span>
+            <h2 id="references-title" class="fw-bold mt-2">Keycloak references for this deployment model</h2>
+
+            <div class="row g-3 mt-2">
+                <div class="col-lg-6">
+                    <a class="kkd-reference-card" href="https://www.keycloak.org/server/containers" target="_blank" rel="noopener noreferrer">
+                        <strong>Running Keycloak in a container</strong>
+                        <span>Optimized container images and build guidance →</span>
+                    </a>
+                </div>
+                <div class="col-lg-6">
+                    <a class="kkd-reference-card" href="https://www.keycloak.org/operator/customizing-keycloak" target="_blank" rel="noopener noreferrer">
+                        <strong>Using custom Keycloak images</strong>
+                        <span>How the Operator consumes your custom image →</span>
+                    </a>
+                </div>
+                <div class="col-lg-6">
+                    <a class="kkd-reference-card" href="https://www.keycloak.org/operator/basic-deployment" target="_blank" rel="noopener noreferrer">
+                        <strong>Basic Keycloak deployment</strong>
+                        <span>Operator prerequisites and Keycloak Custom Resource →</span>
+                    </a>
+                </div>
+                <div class="col-lg-6">
+                    <a class="kkd-reference-card" href="https://www.keycloak.org/operator/rolling-updates" target="_blank" rel="noopener noreferrer">
+                        <strong>Avoiding downtime with rolling updates</strong>
+                        <span>Update behavior and compatibility considerations →</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

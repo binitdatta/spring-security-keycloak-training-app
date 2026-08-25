@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 03 - Python Dependencies | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-03-python-dependencies.css}">
+</head>
+
+<body class="dependency-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="dependency-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 03 · PYTHON DEPENDENCY MANAGEMENT
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding <code>requirements.txt</code> and
+                        <code>requirements-dev.txt</code>
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        A Python application is not only the source code you write.
+                        It also depends on a carefully selected set of libraries for
+                        web routing, OAuth2/OIDC, database access, JWT processing,
+                        browser security, CORS, environment configuration, testing,
+                        formatting, and production execution.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Dependency Layers</div>
+                        <div class="dependency-flow mt-3">
+                            <div>Application Code</div>
+                            <span>↓</span>
+                            <div>Runtime Dependencies</div>
+                            <span>↓</span>
+                            <div>Development Dependencies</div>
+                            <span>↓</span>
+                            <div>Python Virtual Environment</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · PURPOSE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Why dependency files matter
+            </h2>
+
+            <p class="section-intro mt-3">
+                The VendorGate Flask application uses two dependency files.
+                <code>requirements.txt</code> defines the libraries required to
+                run the application. <code>requirements-dev.txt</code> starts by
+                importing all runtime dependencies and then adds tools used only
+                during development and testing.
+            </p>
+
+            <div class="purpose-grid mt-4">
+                <article>
+                    <span class="card-number">01</span>
+                    <h3>Repeatable Builds</h3>
+                    <p>
+                        Exact version pins help every developer and build environment
+                        install the same library versions.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">02</span>
+                    <h3>Separation of Concerns</h3>
+                    <p>
+                        Runtime libraries stay separate from tools such as pytest,
+                        Black, and Flake8 that are not required by the production server.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">03</span>
+                    <h3>Faster Troubleshooting</h3>
+                    <p>
+                        A dependency list gives engineers a clear inventory of the
+                        frameworks and libraries that participate in the application.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">04</span>
+                    <h3>Supply-Chain Governance</h3>
+                    <p>
+                        Dependency versions become part of patching, vulnerability
+                        management, license review, and software supply-chain controls.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · RUNTIME DEPENDENCIES</span>
+
+            <h2 class="mt-2 fw-bold">
+                The application's <code>requirements.txt</code>
+            </h2>
+
+            <p class="section-intro">
+                These libraries are part of the application's runtime dependency set.
+                The <code>==</code> operator pins each package to an exact version.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">requirements.txt</div>
+<pre><code>Flask==3.1.0
+Authlib==1.3.2
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.36
+PyMySQL==1.1.1
+cryptography==43.0.3
+python-dotenv==1.0.1
+gunicorn==23.0.0
+requests==2.32.3
+Flask-WTF==1.2.2
+Flask-Talisman==1.1.0
+PyJWT==2.10.1
+Flask-Cors==5.a0.0</code></pre>
+            </div>
+
+            <div class="version-note mt-3">
+                <strong>Important:</strong>
+                the final line is shown exactly as supplied:
+                <code>Flask-Cors==5.a0.0</code>.
+                Before relying on it in a clean build, verify that this exact version
+                exists in the package index used by your environment.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · PACKAGE-BY-PACKAGE EXPLANATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                What each runtime dependency contributes
+            </h2>
+
+            <div class="dependency-grid mt-4">
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">F</span>
+                        <div>
+                            <h3>Flask <small>3.1.0</small></h3>
+                            <span class="dependency-category">Web Framework</span>
+                        </div>
+                    </div>
+                    <p>
+                        The core Python web framework. It provides routing, request/response
+                        handling, application configuration, sessions, template integration,
+                        error handling, and the application context used by the rest of the project.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">A</span>
+                        <div>
+                            <h3>Authlib <small>1.3.2</small></h3>
+                            <span class="dependency-category">OAuth2 / OpenID Connect</span>
+                        </div>
+                    </div>
+                    <p>
+                        Provides OAuth2 and OpenID Connect client capabilities. In a Keycloak-secured
+                        Flask UI, it can participate in redirecting a user to Keycloak, processing
+                        the authorization response, exchanging the authorization code for tokens,
+                        and reading identity claims.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">FS</span>
+                        <div>
+                            <h3>Flask-SQLAlchemy <small>3.1.1</small></h3>
+                            <span class="dependency-category">Flask ORM Integration</span>
+                        </div>
+                    </div>
+                    <p>
+                        Integrates SQLAlchemy with Flask's application lifecycle and configuration.
+                        It reduces plumbing code around database sessions and makes ORM access
+                        natural inside Flask applications.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">SQ</span>
+                        <div>
+                            <h3>SQLAlchemy <small>2.0.36</small></h3>
+                            <span class="dependency-category">ORM / Persistence</span>
+                        </div>
+                    </div>
+                    <p>
+                        The underlying database toolkit and Object Relational Mapper. Application
+                        models map Python objects to relational tables while sessions coordinate
+                        database queries, inserts, updates, deletes, and transactions.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">MY</span>
+                        <div>
+                            <h3>PyMySQL <small>1.1.1</small></h3>
+                            <span class="dependency-category">MySQL Driver</span>
+                        </div>
+                    </div>
+                    <p>
+                        A Python MySQL client driver. SQLAlchemy needs a database driver underneath
+                        it to communicate with the MySQL server over the database protocol.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">C</span>
+                        <div>
+                            <h3>cryptography <small>43.0.3</small></h3>
+                            <span class="dependency-category">Cryptographic Primitives</span>
+                        </div>
+                    </div>
+                    <p>
+                        Supplies cryptographic building blocks used by security libraries.
+                        OAuth/OIDC and JWT ecosystems commonly rely on cryptographic operations
+                        for signatures, keys, certificates, and secure token processing.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">ENV</span>
+                        <div>
+                            <h3>python-dotenv <small>1.0.1</small></h3>
+                            <span class="dependency-category">Environment Configuration</span>
+                        </div>
+                    </div>
+                    <p>
+                        Loads key/value configuration from a local <code>.env</code> file into
+                        environment variables. This is useful for local development while keeping
+                        deployment-specific values out of Python source files.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">G</span>
+                        <div>
+                            <h3>gunicorn <small>23.0.0</small></h3>
+                            <span class="dependency-category">WSGI Application Server</span>
+                        </div>
+                    </div>
+                    <p>
+                        Runs the Flask WSGI application using production-style worker processes
+                        rather than Flask's development server. The project's
+                        <code>gunicorn.conf.py</code> can centralize worker and server settings.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">HTTP</span>
+                        <div>
+                            <h3>requests <small>2.32.3</small></h3>
+                            <span class="dependency-category">HTTP Client</span>
+                        </div>
+                    </div>
+                    <p>
+                        Allows Python code to call external HTTP endpoints. This can be useful
+                        for identity endpoints, enterprise REST APIs, integration services,
+                        metadata endpoints, or other backend-to-backend calls.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">WF</span>
+                        <div>
+                            <h3>Flask-WTF <small>1.2.2</small></h3>
+                            <span class="dependency-category">Forms / CSRF</span>
+                        </div>
+                    </div>
+                    <p>
+                        Connects WTForms to Flask and supports CSRF protection for browser forms.
+                        This matters for session-oriented UI interactions where browsers may
+                        automatically send authentication cookies.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">TLS</span>
+                        <div>
+                            <h3>Flask-Talisman <small>1.1.0</small></h3>
+                            <span class="dependency-category">Browser Security Headers</span>
+                        </div>
+                    </div>
+                    <p>
+                        Helps apply browser-facing security headers such as Content Security Policy
+                        and other defensive HTTP headers. It supports a defense-in-depth posture
+                        for the Flask UI.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">JWT</span>
+                        <div>
+                            <h3>PyJWT <small>2.10.1</small></h3>
+                            <span class="dependency-category">JWT Processing</span>
+                        </div>
+                    </div>
+                    <p>
+                        Parses and validates JSON Web Tokens. In a Keycloak-protected REST API,
+                        JWT handling is central to verifying token signatures and evaluating
+                        token claims before protected application logic executes.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">CORS</span>
+                        <div>
+                            <h3>Flask-Cors <small>5.a0.0</small></h3>
+                            <span class="dependency-category">Cross-Origin Resource Sharing</span>
+                        </div>
+                    </div>
+                    <p>
+                        Adds CORS response handling to Flask endpoints so explicitly trusted
+                        browser origins can call APIs across origins when the application
+                        architecture requires it.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · HOW THE SECURITY LIBRARIES FIT TOGETHER</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak does not eliminate application-side security libraries.
+            </h2>
+
+            <p class="section-intro">
+                Keycloak is the Identity Provider and token issuer, while the Flask application
+                still requires libraries that understand OAuth2/OIDC, JWTs, browser security,
+                HTTP calls, and cross-origin behavior.
+            </p>
+
+            <div class="security-flow mt-4">
+                <div class="flow-box">
+                    <span>1</span>
+                    <strong>Authlib</strong>
+                    <small>OAuth2 / OIDC login flow</small>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div class="flow-box">
+                    <span>2</span>
+                    <strong>Keycloak</strong>
+                    <small>Authenticates and issues tokens</small>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div class="flow-box">
+                    <span>3</span>
+                    <strong>PyJWT + cryptography</strong>
+                    <small>JWT parsing / cryptographic verification</small>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div class="flow-box">
+                    <span>4</span>
+                    <strong>Flask</strong>
+                    <small>Protect routes and execute business logic</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · DEVELOPMENT DEPENDENCIES</span>
+
+            <h2 class="mt-2 fw-bold">
+                The application's <code>requirements-dev.txt</code>
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">requirements-dev.txt</div>
+<pre><code>-r requirements.txt
+
+pytest==8.3.3
+pytest-flask==1.3.0
+black==24.10.0
+flake8==7.1.1</code></pre>
+            </div>
+
+            <div class="dev-explanation mt-4">
+                <div class="dev-import">
+                    <code>-r requirements.txt</code>
+                    <p class="mb-0">
+                        Tells pip to install the complete runtime dependency file first.
+                        The developer therefore receives the same application libraries
+                        as production plus the additional development tools below.
+                    </p>
+                </div>
+            </div>
+
+            <div class="dependency-grid mt-4">
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">T</span>
+                        <div>
+                            <h3>pytest <small>8.3.3</small></h3>
+                            <span class="dependency-category">Testing Framework</span>
+                        </div>
+                    </div>
+                    <p>
+                        The general-purpose Python test runner used to execute unit,
+                        integration, and other automated tests.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">TF</span>
+                        <div>
+                            <h3>pytest-flask <small>1.3.0</small></h3>
+                            <span class="dependency-category">Flask Test Integration</span>
+                        </div>
+                    </div>
+                    <p>
+                        Adds Flask-aware pytest fixtures and conveniences that simplify
+                        testing application contexts, Flask clients, routes, and responses.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">B</span>
+                        <div>
+                            <h3>black <small>24.10.0</small></h3>
+                            <span class="dependency-category">Code Formatter</span>
+                        </div>
+                    </div>
+                    <p>
+                        Automatically formats Python source code into a consistent style,
+                        reducing formatting debates and improving code-review consistency.
+                    </p>
+                </article>
+
+                <article>
+                    <div class="dependency-heading">
+                        <span class="package-icon">F8</span>
+                        <div>
+                            <h3>flake8 <small>7.1.1</small></h3>
+                            <span class="dependency-category">Linting / Static Checks</span>
+                        </div>
+                    </div>
+                    <p>
+                        Examines Python source for style violations and common programming
+                        problems before the code reaches runtime.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · INSTALLATION WORKFLOW</span>
+
+            <h2 class="mt-2 fw-bold">
+                Install runtime or development dependencies intentionally
+            </h2>
+
+            <div class="install-grid mt-4">
+
+                <article>
+                    <span class="install-label">Runtime installation</span>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt</code></pre>
+                    <p>
+                        Appropriate when you only need the libraries required to run the application.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="install-label">Developer installation</span>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt</code></pre>
+                    <p>
+                        Installs all runtime libraries plus pytest, pytest-flask, Black, and Flake8.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · VERIFY THE ENVIRONMENT</span>
+
+            <h2 class="mt-2 fw-bold">
+                See exactly what pip installed
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Useful pip commands</div>
+<pre><code>pip list
+
+pip show Flask
+pip show Authlib
+pip show PyJWT
+
+pip check
+
+pip freeze</code></pre>
+            </div>
+
+            <div class="verification-grid mt-4">
+                <article>
+                    <strong><code>pip list</code></strong>
+                    <p>Displays packages installed in the active virtual environment.</p>
+                </article>
+                <article>
+                    <strong><code>pip show</code></strong>
+                    <p>Shows metadata and installed location for a specific dependency.</p>
+                </article>
+                <article>
+                    <strong><code>pip check</code></strong>
+                    <p>Checks whether installed packages have incompatible or missing dependencies.</p>
+                </article>
+                <article>
+                    <strong><code>pip freeze</code></strong>
+                    <p>Displays the complete resolved package environment in requirement-style format.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">08 · TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    Dependencies are part of the architecture.
+                </h2>
+
+                <p>
+                    <code>requirements.txt</code> describes the technology required to run
+                    the Flask application: Flask, Keycloak/OIDC integration, JWT processing,
+                    MySQL persistence, HTTP communication, browser security, CORS, and Gunicorn.
+                    <code>requirements-dev.txt</code> layers development quality controls on
+                    top of that runtime foundation.
+                </p>
+
+                <p class="mb-0">
+                    For an enterprise application, these files should be treated as governed
+                    software inventory: version them in source control, review upgrades,
+                    scan them for vulnerabilities, and keep development-only tooling out of
+                    the production runtime unless it is actually required there.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

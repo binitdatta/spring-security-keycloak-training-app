@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 01 - Python Flask Architecture &amp; Folder Structure | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-01-architecture.css}">
+</head>
+
+<body class="flask-episode-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="flask-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 01 · PYTHON 3.x + FLASK + KEYCLOAK
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Python Flask Application Architecture and PyCharm Project Walkthrough
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        Understand how the VendorGate application separates browser UI,
+                        REST APIs, Keycloak authentication, JWT validation, database access,
+                        configuration, templates, and deployment concerns into a maintainable
+                        Python project structure.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Python 3.x</span>
+                        <span class="tech-chip">Flask</span>
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">OAuth2 / OIDC</span>
+                        <span class="tech-chip">JWT</span>
+                        <span class="tech-chip">Jinja</span>
+                        <span class="tech-chip">SQLAlchemy</span>
+                        <span class="tech-chip">Gunicorn</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <span class="hero-label">PROJECT RESPONSIBILITIES</span>
+
+                        <div class="hero-flow mt-3">
+                            <div>Browser UI / Postman</div>
+                            <span>↓</span>
+                            <div>Flask Blueprints</div>
+                            <span>↓</span>
+                            <div>Keycloak / JWT Security</div>
+                            <span>↓</span>
+                            <div>Business + Persistence</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · Architecture &amp; Folder Structure</span>
+
+            <h2 class="mt-2 fw-bold">
+                Start by understanding how the application is physically organized.
+            </h2>
+
+            <p class="section-intro mt-3">
+                In this first page, we establish the overall structure of the
+                <strong>VendorGate</strong> Flask application. The goal is to understand
+                how the project is organized inside PyCharm, how Flask modules are separated
+                by responsibility, and where Keycloak integration, REST APIs, UI templates,
+                database scripts, and configuration files live.
+            </p>
+
+            <p class="section-intro">
+                This project is a practical example of a
+                <strong>Python 3.x Flask REST API + UI</strong> application secured with
+                <strong>Keycloak</strong>. The layout keeps authentication, API routes,
+                browser routes, templates, static assets, configuration, and database setup
+                separated rather than placing everything in one Python file.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · Architecture Diagram</span>
+
+            <h2 class="mt-2 fw-bold">
+                High-level application architecture
+            </h2>
+
+            <p class="section-intro">
+                The diagram below shows the overall Flask application architecture, including
+                the browser and Postman clients, the Flask UI and REST API layers, JWT-based
+                security, business logic, persistence, and Keycloak as the identity provider.
+            </p>
+
+            <figure class="architecture-figure mt-4">
+                <div class="architecture-image-frame">
+                    <img
+                            th:src="@{/images/python/python-flask-arch.png}"
+                            src="/images/python/python-flask-arch.png"
+                            alt="High-level architecture diagram for the Python Flask application with Keycloak integration"
+                            class="img-fluid w-100 rounded-4 shadow-sm border"
+                    >
+                </div>
+
+                <figcaption class="architecture-caption mt-3">
+                    This high-level view illustrates how browser and API clients interact with
+                    the Flask UI and Flask REST API, while Keycloak supports authentication and
+                    token issuance, and the application persists data through SQLAlchemy into
+                    the database.
+                </figcaption>
+            </figure>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · PyCharm IDE Project View</span>
+
+            <h2 class="mt-2 fw-bold">
+                Understanding the project structure inside PyCharm
+            </h2>
+
+            <p class="section-intro">
+                The following screenshot shows the actual VendorGate project as it appears
+                in the PyCharm Project panel. It exposes the major application boundaries
+                before we inspect any individual Python class or function.
+            </p>
+
+            <div class="project-image-card mt-4">
+                <a th:href="@{/images/python/pycharm-project-view.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/python/pycharm-project-view.png}"
+                         class="img-fluid project-image"
+                         alt="PyCharm project view of the VendorGate Python Flask application">
+                </a>
+
+                <div class="project-image-caption">
+                    <strong>Actual PyCharm project layout</strong>
+                    <p class="mb-0">
+                        The tree shows database scripts, the Keycloak realm JSON,
+                        Flask source packages, API/auth/main modules, Jinja templates,
+                        static assets, environment configuration, Gunicorn configuration,
+                        dependency files, and the WSGI entry point.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · What This Structure Tells Us</span>
+
+            <h2 class="mt-2 fw-bold">
+                The project separates responsibilities clearly.
+            </h2>
+
+            <div class="responsibility-grid mt-4">
+
+                <article>
+                    <span class="card-number">01</span>
+                    <h3>Application Code</h3>
+                    <p>
+                        The executable Flask application lives under
+                        <code>src/vendorgate</code>, keeping application code separate
+                        from project-level operational files.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">02</span>
+                    <h3>Database Setup</h3>
+                    <p>
+                        <code>database/ddl.sql</code> creates the schema while
+                        <code>seed_data.sql</code> loads demo data independently of Flask startup.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">03</span>
+                    <h3>Identity Configuration</h3>
+                    <p>
+                        <code>keycloak/vendorgate-realm.json</code> keeps the Keycloak
+                        realm configuration with the application project.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">04</span>
+                    <h3>REST API + UI</h3>
+                    <p>
+                        The application contains REST endpoints under <code>api</code>
+                        and browser-facing routes/templates under
+                        <code>main</code> and <code>templates</code>.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · Folder Tree</span>
+
+            <h2 class="mt-2 fw-bold">
+                Project structure at a glance
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">vendorgate/</div>
+<pre><code>vendorgate/
+├── .venv/
+├── database/
+│   ├── ddl.sql
+│   └── seed_data.sql
+├── keycloak/
+│   └── vendorgate-realm.json
+├── src/
+│   └── vendorgate/
+│       ├── api/
+│       │   ├── __init__.py
+│       │   ├── jwt_auth.py
+│       │   └── routes.py
+│       ├── auth/
+│       │   ├── __init__.py
+│       │   └── routes.py
+│       ├── main/
+│       │   ├── __init__.py
+│       │   └── routes.py
+│       ├── static/
+│       │   └── css/
+│       │       └── custom.css
+│       ├── templates/
+│       │   ├── errors/
+│       │   ├── admin.html
+│       │   ├── base.html
+│       │   ├── dashboard.html
+│       │   ├── landing.html
+│       │   └── profile.html
+│       ├── __init__.py
+│       ├── config.py
+│       ├── decorators.py
+│       ├── extensions.py
+│       └── models.py
+├── .env
+├── .env.example
+├── .gitignore
+├── gunicorn.conf.py
+├── pyproject.toml
+├── README.md
+├── requirements.txt
+├── requirements-dev.txt
+├── run_dev.sh
+└── wsgi.py</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · Folder-by-Folder Explanation</span>
+
+            <h2 class="mt-2 fw-bold">
+                What each major package is responsible for
+            </h2>
+
+            <div class="detail-grid mt-4">
+
+                <article>
+                    <h3><code>.venv/</code></h3>
+                    <p>
+                        Local Python virtual environment. It isolates the project's
+                        interpreter and installed dependencies from the rest of the machine.
+                    </p>
+                </article>
+
+                <article>
+                    <h3><code>database/</code></h3>
+                    <p>
+                        Database bootstrap assets. <code>ddl.sql</code> creates schema objects;
+                        <code>seed_data.sql</code> supplies repeatable demo data.
+                    </p>
+                </article>
+
+                <article>
+                    <h3><code>keycloak/</code></h3>
+                    <p>
+                        Identity configuration kept with the project. The realm JSON can be
+                        imported into Keycloak so clients, roles, users, and token configuration
+                        can be recreated for the lab.
+                    </p>
+                </article>
+
+                <article>
+                    <h3><code>src/vendorgate/api/</code></h3>
+                    <p>
+                        REST API boundary. <code>routes.py</code> defines HTTP endpoints while
+                        <code>jwt_auth.py</code> contains bearer-token/JWT security behavior.
+                    </p>
+                </article>
+
+                <article>
+                    <h3><code>src/vendorgate/auth/</code></h3>
+                    <p>
+                        Browser authentication boundary. This package is the natural location
+                        for Keycloak login, callback, logout, and session-oriented routes.
+                    </p>
+                </article>
+
+                <article>
+                    <h3><code>src/vendorgate/main/</code></h3>
+                    <p>
+                        Browser-facing application routes that render pages such as the landing
+                        page, dashboard, profile, and administrative screens.
+                    </p>
+                </article>
+
+                <article>
+                    <h3><code>static/</code> + <code>templates/</code></h3>
+                    <p>
+                        Static assets contain CSS/images while Jinja templates define server-rendered
+                        browser pages such as <code>base.html</code>, <code>dashboard.html</code>,
+                        <code>landing.html</code>, and <code>profile.html</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <h3>Core Python Modules</h3>
+                    <p>
+                        <code>config.py</code> centralizes configuration,
+                        <code>extensions.py</code> initializes Flask extensions,
+                        <code>decorators.py</code> provides reusable cross-cutting behavior, and
+                        <code>models.py</code> represents persisted application data.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · Root-Level Operational Files</span>
+
+            <h2 class="mt-2 fw-bold">
+                Files that support development, startup, and deployment
+            </h2>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 operational-table">
+                    <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>.env</code></td>
+                        <td>Local runtime configuration and secrets. It should not be committed.</td>
+                    </tr>
+                    <tr>
+                        <td><code>.env.example</code></td>
+                        <td>Documents required environment variables without containing real secrets.</td>
+                    </tr>
+                    <tr>
+                        <td><code>.gitignore</code></td>
+                        <td>Prevents virtual environments, local secrets, caches, and build artifacts from entering Git.</td>
+                    </tr>
+                    <tr>
+                        <td><code>requirements.txt</code></td>
+                        <td>Runtime Python dependencies.</td>
+                    </tr>
+                    <tr>
+                        <td><code>requirements-dev.txt</code></td>
+                        <td>Development and test tooling dependencies.</td>
+                    </tr>
+                    <tr>
+                        <td><code>pyproject.toml</code></td>
+                        <td>Python project metadata and tooling configuration.</td>
+                    </tr>
+                    <tr>
+                        <td><code>gunicorn.conf.py</code></td>
+                        <td>Gunicorn worker/runtime configuration for production-style WSGI deployment.</td>
+                    </tr>
+                    <tr>
+                        <td><code>run_dev.sh</code></td>
+                        <td>Convenience script for running the application locally.</td>
+                    </tr>
+                    <tr>
+                        <td><code>wsgi.py</code></td>
+                        <td>WSGI entry point used to expose the Flask application to Gunicorn.</td>
+                    </tr>
+                    <tr>
+                        <td><code>README.md</code></td>
+                        <td>Human-readable project documentation and setup instructions.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">08 · Mental Model</span>
+
+            <h2 class="mt-2 fw-bold">
+                Think of the application as several cooperating layers.
+            </h2>
+
+            <div class="mental-model mt-4">
+                <div>Browser / API Client</div>
+                <span>→</span>
+                <div>Flask Routes</div>
+                <span>→</span>
+                <div>Keycloak / JWT Security</div>
+                <span>→</span>
+                <div>Business Logic</div>
+                <span>→</span>
+                <div>Models / Database</div>
+            </div>
+
+            <div class="final-callout mt-4">
+                <strong>Episode 01 takeaway:</strong>
+                VendorGate is not a single Flask file. It is a structured web application
+                in which browser authentication, JWT-protected APIs, UI rendering,
+                persistence, environment configuration, and deployment concerns have
+                explicit homes in the codebase.
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

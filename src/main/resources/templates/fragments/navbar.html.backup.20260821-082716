@@ -1,0 +1,122 @@
+/* ==========================================================================
+Keycloak Nested / Fly-Out Menu
+========================================================================== */
+
+.keycloak-main-menu {
+min-width: 250px;
+}
+
+/* Parent of the second-level menu */
+.dropdown-submenu {
+position: relative;
+}
+
+/* Menu item containing the right arrow */
+.dropdown-submenu-toggle {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 1.5rem;
+}
+
+.submenu-arrow {
+font-size: 1.35rem;
+line-height: 1;
+font-weight: 700;
+color: #0d6efd;
+}
+
+/* Second-level menu opens to the RIGHT */
+.dropdown-submenu > .dropdown-menu {
+display: none;
+
+position: absolute;
+
+top: -8px;
+left: 100%;
+
+margin-left: 4px;
+
+min-width: 370px;
+max-height: 78vh;
+
+overflow-y: auto;
+
+border-radius: 10px;
+}
+
+/* Desktop hover behavior */
+@media (min-width: 992px) {
+
+.dropdown-submenu:hover > .dropdown-menu {
+display: block;
+}
+
+.dropdown-submenu:hover > .dropdown-submenu-toggle {
+background-color: #f2f7ff;
+color: #0d6efd;
+}
+}
+
+/* Episode number */
+.episode-number {
+display: inline-flex;
+
+align-items: center;
+justify-content: center;
+
+width: 30px;
+height: 24px;
+
+margin-right: 8px;
+
+border-radius: 6px;
+
+background-color: #eaf3ff;
+
+color: #0d6efd;
+
+font-size: 0.75rem;
+font-weight: 800;
+}
+
+/* Slightly more polished second-level items */
+.keycloak-series-menu .dropdown-item {
+padding-top: 0.6rem;
+padding-bottom: 0.6rem;
+
+white-space: nowrap;
+}
+
+.keycloak-series-menu .dropdown-item:hover {
+background-color: #f2f7ff;
+color: #075fc8;
+}
+
+
+/* ==========================================================================
+Mobile behavior
+========================================================================== */
+
+@media (max-width: 991.98px) {
+
+.dropdown-submenu > .dropdown-menu {
+
+position: static;
+
+display: none;
+
+margin: 0.25rem 0 0 1rem;
+
+min-width: auto;
+max-height: none;
+
+border-left: 3px solid #0d6efd;
+
+box-shadow: none !important;
+}
+
+.dropdown-submenu.show > .dropdown-menu {
+display: block;
+}
+}

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 09 - Method Security &amp; @PreAuthorize | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-09-method-security.css}">
+</head>
+
+<body class="method-security-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="ms-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 09 · METHOD SECURITY &amp; @PREAUTHORIZE
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Enforce Authorization at the Business Method Boundary
+                    </h1>
+
+                    <p class="lead mt-3">
+                        URL security protects entry points. Method security protects
+                        the business operation itself. This episode shows how
+                        Keycloak roles become Spring Security authorities and how
+                        <code>@PreAuthorize</code> provides a second authorization
+                        layer directly on services and controller methods.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Spring Security 6</span>
+                        <span class="tech-chip">@EnableMethodSecurity</span>
+                        <span class="tech-chip">@PreAuthorize</span>
+                        <span class="tech-chip">SpEL</span>
+                        <span class="tech-chip">ROLE_ADMIN</span>
+                        <span class="tech-chip">ROLE_CUSTOMER</span>
+                        <span class="tech-chip">Defense in Depth</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="hero-label">AUTHORIZATION MODEL</span>
+                        <div class="hero-contract mt-3">
+                            <div>Keycloak Roles</div>
+                            <span>↓</span>
+                            <div>GrantedAuthorities</div>
+                            <span>↓</span>
+                            <div>URL Rules</div>
+                            <span>+</span>
+                            <div>Method Rules</div>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · Why Method Security?</span>
+            <h2 class="mt-2 fw-bold">
+                Protect the operation, not only the URL that happens to call it.
+            </h2>
+
+            <p class="section-intro">
+                The existing <code>SecurityFilterChain</code> already protects URL
+                patterns. Method security adds authorization closer to the business
+                logic. This is valuable because the same service method can later be
+                invoked from a REST controller, scheduled job, message listener, or
+                another internal application path.
+            </p>
+
+            <div class="compare-grid mt-4">
+                <article>
+                    <span>HTTP SECURITY</span>
+                    <h3>Request-level authorization</h3>
+                    <p>
+                        Protects URL + HTTP method combinations such as
+                        <code>POST /api/v1/products/**</code>.
+                    </p>
+                </article>
+                <article>
+                    <span>METHOD SECURITY</span>
+                    <h3>Business-operation authorization</h3>
+                    <p>
+                        Protects Java methods such as
+                        <code>createProduct(...)</code> regardless of which path invokes them.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · Method Security Is Already Enabled</span>
+            <h2 class="mt-2 fw-bold">
+                Your real SecurityConfig activates pre/post authorization.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">SecurityConfig.java</div>
+                <pre th:inline="none"><code>@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true)
+public class SecurityConfig {
+    // SecurityFilterChain + JwtAuthenticationConverter + CORS beans
+}
+</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                <strong><code>@EnableMethodSecurity(prePostEnabled = true)</code></strong>
+                enables annotations such as <code>@PreAuthorize</code> and
+                <code>@PostAuthorize</code>. In this series we focus on
+                <code>@PreAuthorize</code>, because it rejects unauthorized access
+                before the protected business method executes.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · Keycloak Roles Become Spring Authorities</span>
+            <h2 class="mt-2 fw-bold">
+                <code>hasRole("ADMIN")</code> works because your converter emits <code>ROLE_ADMIN</code>.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">KeycloakRealmRoleConverter.java</div>
+                <pre th:inline="none"><code>package com.keycloak.ecommerce.config;
+
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Extracts Keycloak realm roles from the "realm_access.roles" claim (and,
+ * optionally, resource/client roles from "resource_access.{client}.roles")
+ * and maps them to Spring Security authorities prefixed with ROLE_, so
+ * hasRole("CUSTOMER") etc. work directly in @PreAuthorize / SecurityConfig.
+ */
+public class KeycloakRealmRoleConverter
+        implements Converter&lt;Jwt, Collection&lt;GrantedAuthority&gt;&gt; {
+
+    private static final String CLIENT_ID = "keycloak-ecommerce-api";
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Collection&lt;GrantedAuthority&gt; convert(Jwt jwt) {
+        Set&lt;GrantedAuthority&gt; authorities = new java.util.HashSet&lt;&gt;();
+
+        Map&lt;String, Object&gt; realmAccess = jwt.getClaim("realm_access");
+        if (realmAccess != null
+                &amp;&amp; realmAccess.get("roles") instanceof List&lt;?&gt; roles) {
+            roles.forEach(role -&gt;
+                    authorities.add(
+                            new SimpleGrantedAuthority("ROLE_" + role)
+                    )
+            );
+        }
+
+        Map&lt;String, Object&gt; resourceAccess = jwt.getClaim("resource_access");
+        if (resourceAccess != null
+                &amp;&amp; resourceAccess.get(CLIENT_ID) instanceof Map&lt;?, ?&gt; clientAccess) {
+            Object clientRoles = clientAccess.get("roles");
+            if (clientRoles instanceof List&lt;?&gt; roles) {
+                roles.forEach(role -&gt;
+                        authorities.add(
+                                new SimpleGrantedAuthority("ROLE_" + role)
+                        )
+                );
+            }
+        }
+
+        return authorities;
+    }
+}
+</code></pre>
+            </div>
+
+            <div class="role-flow mt-4">
+                <div>
+                    <span>KEYCLOAK TOKEN</span>
+                    <strong>realm_access.roles = ["ADMIN"]</strong>
+                </div>
+                <span>→</span>
+                <div>
+                    <span>ROLE CONVERTER</span>
+                    <strong>"ROLE_" + role</strong>
+                </div>
+                <span>→</span>
+                <div>
+                    <span>SPRING SECURITY</span>
+                    <strong>ROLE_ADMIN</strong>
+                </div>
+                <span>→</span>
+                <div>
+                    <span>METHOD RULE</span>
+                    <strong>hasRole("ADMIN")</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · ADMIN-Only Methods</span>
+            <h2 class="mt-2 fw-bold">
+                Catalog mutation is a natural fit for <code>@PreAuthorize("hasRole('ADMIN')")</code>.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Illustrative service-layer pattern</div>
+                <pre th:inline="none"><code>package com.keycloak.ecommerce.service;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ProductAdministrationService {
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public void createProduct(...) {
+        // ADMIN-only catalog mutation
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public void updateProduct(...) {
+        // ADMIN-only catalog mutation
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public void deleteProduct(...) {
+        // ADMIN-only catalog mutation
+    }
+}
+</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                These annotations reinforce the HTTP rules already used by the
+                application for product/category/tag mutation. A caller who reaches
+                the method without <code>ROLE_ADMIN</code> is rejected before the
+                method body runs.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · CUSTOMER or ADMIN Methods</span>
+            <h2 class="mt-2 fw-bold">
+                Business workflows can authorize more than one business role.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Illustrative customer workflow</div>
+                <pre th:inline="none"><code>package com.keycloak.ecommerce.service;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CustomerOrderService {
+
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
+    public Object getMyOrders(...) {
+        // Authenticated customer/admin workflow
+        return ...;
+    }
+
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
+    public Object checkout(...) {
+        // Authenticated customer/admin workflow
+        return ...;
+    }
+}
+</code></pre>
+            </div>
+
+            <div class="expression-grid mt-4">
+                <article>
+                    <span>ONE ROLE</span>
+                    <code>hasRole('ADMIN')</code>
+                </article>
+                <article>
+                    <span>MULTIPLE ROLES</span>
+                    <code>hasAnyRole('CUSTOMER','ADMIN')</code>
+                </article>
+                <article>
+                    <span>ONE AUTHORITY</span>
+                    <code>hasAuthority('ROLE_ADMIN')</code>
+                </article>
+                <article>
+                    <span>AUTHENTICATED</span>
+                    <code>isAuthenticated()</code>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · Ownership / Identity Checks</span>
+            <h2 class="mt-2 fw-bold">
+                Roles answer “what type of user?”; ownership checks answer “which record?”
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Illustrative identity-aware method rule</div>
+                <pre th:inline="none"><code>@PreAuthorize("""
+    hasRole('ADMIN')
+    or
+    (hasRole('CUSTOMER') and #username == authentication.name)
+""")
+public Object getCustomerProfile(String username) {
+    // ADMIN can access any profile.
+    // CUSTOMER can access only their own identity.
+    return ...;
+}
+</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Design point:</strong>
+                a <code>CUSTOMER</code> role by itself should not automatically
+                mean “may access every customer's record.” Fine-grained business
+                authorization often combines role checks with identity, ownership,
+                tenant, organization, or domain-policy checks.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · URL Security + Method Security</span>
+            <h2 class="mt-2 fw-bold">
+                Use both layers for defense in depth.
+            </h2>
+
+            <div class="defense-flow mt-4">
+                <article>
+                    <span>1</span>
+                    <strong>SecurityFilterChain</strong>
+                    <small>Reject obviously unauthorized HTTP traffic early</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>2</span>
+                    <strong>Controller</strong>
+                    <small>Accept validated request data</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>3</span>
+                    <strong>@PreAuthorize</strong>
+                    <small>Re-check authorization at the business method</small>
+                </article>
+                <div>→</div>
+                <article>
+                    <span>4</span>
+                    <strong>Service Logic</strong>
+                    <small>Execute only after authorization succeeds</small>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · Where to Put @PreAuthorize</span>
+            <h2 class="mt-2 fw-bold">
+                Prefer stable business boundaries.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table ms-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Use?</th>
+                        <th>Reason</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>Controller</td>
+                        <td><span class="decision-pill maybe">Sometimes</span></td>
+                        <td>Useful when the authorization rule is strongly tied to a specific HTTP operation.</td>
+                    </tr>
+                    <tr>
+                        <td>Service</td>
+                        <td><span class="decision-pill yes">Preferred</span></td>
+                        <td>Protects the business operation even if another invocation path appears later.</td>
+                    </tr>
+                    <tr>
+                        <td>Repository</td>
+                        <td><span class="decision-pill no">Usually No</span></td>
+                        <td>Persistence APIs should not normally be the primary authorization policy boundary.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · What Happens at Runtime?</span>
+            <h2 class="mt-2 fw-bold">
+                Spring evaluates the expression before entering the protected method.
+            </h2>
+
+            <div class="runtime-list mt-4">
+                <article><span>1</span><p>A request is authenticated from the Keycloak JWT.</p></article>
+                <article><span>2</span><p>The role converter creates <code>GrantedAuthority</code> values.</p></article>
+                <article><span>3</span><p>The authenticated principal is stored in the Spring <code>SecurityContext</code>.</p></article>
+                <article><span>4</span><p>A Spring security proxy intercepts the protected method call.</p></article>
+                <article><span>5</span><p>The <code>@PreAuthorize</code> SpEL expression is evaluated.</p></article>
+                <article><span>6</span><p>If allowed, the method runs. If denied, Spring raises an access-denied exception.</p></article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · Important Proxy Caveat</span>
+            <h2 class="mt-2 fw-bold">
+                Method security depends on Spring interception.
+            </h2>
+
+            <div class="warning-note mt-4">
+                <strong>Self-invocation matters:</strong>
+                if a method inside the same object directly calls another
+                <code>@PreAuthorize</code>-annotated method on <code>this</code>,
+                that internal call may bypass the Spring proxy. Keep secured
+                business operations behind clear Spring-managed service boundaries
+                rather than relying on self-invocation.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · 401 vs. 403 in Method Security</span>
+            <h2 class="mt-2 fw-bold">
+                Method authorization normally operates after authentication.
+            </h2>
+
+            <div class="response-grid mt-4">
+                <article class="r401">
+                    <span>401</span>
+                    <h3>Authentication Failure</h3>
+                    <p>No valid Bearer token / invalid JWT / expired JWT.</p>
+                </article>
+                <article class="r403">
+                    <span>403</span>
+                    <h3>Authorization Failure</h3>
+                    <p>JWT is valid, but the method expression rejects the caller.</p>
+                </article>
+                <article class="r200">
+                    <span>2xx</span>
+                    <h3>Authorized</h3>
+                    <p>The authenticated principal satisfies both HTTP and method rules.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · Testing Method Security</span>
+            <h2 class="mt-2 fw-bold">
+                Test the rule itself, not only the happy path.
+            </h2>
+
+            <div class="check-grid mt-4">
+                <div>✓ ADMIN can invoke ADMIN-only method</div>
+                <div>✓ CUSTOMER receives access denied for ADMIN-only method</div>
+                <div>✓ CUSTOMER can invoke CUSTOMER/ADMIN method</div>
+                <div>✓ Unauthenticated caller never reaches protected method</div>
+                <div>✓ Ownership rule accepts the correct username</div>
+                <div>✓ Ownership rule rejects another customer's username</div>
+                <div>✓ Service method is invoked through a Spring-managed bean</div>
+                <div>✓ HTTP and method-level authorization remain consistent</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <div class="takeaway-card">
+                <span class="section-kicker">Episode 09 Takeaway</span>
+                <h2 class="mt-2 fw-bold">
+                    URL rules protect the transport boundary; method rules protect the business capability.
+                </h2>
+                <p class="mb-0">
+                    Your Keycloak role converter already produces the
+                    <code>ROLE_*</code> authorities needed by
+                    <code>@PreAuthorize</code>. Adding method security at stable
+                    service boundaries creates a stronger authorization model and
+                    prepares the application for more sophisticated ownership,
+                    tenant, and policy checks later.
+                </p>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

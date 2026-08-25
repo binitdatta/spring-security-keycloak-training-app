@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Capability Mapping | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-capability-mapping.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+<section class="hero-shell">
+<div class="container py-5">
+<div class="hero-panel">
+<div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row">
+<span class="ea-index">EA 04</span>
+<span class="hero-pill">BUSINESS CAPABILITY MAPPING</span>
+</div>
+<h1 class="hero-title mt-4">Capability Mapping Connects Business Strategy to Architecture Investment</h1>
+<p class="hero-copy mt-4">
+A business capability describes <strong>what the enterprise must be able to do</strong>,
+independent of organizational charts, processes, applications, vendors, or technologies.
+Capability maps provide Enterprise Architects with a stable business model for prioritizing
+change, exposing duplication, assessing maturity, and guiding application, data, technology,
+and transformation decisions.
+</p>
+</div>
+<div class="col-lg-4">
+<div class="mental-card">
+<span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Strategy tells us where to go. Capabilities tell us what must improve.</h2>
+<div class="mental-stack mt-4">
+<div class="m1">Business Strategy</div><span>↓</span>
+<div class="m2">Business Capabilities</div><span>↓</span>
+<div class="m3">Architecture Decisions</div><span>↓</span>
+<div class="m4">Transformation Investment</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="container pb-5">
+<span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of enterprise capability mapping</h2>
+<div class="roadmap mt-4">
+<article><span>1</span><h3>Define the Business</h3><p>Outcomes, customers and value streams</p></article>
+<b>→</b>
+<article><span>2</span><h3>Identify Capabilities</h3><p>What the enterprise must be able to do</p></article>
+<b>→</b>
+<article><span>3</span><h3>Organize the Map</h3><p>Level 1, Level 2 and Level 3</p></article>
+<b>→</b>
+<article><span>4</span><h3>Assess &amp; Heatmap</h3><p>Importance, maturity and pain</p></article>
+<b>→</b>
+<article><span>5</span><h3>Drive Architecture</h3><p>Apps, data, technology and investment</p></article>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY CAPABILITY MAPPING</span><h2 class="section-heading">A stable business lens for architecture decisions</h2></div></div>
+<p class="section-intro mt-4">
+Organizations change reporting structures, applications, cloud platforms, vendors and processes.
+Business capabilities change much more slowly. That stability makes capability maps useful as a bridge
+between strategy and technology.
+</p>
+<div class="grid4 mt-4">
+<article><span>STRATEGY</span><h3>Translate strategy into required abilities</h3><p>Ask which enterprise abilities must improve to execute the strategy.</p></article>
+<article><span>PORTFOLIO</span><h3>Expose application duplication</h3><p>Identify overlapping platforms, fragmented ownership and unnecessary complexity.</p></article>
+<article><span>INVESTMENT</span><h3>Prioritize where change matters</h3><p>Focus investment where strategic importance is high and current capability is weak.</p></article>
+<article><span>GOVERNANCE</span><h3>Create a common language</h3><p>Business and technology leaders can discuss abilities before discussing products.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">CORE DEFINITION</span><h2 class="section-heading">What is a business capability?</h2></div></div>
+<div class="definition mt-4">
+<div class="quote">“</div>
+<div>
+<p class="definition-text">A business capability describes <strong>what an organization is able to do</strong> to achieve an outcome — not the process steps, organizational unit, application, vendor, or technology used to perform it.</p>
+<p class="mb-0 text-secondary">Examples: Customer Management, Supplier Management, Order Fulfillment, Financial Planning, Identity &amp; Access Management.</p>
+</div>
+</div>
+<div class="grid4 mt-4">
+<article class="good"><span>CAPABILITY</span><h3>Supplier Management</h3><p>Stable business ability.</p></article>
+<article><span>PROCESS</span><h3>Approve New Supplier</h3><p>Sequence of activities.</p></article>
+<article><span>ORGANIZATION</span><h3>Procurement Team</h3><p>People who own or perform work.</p></article>
+<article><span>APPLICATION</span><h3>Sourcing SaaS</h3><p>Technology used to enable the capability.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">CAPABILITY DECOMPOSITION</span><h2 class="section-heading">Move from executive view to architecture detail</h2></div></div>
+<div class="hierarchy mt-4">
+<div class="level l1"><span>LEVEL 1</span><strong>Supply Chain Management</strong><small>Executive capability domain</small></div>
+<div class="down">↓</div>
+<div class="level2">
+<div class="level l2"><span>LEVEL 2</span><strong>Supplier Management</strong></div>
+<div class="level l2"><span>LEVEL 2</span><strong>Procurement</strong></div>
+<div class="level l2"><span>LEVEL 2</span><strong>Inventory Management</strong></div>
+<div class="level l2"><span>LEVEL 2</span><strong>Transportation Management</strong></div>
+</div>
+<div class="down">↓</div>
+<div class="level3">
+<div>Supplier Onboarding</div><div>Supplier Risk</div><div>RFx Management</div><div>Contract Management</div>
+<div>Purchase Ordering</div><div>Inventory Visibility</div><div>Shipment Planning</div><div>Freight Settlement</div>
+</div>
+</div>
+<div class="note mt-4"><strong>Practical rule:</strong> do not decompose every capability to the same depth. Drill deeper only where strategy, risk, investment, or architecture decisions require it.</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">SAMPLE ENTERPRISE CAPABILITY MAP</span><h2 class="section-heading">Organize the enterprise by what it must be able to do</h2></div></div>
+<div class="cap-map mt-4">
+<div class="domain d1"><h3>Customer &amp; Market</h3><div><span>Market Intelligence</span><span>Customer Management</span><span>Product Management</span><span>Pricing Management</span></div></div>
+<div class="domain d2"><h3>Supply Chain &amp; Operations</h3><div><span>Supplier Management</span><span>Sourcing &amp; Procurement</span><span>Inventory Management</span><span>Order Fulfillment</span><span>Transportation Management</span></div></div>
+<div class="domain d3"><h3>Finance &amp; Corporate Services</h3><div><span>Financial Planning</span><span>Accounting</span><span>Risk Management</span><span>Legal &amp; Compliance</span></div></div>
+<div class="domain d4"><h3>Digital &amp; Technology</h3><div><span>Application Engineering</span><span>Data &amp; Analytics</span><span>Cybersecurity</span><span>Cloud &amp; Platform Engineering</span><span>Enterprise Architecture</span></div></div>
+<div class="domain d5"><h3>People &amp; Organization</h3><div><span>Workforce Planning</span><span>Talent Management</span><span>Learning &amp; Development</span><span>Organization Design</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">ASSESSMENT &amp; HEATMAP</span><h2 class="section-heading">Turn the map into a decision instrument</h2></div></div>
+<p class="section-intro mt-4">Overlay strategic importance, business maturity, technology health, data quality, operational pain, risk, customer impact and investment priority.</p>
+<div class="table-responsive mt-4">
+<table class="table heat-table align-middle mb-0">
+<thead><tr><th>Capability</th><th>Strategic Importance</th><th>Business Maturity</th><th>Technology Health</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>Supplier Management</strong></td><td><span class="red">High</span></td><td><span class="amber">Medium</span></td><td><span class="red">Weak</span></td><td><span class="p1">P1</span></td></tr>
+<tr><td><strong>Order Fulfillment</strong></td><td><span class="red">High</span></td><td><span class="green">Strong</span></td><td><span class="amber">Medium</span></td><td><span class="p2">P2</span></td></tr>
+<tr><td><strong>Financial Planning</strong></td><td><span class="amber">Medium</span></td><td><span class="green">Strong</span></td><td><span class="green">Healthy</span></td><td><span class="p3">P3</span></td></tr>
+<tr><td><strong>Data &amp; Analytics</strong></td><td><span class="red">High</span></td><td><span class="amber">Medium</span></td><td><span class="amber">Medium</span></td><td><span class="p1">P1</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="note mt-4">A heatmap should be based on agreed criteria and evidence. It should not become a decorative coloring exercise.</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">CONNECT TO APPLICATION ARCHITECTURE</span><h2 class="section-heading">Map applications to the capabilities they enable</h2></div></div>
+<div class="mapping mt-4">
+<div class="mapnode n1"><span>BUSINESS</span><strong>Supplier Management</strong></div><b>→</b>
+<div class="mapnode n2"><span>APPLICATIONS</span><strong>Sourcing SaaS · ERP · Vendor Portal</strong></div><b>→</b>
+<div class="mapnode n3"><span>DATA</span><strong>Supplier · Contract · PO · Invoice</strong></div><b>→</b>
+<div class="mapnode n4"><span>TECHNOLOGY</span><strong>Cloud · IAM · API · Database</strong></div>
+</div>
+<div class="grid4 mt-4">
+<article><span>RATIONALIZATION</span><h3>How many apps support one capability?</h3><p>Too many may reveal duplication or fragmentation.</p></article>
+<article><span>GAPS</span><h3>Which capabilities are under-supported?</h3><p>High-priority capabilities with weak enablement become transformation candidates.</p></article>
+<article><span>DEPENDENCY</span><h3>Which apps support many critical capabilities?</h3><p>These systems deserve stronger lifecycle and resilience planning.</p></article>
+<article><span>ROADMAP</span><h3>What should change first?</h3><p>Capability importance helps sequence modernization investment.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">DATA &amp; TECHNOLOGY CONNECTION</span><h2 class="section-heading">Capabilities reveal information and platform dependencies</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>DATA ARCHITECTURE</span><h3>What information does the capability require?</h3><ul><li>Business entities and ownership</li><li>Data quality and lineage</li><li>Integration requirements</li><li>Analytical and AI dependencies</li></ul></article>
+<article><span>TECHNOLOGY ARCHITECTURE</span><h3>What foundation must sustain it?</h3><ul><li>Cloud and runtime platforms</li><li>Network, API and integration</li><li>IAM, cybersecurity and observability</li><li>Scalability, resilience and recovery</li></ul></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">CAPABILITIES + VALUE STREAMS</span><h2 class="section-heading">Ability and flow are complementary views</h2></div></div>
+<div class="value-stream mt-4">
+<div><span>1</span><strong>Source Supplier</strong><small>Supplier Management · Sourcing</small></div><b>→</b>
+<div><span>2</span><strong>Create Purchase Order</strong><small>Procurement · Contract Management</small></div><b>→</b>
+<div><span>3</span><strong>Receive Goods</strong><small>Inventory · Warehouse Management</small></div><b>→</b>
+<div><span>4</span><strong>Pay Supplier</strong><small>Invoice Management · Accounts Payable</small></div>
+</div>
+<div class="note mt-4">Value streams explain how value moves end to end. Capability maps explain the abilities required at each stage.</div>
+</div>
+</section>
+
+<section class="ea-section">
+<div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">COMMON ANTI-PATTERNS</span><h2 class="section-heading">Avoid turning capability mapping into another static diagram exercise</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Using product names as capabilities</h3><p>SAP, Salesforce or Databricks are implementations, not business abilities.</p></article>
+<article><span>02</span><h3>Mirroring the org chart</h3><p>Capability maps should survive reorganizations.</p></article>
+<article><span>03</span><h3>Over-decomposing everything</h3><p>Depth should follow decision need, not modeling enthusiasm.</p></article>
+<article><span>04</span><h3>Heatmaps without criteria</h3><p>Scores need definitions, evidence and business agreement.</p></article>
+<article><span>05</span><h3>Stopping after the workshop</h3><p>The model must influence portfolio, roadmap and investment decisions.</p></article>
+<article><span>06</span><h3>EA owning it alone</h3><p>Business owners must validate capability definitions and priorities.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section alt">
+<div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">PRACTICAL DELIVERABLES</span><h2 class="section-heading">What a useful capability-mapping exercise should produce</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Capability Taxonomy</strong><p>Level 1–3 hierarchy with definitions and ownership.</p></article>
+<article><span>02</span><strong>Capability Heatmap</strong><p>Importance, maturity, pain, risk and priority.</p></article>
+<article><span>03</span><strong>Application Mapping</strong><p>Systems connected to the capabilities they enable.</p></article>
+<article><span>04</span><strong>Data Mapping</strong><p>Critical information domains, quality and ownership.</p></article>
+<article><span>05</span><strong>Technology Dependencies</strong><p>Cloud, integration, IAM, observability and resilience.</p></article>
+<article><span>06</span><strong>Transformation Roadmap</strong><p>Sequenced investment tied to business capability improvement.</p></article>
+</div>
+</div>
+</section>
+
+<section class="ea-section final">
+<div class="container">
+<div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span>
+<h2 class="section-heading mt-2">Capability maps become valuable when they change investment decisions</h2>
+<p class="mt-3">The goal is not another attractive Enterprise Architecture diagram. The goal is a durable business model that shows <strong>which abilities matter most, how well they perform today, what applications and data enable them, where risk and duplication exist, and where transformation investment should go next.</strong></p>
+<div class="final-flow mt-4"><div>Strategy</div><b>→</b><div>Capabilities</div><b>→</b><div>Heatmap</div><b>→</b><div>Architecture</div><b>→</b><div>Investment Roadmap</div></div>
+</div>
+</div>
+</section>
+
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

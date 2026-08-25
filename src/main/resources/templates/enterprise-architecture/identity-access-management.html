@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity & Access Management | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-identity-access-management.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 14</span><span class="hero-pill">IDENTITY & ACCESS MANAGEMENT</span></div>
+<h1 class="hero-title mt-4">Identity Is the Enterprise Control Plane for Human and Machine Access</h1><p class="hero-copy mt-4">IAM connects authentication, federation, authorization, lifecycle management, privileged access, workload identity, auditing and application security into one enterprise trust model.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Prove identity. Limit privilege. Remove access when trust changes.</h2><div class="mental-stack mt-4"><div class="m1">Identity</div><span>↓</span><div class="m2">Authentication</div><span>↓</span><div class="m3">Authorization</div><span>↓</span><div class="m4">Lifecycle</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of identity & access management</h2><div class="roadmap mt-4"><article><span>1</span><h3>Establish Identity</h3><p>Humans, workloads and devices</p></article><b>→</b><article><span>2</span><h3>Authenticate Strongly</h3><p>Federation and MFA</p></article><b>→</b><article><span>3</span><h3>Authorize Precisely</h3><p>Roles, scopes and attributes</p></article><b>→</b><article><span>4</span><h3>Manage Lifecycle</h3><p>Joiner, mover, leaver</p></article><b>→</b><article><span>5</span><h3>Audit Continuously</h3><p>Grants, denials and privilege</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY IAM</span><h2 class="section-heading">Identity is the control plane for enterprise access</h2></div></div>
+<p class="section-intro mt-4">Identity and Access Management establishes who or what is requesting access, how identity is proven, what privileges are allowed, and how access changes throughout the lifecycle.</p>
+<div class="grid4 mt-4">
+<article><span>AUTHENTICATION</span><h3>Who are you?</h3><p>Passwordless, MFA, certificates, federated identity and workload identity.</p></article>
+<article><span>AUTHORIZATION</span><h3>What may you do?</h3><p>Roles, scopes, policies, entitlements and resource-level decisions.</p></article>
+<article><span>LIFECYCLE</span><h3>Should you still have access?</h3><p>Joiner, mover, leaver, contractor and service-account governance.</p></article>
+<article><span>AUDIT</span><h3>What happened?</h3><p>Authentication events, privileged actions, grants, denials and administrative changes.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">IAM LAYERS</span><h2 class="section-heading">Identity spans users, workloads and resources</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>IDENTITIES</span><strong>Employees · Partners · Customers · Services · Devices</strong></div>
+<div class="layer l2"><span>IDENTITY PROVIDER</span><strong>Directory · Authentication · MFA · Federation</strong></div>
+<div class="layer l3"><span>PROTOCOLS</span><strong>OAuth2 · OpenID Connect · SAML 2.0 · SCIM</strong></div>
+<div class="layer l4"><span>POLICY</span><strong>Roles · Groups · Scopes · Conditional Access · ABAC</strong></div>
+<div class="layer l5"><span>RESOURCES</span><strong>SaaS · APIs · Cloud · Databases · Applications</strong></div>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">FEDERATION</span><h2 class="section-heading">Centralize authentication without centralizing every application</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>USER</span><strong>Enterprise Identity</strong></div><b>→</b>
+<div class="flow-node f2"><span>IDP</span><strong>Authenticate + MFA</strong></div><b>→</b>
+<div class="flow-node f3"><span>PROTOCOL</span><strong>OIDC / SAML</strong></div><b>→</b>
+<div class="flow-node f4"><span>APPLICATION</span><strong>Local Authorization</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">OAUTH2 / OIDC / SAML</span><h2 class="section-heading">Use protocols according to the interaction model</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>OIDC</span><h3>Modern web/mobile login</h3><p>Identity layer over OAuth2; well suited to modern apps and APIs.</p></article>
+<article><span>OAUTH2</span><h3>Delegated API access</h3><p>Access tokens represent authorization for resource servers.</p></article>
+<article><span>SAML 2.0</span><h3>Enterprise browser federation</h3><p>Common for SaaS and legacy enterprise SSO.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">AUTHORIZATION</span><h2 class="section-heading">Authentication is not permission</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>RBAC</span><h3>Role-Based Access Control</h3><p>Permissions are grouped into roles aligned to job responsibilities.</p></article>
+<article><span>ABAC</span><h3>Attribute-Based Access Control</h3><p>Policies evaluate identity, resource, environment and context attributes.</p></article>
+<article><span>SCOPES</span><h3>Delegated permissions</h3><p>OAuth scopes constrain API access granted to a client.</p></article>
+<article><span>RESOURCE POLICY</span><h3>Application context</h3><p>Business rules may still require tenant, ownership or object-level checks.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">LIFECYCLE</span><h2 class="section-heading">Access should follow the authoritative identity lifecycle</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>JOINER</span><strong>Create Identity</strong></div><b>→</b>
+<div class="flow-node f2"><span>MOVER</span><strong>Change Entitlements</strong></div><b>→</b>
+<div class="flow-node f3"><span>LEAVER</span><strong>Disable Access</strong></div><b>→</b>
+<div class="flow-node f4"><span>REVIEW</span><strong>Certify Residual Access</strong></div>
+</div><div class="note mt-4">SaaS platforms with unmanaged local accounts can break the offboarding chain even when enterprise SSO is strong elsewhere.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">PRIVILEGED ACCESS</span><h2 class="section-heading">Administrative identities require stronger controls</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>SEPARATION</span><h3>Admin identity ≠ daily identity</h3><p>Reduce accidental privilege use.</p></article>
+<article><span>JUST-IN-TIME</span><h3>Temporary elevation</h3><p>Grant powerful access only when needed and for limited duration.</p></article>
+<article><span>AUDIT</span><h3>Record privileged actions</h3><p>Administrative changes should be traceable and reviewable.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">WORKLOAD IDENTITY</span><h2 class="section-heading">Machines need identity too</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>SERVICE</span><h3>Client credentials</h3><p>Use OAuth2 service identities for API-to-API access where appropriate.</p></article>
+<article><span>CLOUD</span><h3>Managed / workload identity</h3><p>Prefer platform identity over embedded static keys.</p></article>
+<article><span>CERTIFICATES</span><h3>mTLS</h3><p>Mutual TLS can authenticate workloads at transport boundaries.</p></article>
+<article><span>SECRETS</span><h3>Rotate and minimize</h3><p>Long-lived client secrets should not become permanent infrastructure.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common IAM failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Shared accounts</h3><p>Destroy accountability and complicate offboarding.</p></article>
+<article><span>02</span><h3>Local SaaS accounts everywhere</h3><p>Authentication and lifecycle fragment across vendors.</p></article>
+<article><span>03</span><h3>Token validation without audience</h3><p>A token intended for one API may be accepted by another.</p></article>
+<article><span>04</span><h3>Static secrets in source</h3><p>Credentials leak through repositories, images and logs.</p></article>
+<article><span>05</span><h3>Role explosion</h3><p>Thousands of narrowly defined roles become impossible to govern.</p></article>
+<article><span>06</span><h3>Authentication mistaken for authorization</h3><p>A valid identity gets access without business-policy checks.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>IAM Reference Architecture</strong><p>IdP, federation, applications, APIs and workloads.</p></article>
+<article><span>02</span><strong>Protocol Standards</strong><p>OIDC, OAuth2, SAML, SCIM and mTLS patterns.</p></article>
+<article><span>03</span><strong>Authorization Model</strong><p>Roles, scopes, attributes and tenant/object rules.</p></article>
+<article><span>04</span><strong>Lifecycle Architecture</strong><p>Joiner/mover/leaver and provisioning integration.</p></article>
+<article><span>05</span><strong>Privileged Access Model</strong><p>Elevation, admin separation and audit.</p></article>
+<article><span>06</span><strong>IAM Logging Model</strong><p>Authentication, grants, denials and admin events.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Strong IAM reduces risk by making trust explicit and revocable</h2>
+<p class="mt-3">Enterprise IAM is not just login. It is the architecture for proving identity, enforcing least privilege, propagating lifecycle changes and creating accountability across applications, APIs, SaaS and cloud platforms.</p><div class="final-flow mt-4"><div>Identity</div><b>→</b><div>Authentication</div><b>→</b><div>Authorization</div><b>→</b><div>Lifecycle</div><b>→</b><div>Audit</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

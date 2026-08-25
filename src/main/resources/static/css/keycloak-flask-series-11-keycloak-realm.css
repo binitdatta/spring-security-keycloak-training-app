@@ -1,0 +1,423 @@
+/* ==========================================================================
+   Python Flask + Keycloak Series
+   Episode 11 - Keycloak Realm Configuration
+   ========================================================================== */
+
+:root {
+    --realm-navy: #071a3d;
+    --realm-blue: #0d6efd;
+    --realm-blue-dark: #075fc8;
+    --realm-cyan: #20bfe7;
+    --realm-muted: #526987;
+    --realm-surface: #f4f8ff;
+    --realm-border: #cfe0f8;
+    --realm-green: #198754;
+    --realm-orange: #fd7e14;
+    --realm-purple: #6f42c1;
+}
+
+.realm-page {
+    background: var(--realm-surface);
+    color: var(--realm-navy);
+}
+
+.realm-hero {
+    color: #fff;
+    background:
+        radial-gradient(circle at 86% 18%, rgba(32,191,231,.25), transparent 28%),
+        linear-gradient(135deg, #063e96 0%, #0d6efd 58%, #28a9f4 100%);
+}
+
+.realm-hero code { color: #dff8ff; }
+
+.episode-badge,
+.section-kicker,
+.hero-card-title {
+    display: inline-block;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: .12em;
+    font-size: .78rem;
+}
+
+.episode-badge { color: #d9f5ff; }
+.section-kicker { color: var(--realm-blue-dark); }
+
+.hero-card {
+    background: rgba(4,31,75,.88);
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 22px;
+    padding: 1.5rem;
+    box-shadow: 0 24px 60px rgba(0,0,0,.22);
+}
+
+.hero-card-title { color: #8fe8ff; }
+
+.hero-flow {
+    display: grid;
+    gap: .55rem;
+    text-align: center;
+}
+
+.hero-flow div {
+    padding: .72rem;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.hero-flow span {
+    color: #8fe8ff;
+    font-weight: 900;
+}
+
+.section-intro {
+    max-width: 1120px;
+    color: var(--realm-muted);
+    font-size: 1.06rem;
+    line-height: 1.75;
+}
+
+.purpose-grid,
+.lifetime-grid,
+.role-grid,
+.client-grid,
+.endpoint-grid,
+.integration-grid,
+.posture-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.purpose-grid,
+.client-grid,
+.posture-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+}
+
+.lifetime-grid,
+.role-grid,
+.endpoint-grid {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+}
+
+.integration-grid {
+    grid-template-columns: repeat(5, minmax(0,1fr));
+}
+
+.purpose-grid article,
+.lifetime-grid article,
+.role-grid article,
+.client-grid article,
+.endpoint-grid article,
+.integration-grid article,
+.posture-grid article,
+.detail-card {
+    background: #fff;
+    border: 1px solid var(--realm-border);
+    border-radius: 18px;
+    padding: 1.35rem;
+    box-shadow: 0 12px 30px rgba(28,65,117,.06);
+}
+
+.purpose-grid h3,
+.role-grid h3,
+.client-grid h3,
+.detail-card h3,
+.integration-grid h3 {
+    margin: .55rem 0 .45rem;
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.purpose-grid p,
+.lifetime-grid p,
+.role-grid p,
+.client-grid p,
+.endpoint-grid p,
+.integration-grid p,
+.posture-grid p,
+.detail-card p {
+    color: var(--realm-muted);
+    line-height: 1.65;
+    margin-bottom: 0;
+}
+
+.card-number {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    height: 28px;
+    padding: 0 .5rem;
+    border-radius: 8px;
+    background: #eaf3ff;
+    color: var(--realm-blue);
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+.code-card {
+    overflow: hidden;
+    border-radius: 18px;
+    background: #061a38;
+    box-shadow: 0 16px 40px rgba(4,25,58,.14);
+}
+
+.code-title {
+    background: #0c2b59;
+    color: #bedcff;
+    padding: .8rem 1rem;
+    font-weight: 800;
+    font-size: .85rem;
+}
+
+.code-card pre {
+    margin: 0;
+    padding: 1.3rem;
+    color: #eef6ff;
+    overflow-x: auto;
+    line-height: 1.6;
+}
+
+.realm-table {
+    --bs-table-bg: #fff;
+}
+
+.realm-table thead th {
+    background: #dceaff;
+    color: var(--realm-navy);
+    border-bottom: 1px solid #c5dcfb;
+}
+
+.realm-table tbody td {
+    color: var(--realm-muted);
+}
+
+.lifetime-grid article > span,
+.client-grid article > span,
+.endpoint-grid article > span,
+.integration-grid article > span {
+    color: var(--realm-blue-dark);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.lifetime-grid strong {
+    display: block;
+    margin: .45rem 0;
+    font-size: 1.35rem;
+    color: var(--realm-navy);
+}
+
+.timeline,
+.pkce-flow,
+.mapper-flow,
+.identity-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    background: #fff;
+    border: 1px solid var(--realm-border);
+    border-radius: 18px;
+    padding: 1.25rem;
+}
+
+.timeline-item,
+.pkce-flow div,
+.mapper-flow div,
+.identity-flow div {
+    padding: .75rem .9rem;
+    background: #eef6ff;
+    border-radius: 12px;
+    text-align: center;
+    color: #355986;
+    font-weight: 800;
+}
+
+.timeline-item span,
+.timeline-item strong {
+    display: block;
+}
+
+.timeline-item span {
+    color: var(--realm-blue-dark);
+    font-size: .75rem;
+    font-weight: 900;
+}
+
+.timeline-arrow,
+.pkce-flow span,
+.mapper-flow span,
+.identity-flow span {
+    color: var(--realm-blue);
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+
+.role-badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: .35rem .7rem;
+    font-size: .74rem;
+    font-weight: 900;
+}
+
+.role-badge.admin {
+    background: #eaf3ff;
+    color: var(--realm-blue-dark);
+}
+
+.role-badge.user {
+    background: #eaf8f0;
+    color: var(--realm-green);
+}
+
+.role-badge.viewer {
+    background: #f2ebff;
+    color: var(--realm-purple);
+}
+
+.security-note {
+    border-left: 5px solid var(--realm-blue);
+    background: #eef6ff;
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    color: #3f5f85;
+}
+
+.training-warning {
+    border-left: 5px solid var(--realm-orange);
+    background: #fff8ed;
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    color: #745126;
+}
+
+.endpoint-grid code {
+    display: block;
+    margin: .6rem 0;
+    overflow-wrap: anywhere;
+}
+
+.scope-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+}
+
+.scope-grid span {
+    padding: .55rem .85rem;
+    background: #fff;
+    border: 1px solid var(--realm-border);
+    border-radius: 999px;
+    color: var(--realm-blue-dark);
+    font-weight: 800;
+}
+
+.integration-grid article {
+    padding: 1rem;
+}
+
+.posture-grid article > span {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #eaf8f0;
+    color: var(--realm-green);
+    font-weight: 900;
+    margin-bottom: .65rem;
+}
+
+.posture-grid strong {
+    display: block;
+    margin-bottom: .35rem;
+}
+
+.takeaway-card {
+    border: 1px solid #a8cdfd;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #fff 0%, #edf6ff 100%);
+    padding: 1.75rem;
+    box-shadow: 0 16px 35px rgba(28,65,117,.07);
+}
+
+.takeaway-card p {
+    color: var(--realm-muted);
+    line-height: 1.75;
+}
+
+@media (max-width: 1199.98px) {
+    .integration-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .purpose-grid,
+    .lifetime-grid,
+    .role-grid,
+    .client-grid,
+    .endpoint-grid,
+    .integration-grid,
+    .posture-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.audience-gap {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+}
+
+.audience-gap > div:not(.audience-arrow) {
+    background: #fff;
+    border: 1px solid var(--realm-border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+}
+
+.audience-gap span,
+.audience-gap strong,
+.audience-gap small {
+    display: block;
+}
+
+.audience-gap span {
+    color: var(--realm-blue-dark);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.audience-gap strong {
+    margin-top: .45rem;
+    font-size: 1.15rem;
+}
+
+.audience-gap small {
+    margin-top: .35rem;
+    color: var(--realm-muted);
+}
+
+.audience-arrow {
+    color: var(--realm-orange);
+    font-size: 2rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .audience-gap {
+        grid-template-columns: 1fr;
+    }
+}

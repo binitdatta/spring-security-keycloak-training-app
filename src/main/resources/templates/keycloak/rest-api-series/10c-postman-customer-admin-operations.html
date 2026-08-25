@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Postman Customer + Admin Operations | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-10c-postman-customer-admin-operations.css}">
+</head>
+
+<body class="postman-10c-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="p10c-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="page-badge">
+                        EPISODE 10C · POSTMAN AUTHORIZED BUSINESS OPERATIONS
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        CUSTOMER and ADMIN REST API Operations with Keycloak JWTs
+                    </h1>
+
+                    <p class="lead mt-3">
+                        Part 10B proved the difference between public catalog APIs and an
+                        authenticated CUSTOMER endpoint. Part 10C continues deeper into
+                        business operations: customer profile, cart, checkout, orders,
+                        and ADMIN-only catalog and fulfillment actions.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Bearer {{userToken}}</span>
+                        <span class="tech-chip">Bearer {{adminToken}}</span>
+                        <span class="tech-chip">CUSTOMER Role</span>
+                        <span class="tech-chip">ADMIN Role</span>
+                        <span class="tech-chip">HTTP 409</span>
+                        <span class="tech-chip">HTTP 201</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="hero-label">BUSINESS SECURITY FLOW</span>
+
+                        <div class="hero-flow mt-3">
+                            <div>Keycloak JWT</div>
+                            <span>↓</span>
+                            <div>Spring Security Role Mapping</div>
+                            <span>↓</span>
+                            <div>Business API</div>
+                            <span>↓</span>
+                            <div>Policy + Domain Rules</div>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- PURPOSE                                                    -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section">
+
+            <span class="section-kicker">01 · Purpose</span>
+
+            <h2 class="mt-2 fw-bold">
+                Show that IAM authorization and business-domain rules work together.
+            </h2>
+
+            <p class="section-intro">
+                A valid Keycloak token answers the security question: “Who is calling,
+                and what roles does the caller have?” The application must still enforce
+                domain rules such as whether a cart can be changed after checkout.
+                These screenshots demonstrate both layers.
+            </p>
+
+            <div class="security-map mt-4">
+                <article>
+                    <span>CUSTOMER</span>
+                    <strong>Profile</strong>
+                    <small>GET <code>/customers/me</code></small>
+                </article>
+
+                <article>
+                    <span>CUSTOMER</span>
+                    <strong>Cart + Checkout</strong>
+                    <small>Read, mutate, and complete</small>
+                </article>
+
+                <article>
+                    <span>CUSTOMER</span>
+                    <strong>Orders</strong>
+                    <small>Read own orders</small>
+                </article>
+
+                <article>
+                    <span>ADMIN</span>
+                    <strong>Catalog + Fulfillment</strong>
+                    <small>Create/read across enterprise data</small>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- WHO AM I                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">02 · Screenshot 31 — Who Am I Authorization Tab</span>
+
+            <h2 class="mt-2 fw-bold">
+                Postman's Authorization tab can still show <code>No Auth</code> while the request uses a manual Authorization header.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-31.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-31.png}"
+                         alt="Who Am I request Authorization tab showing inherited No Auth">
+                </a>
+            </div>
+
+            <div class="important-note mt-4">
+                In this collection, the Bearer token is supplied directly in the request's
+                <strong>Headers</strong> tab rather than through Postman's Authorization
+                helper. Therefore this screen can correctly show <code>Inherit auth from parent</code>
+                and <code>No Auth</code> while the request still succeeds with an
+                <code>Authorization: Bearer {{userToken}}</code> header.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MY CART                                                    -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">03 · Screenshots 32–33 — Read My Cart</span>
+
+            <h2 class="mt-2 fw-bold">
+                A CUSTOMER token is used to retrieve the caller's own cart.
+            </h2>
+
+            <div class="image-grid two-col mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-32.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-32.png}"
+                             alt="My Cart response showing checked out cart">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-32 · 200 Response</strong>
+                        <span>
+                            The application returns cart ID 1 for customer 1.
+                            Its status is <code>CHECKED_OUT</code>, the item list is empty,
+                            and the cart total is zero.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-33.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-33.png}"
+                             alt="My Cart request header with Bearer userToken">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-33 · CUSTOMER Bearer Header</strong>
+                        <span>
+                            The request explicitly sends
+                            <code>Authorization: Bearer {{userToken}}</code>.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request</div>
+                <pre th:inline="none"><code>GET {{baseUrl}}/api/v1/carts/me
+
+Authorization: Bearer {{userToken}}</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ADD CART ITEM                                              -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">04 · Screenshots 34–36 — Add Cart Item</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication succeeds, but the application still rejects an invalid business transition.
+            </h2>
+
+            <div class="image-grid mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-34.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-34.png}"
+                             alt="Add Cart Item headers with userToken and application/json">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-34 · Security + Content Type</strong>
+                        <span>
+                            The POST uses <code>{{userToken}}</code> and
+                            <code>Content-Type: application/json</code>.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-35.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-35.png}"
+                             alt="Add Cart Item JSON request body">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-35 · Request Body</strong>
+                        <span>
+                            The client asks to add product ID 3 with quantity 1.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-36.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-36.png}"
+                             alt="Add Cart Item returns 409 because cart is checked out">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-36 · HTTP 409 Conflict</strong>
+                        <span>
+                            The request is authenticated and authorized, but the business
+                            layer blocks modification because the cart is already
+                            <code>CHECKED_OUT</code>.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request Body</div>
+                <pre th:inline="none"><code>{
+  "productId": 3,
+  "quantity": 1
+}</code></pre>
+            </div>
+
+            <div class="business-rule mt-4">
+                <span>SECURITY ≠ BUSINESS VALIDITY</span>
+                <strong>Why 409 instead of 401 or 403?</strong>
+                <p>
+                    The caller is already authenticated and has permission to use the
+                    CUSTOMER cart API. The failure is a domain-state conflict:
+                    a checked-out cart is immutable. That is why the correct HTTP result
+                    is <code>409 Conflict</code>, not an authentication or authorization error.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CHECKOUT                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">05 · Screenshots 37–38 — Checkout</span>
+
+            <h2 class="mt-2 fw-bold">
+                Checkout uses CUSTOMER identity plus transactional request data.
+            </h2>
+
+            <div class="image-grid two-col mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-37.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-37.png}"
+                             alt="Checkout request body and successful response">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-37 · Checkout Body + 200 Response</strong>
+                        <span>
+                            Billing address, shipping address, payment method,
+                            and an idempotency key are submitted. The response shows
+                            a completed checkout linked to an order.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-38.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-38.png}"
+                             alt="Checkout request headers with Bearer userToken">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-38 · CUSTOMER Security Header</strong>
+                        <span>
+                            The request is protected by
+                            <code>Authorization: Bearer {{userToken}}</code>
+                            and sends JSON content.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Checkout Request</div>
+                <pre th:inline="none"><code>POST {{baseUrl}}/api/v1/checkouts/me
+
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "billingAddressId": 2,
+  "shippingAddressId": 1,
+  "paymentMethod": "CARD",
+  "idempotencyKey": "postman-demo-0001"
+}</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                The <code>idempotencyKey</code> is an important enterprise API design
+                pattern. It helps prevent accidental duplicate processing when clients retry
+                a transaction because of network timeouts or uncertain responses.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MY ORDERS                                                  -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">06 · Screenshots 39–40 — My Orders</span>
+
+            <h2 class="mt-2 fw-bold">
+                CUSTOMER authorization is scoped to the caller's own order history.
+            </h2>
+
+            <div class="image-grid two-col mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-39.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-39.png}"
+                             alt="My Orders response containing customer order data">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-39 · 200 Order Response</strong>
+                        <span>
+                            The API returns Alice's order data, including billing and
+                            shipping addresses and the order number.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-40.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-40.png}"
+                             alt="My Orders request using Bearer userToken">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-40 · CUSTOMER Token</strong>
+                        <span>
+                            The request uses <code>Bearer {{userToken}}</code>.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request</div>
+                <pre th:inline="none"><code>GET {{baseUrl}}/api/v1/orders/me
+
+Authorization: Bearer {{userToken}}</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ADMIN BOUNDARY                                             -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">07 · ADMIN Boundary</span>
+
+            <h2 class="mt-2 fw-bold">
+                The next requests switch from <code>userToken</code> to <code>adminToken</code>.
+            </h2>
+
+            <p class="section-intro">
+                The token change represents a different security principal and a different
+                authority set. Spring Security receives the JWT, the custom Keycloak role
+                converter maps its claims into <code>ROLE_*</code> authorities, and the
+                SecurityFilterChain / method-security rules decide whether the operation
+                is permitted.
+            </p>
+
+            <div class="token-switch mt-4">
+                <div>
+                    <span>CUSTOMER CALLS</span>
+                    <strong>Bearer {{userToken}}</strong>
+                </div>
+                <div class="switch-arrow">→</div>
+                <div>
+                    <span>ADMIN CALLS</span>
+                    <strong>Bearer {{adminToken}}</strong>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CREATE PRODUCT                                             -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">08 · Screenshots 41–42 — Create Product</span>
+
+            <h2 class="mt-2 fw-bold">
+                Product mutation is an ADMIN-only operation.
+            </h2>
+
+            <div class="image-grid two-col mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-41.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-41.png}"
+                             alt="Create Product headers with adminToken">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-41 · ADMIN Bearer Header</strong>
+                        <span>
+                            The request sends <code>Bearer {{adminToken}}</code>
+                            plus <code>Content-Type: application/json</code>.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-42.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-42.png}"
+                             alt="Create Product JSON request body">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-42 · Product Payload</strong>
+                        <span>
+                            The new product includes category, SKU, name, price,
+                            currency, inventory quantity, and tag IDs.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request</div>
+                <pre th:inline="none"><code>POST {{baseUrl}}/api/v1/products
+
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "categoryId": 5,
+  "sku": "AUD-EARBUD-01",
+  "name": "AeroSound True Wireless Earbuds",
+  "price": 79.99,
+  "currencyCode": "USD",
+  "stockQuantity": 150,
+  "tagIds": [2]
+}</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- LIST ALL CUSTOMERS                                        -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">09 · Screenshots 43–44 — List All Customers</span>
+
+            <h2 class="mt-2 fw-bold">
+                ADMIN scope can access data across customers rather than only <code>/me</code>.
+            </h2>
+
+            <div class="image-grid two-col mt-4">
+
+                <article>
+                    <a th:href="@{/images/postman/pman-43.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-43.png}"
+                             alt="List All Customers request and response">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-43 · Enterprise-wide Read</strong>
+                        <span>
+                            The response returns customer records rather than only
+                            the current authenticated customer's profile.
+                        </span>
+                    </div>
+                </article>
+
+                <article>
+                    <a th:href="@{/images/postman/pman-44.png}" target="_blank">
+                        <img th:src="@{/images/postman/pman-44.png}"
+                             alt="List All Customers request using adminToken">
+                    </a>
+                    <div class="image-caption">
+                        <strong>pman-44 · ADMIN Authorization</strong>
+                        <span>
+                            The request uses <code>Authorization: Bearer {{adminToken}}</code>.
+                        </span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request</div>
+                <pre th:inline="none"><code>GET {{baseUrl}}/api/v1/customers
+
+Authorization: Bearer {{adminToken}}</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CREATE SHIPMENT                                           -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">10 · Screenshot 45 — Create Shipment</span>
+
+            <h2 class="mt-2 fw-bold">
+                Fulfillment creation demonstrates an ADMIN-protected command API.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-45.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-45.png}"
+                         alt="Create Shipment request with adminToken and 201 Created response">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                The request uses the ADMIN token and creates a shipment for order 2.
+                The server responds with <code>201 Created</code>, which is the appropriate
+                success status for creation of a new resource.
+            </p>
+
+            <div class="response-summary mt-4">
+                <article>
+                    <span>REQUEST</span>
+                    <strong>POST /orders/2/shipments</strong>
+                </article>
+                <article>
+                    <span>IDENTITY</span>
+                    <strong>adminToken</strong>
+                </article>
+                <article>
+                    <span>RESULT</span>
+                    <strong>201 Created</strong>
+                </article>
+                <article>
+                    <span>DOMAIN</span>
+                    <strong>Fulfillment</strong>
+                </article>
+            </div>
+
+            <div class="important-note mt-4">
+                The returned object shows the carrier, tracking number, and initial
+                shipment status. Authorization decides whether the caller may create the
+                shipment; the business service then creates the fulfillment record.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- IAM + BUSINESS RULES                                       -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">11 · Security + Domain Policy Matrix</span>
+
+            <h2 class="mt-2 fw-bold">
+                HTTP results tell you which layer accepted or rejected the operation.
+            </h2>
+
+            <div class="policy-table-wrap mt-4">
+                <table class="table policy-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Identity</th>
+                        <th>Security</th>
+                        <th>Business Rule</th>
+                        <th>Result</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>Read own cart</td>
+                        <td>CUSTOMER</td>
+                        <td>Allowed</td>
+                        <td>Valid read</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>Add item to checked-out cart</td>
+                        <td>CUSTOMER</td>
+                        <td>Allowed</td>
+                        <td>Rejected</td>
+                        <td><span class="status-conflict">409</span></td>
+                    </tr>
+                    <tr>
+                        <td>Checkout</td>
+                        <td>CUSTOMER</td>
+                        <td>Allowed</td>
+                        <td>Completed</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>Read own orders</td>
+                        <td>CUSTOMER</td>
+                        <td>Allowed</td>
+                        <td>Valid read</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>List all customers</td>
+                        <td>ADMIN</td>
+                        <td>Allowed</td>
+                        <td>Valid admin read</td>
+                        <td><span class="status-good">200</span></td>
+                    </tr>
+                    <tr>
+                        <td>Create shipment</td>
+                        <td>ADMIN</td>
+                        <td>Allowed</td>
+                        <td>Resource created</td>
+                        <td><span class="status-created">201</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIDEO SEQUENCE                                             -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5">
+
+            <span class="section-kicker">12 · Recommended Video Sequence</span>
+
+            <h2 class="mt-2 fw-bold">
+                Teach the flow from customer self-service to administrative control.
+            </h2>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><p>Begin with Who Am I and explain the difference between Postman's Authorization helper and a manual Authorization header.</p></article>
+                <article><span>2</span><p>Show My Cart and point out that <code>userToken</code> represents the CUSTOMER identity.</p></article>
+                <article><span>3</span><p>Attempt Add Cart Item and use the 409 response to explain business-state enforcement.</p></article>
+                <article><span>4</span><p>Show Checkout and explain idempotency and transaction completion.</p></article>
+                <article><span>5</span><p>Show My Orders to reinforce “own-resource” access.</p></article>
+                <article><span>6</span><p>Switch explicitly from <code>userToken</code> to <code>adminToken</code>.</p></article>
+                <article><span>7</span><p>Create a product and explain ADMIN-only catalog mutation.</p></article>
+                <article><span>8</span><p>List all customers and contrast that with <code>/customers/me</code>.</p></article>
+                <article><span>9</span><p>Create a shipment and explain the meaning of <code>201 Created</code>.</p></article>
+                <article><span>10</span><p>Close by separating authentication, authorization, and business-domain policy.</p></article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAKEAWAY                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="walk-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+
+                <span class="section-kicker">Episode 10C Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    Keycloak establishes trusted identity; Spring Security enforces role policy; the application enforces business rules.
+                </h2>
+
+                <p class="mb-0">
+                    These screenshots demonstrate the full enterprise pattern. A CUSTOMER
+                    token permits self-service APIs. An ADMIN token permits broader catalog
+                    and fulfillment operations. Yet even an authenticated, authorized call
+                    can still fail with a business conflict such as a checked-out cart.
+                    That separation of responsibilities is fundamental to secure enterprise
+                    API architecture.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Roles & GrantedAuthorities | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-07-roles-authorities.css}">
+</head>
+
+<body class="episode07-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="e07-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="page-badge">EPISODE 07 · ROLES &amp; GRANTEDAUTHORITIES</span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        From Keycloak Roles to Spring Security Authorities
+                    </h1>
+
+                    <p class="lead mt-3">
+                        A JWT can be valid and still not be authorized to perform a business action.
+                        This episode explains how Keycloak role claims such as
+                        <code>realm_access.roles</code> become Spring Security
+                        <code>GrantedAuthority</code> objects such as
+                        <code>ROLE_CUSTOMER</code> and <code>ROLE_ADMIN</code>.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">realm_access.roles</span>
+                        <span class="tech-chip">resource_access</span>
+                        <span class="tech-chip">GrantedAuthority</span>
+                        <span class="tech-chip">ROLE_ADMIN</span>
+                        <span class="tech-chip">hasRole()</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="hero-label">ROLE TRANSLATION</span>
+                        <div class="hero-flow mt-3">
+                            <div>Keycloak JWT</div>
+                            <span>↓</span>
+                            <div>realm_access.roles</div>
+                            <span>↓</span>
+                            <div>KeycloakRealmRoleConverter</div>
+                            <span>↓</span>
+                            <div>ROLE_CUSTOMER / ROLE_ADMIN</div>
+                            <span>↓</span>
+                            <div>Spring Authorization</div>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+
+            <span class="section-kicker">01 · The Core Idea</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak stores roles in JWT claims; Spring Security authorizes using GrantedAuthorities.
+            </h2>
+
+            <p class="section-intro">
+                These are two different security vocabularies. Keycloak issues the access token
+                and places role information into claims. Spring Security receives the JWT,
+                authenticates it, and then expects authorities attached to the authenticated
+                principal. The converter is the bridge between the two.
+            </p>
+
+            <div class="translation-grid mt-4">
+                <article>
+                    <span>KEYCLOAK</span>
+                    <strong>CUSTOMER</strong>
+                    <p>Realm or client role inside the JWT.</p>
+                </article>
+
+                <div class="flow-arrow">→</div>
+
+                <article class="converter-box">
+                    <span>CONVERTER</span>
+                    <strong>Prefix with ROLE_</strong>
+                    <p>Creates <code>SimpleGrantedAuthority</code>.</p>
+                </article>
+
+                <div class="flow-arrow">→</div>
+
+                <article>
+                    <span>SPRING SECURITY</span>
+                    <strong>ROLE_CUSTOMER</strong>
+                    <p>Authority used by <code>hasRole("CUSTOMER")</code>.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">02 · Where Keycloak Roles Appear</span>
+
+            <h2 class="mt-2 fw-bold">
+                Realm roles and client roles live in different JWT claim structures.
+            </h2>
+
+            <div class="role-claim-grid mt-4">
+
+                <article class="claim-card">
+                    <span>REALM ROLES</span>
+                    <h3><code>realm_access.roles</code></h3>
+                    <p>
+                        Realm roles are defined at the realm level and can be assigned
+                        directly to users, groups, or service accounts.
+                    </p>
+                    <pre th:inline="none"><code>"realm_access": {
+  "roles": [
+    "CUSTOMER",
+    "ADMIN"
+  ]
+}</code></pre>
+                </article>
+
+                <article class="claim-card">
+                    <span>CLIENT ROLES</span>
+                    <h3><code>resource_access.&lt;client&gt;.roles</code></h3>
+                    <p>
+                        Client roles are scoped to a particular client and appear beneath
+                        the corresponding client ID in <code>resource_access</code>.
+                    </p>
+                    <pre th:inline="none"><code>"resource_access": {
+  "keycloak-ecommerce-api": {
+    "roles": [
+      "CATALOG_READ"
+    ]
+  }
+}</code></pre>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">03 · Example JWT</span>
+
+            <h2 class="mt-2 fw-bold">
+                The converter reads role claims from the access token.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Illustrative JWT payload</div>
+                <pre th:inline="none"><code>{
+  &quot;sub&quot;: &quot;alice-keycloak-subject&quot;,
+  &quot;preferred_username&quot;: &quot;alice.nguyen&quot;,
+
+  &quot;realm_access&quot;: {
+    &quot;roles&quot;: [
+      &quot;CUSTOMER&quot;,
+      &quot;offline_access&quot;
+    ]
+  },
+
+  &quot;resource_access&quot;: {
+    &quot;keycloak-ecommerce-api&quot;: {
+      &quot;roles&quot;: [
+        &quot;CATALOG_READ&quot;
+      ]
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                The token shown here is illustrative. Your actual token content depends on
+                Keycloak client scopes, protocol mappers, assigned roles, and the client
+                for which the token was issued.
+            </div>
+
+        </section>
+
+<!--        <section class="episode-section mt-5">-->
+
+<!--            <span class="section-kicker">04 · Architecture Diagram</span>-->
+
+<!--            <h2 class="mt-2 fw-bold">-->
+<!--                Role claims become authorities before authorization rules execute.-->
+<!--            </h2>-->
+
+<!--            <div class="architecture-placeholder mt-4">-->
+<!--                <div class="placeholder-icon">＋</div>-->
+
+<!--                <h3>Keycloak Roles → Spring Authorities Architecture Placeholder</h3>-->
+
+<!--                <p class="placeholder-flow">-->
+<!--                    Keycloak-->
+<!--                    <strong>→</strong>-->
+<!--                    Signed JWT-->
+<!--                    <strong>→</strong>-->
+<!--                    JWT Validation-->
+<!--                    <strong>→</strong>-->
+<!--                    realm_access / resource_access-->
+<!--                    <strong>→</strong>-->
+<!--                    KeycloakRealmRoleConverter-->
+<!--                    <strong>→</strong>-->
+<!--                    ROLE_*-->
+<!--                    <strong>→</strong>-->
+<!--                    SecurityContext-->
+<!--                    <strong>→</strong>-->
+<!--                    AuthorizationFilter / @PreAuthorize-->
+<!--                </p>-->
+
+<!--                <small>-->
+<!--                    Suggested visual: show the JWT on the left, converter in the middle,-->
+<!--                    and Spring Security authorization decisions on the right.-->
+<!--                </small>-->
+<!--            </div>-->
+
+<!--        </section>-->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">04 · Architecture Diagram</span>
+
+            <h2 class="mt-2 fw-bold">
+                Role claims become authorities before authorization rules execute.
+            </h2>
+
+            <p class="section-intro">
+                This architecture shows how roles issued by Keycloak inside a signed JWT
+                are validated, extracted, converted into Spring Security
+                <code>GrantedAuthority</code> objects, and then used by request-level
+                and method-level authorization rules.
+            </p>
+
+            <div class="architecture-diagram-card mt-4">
+
+                <a th:href="@{/images/keycloak-role-spring-security-auth.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/keycloak-role-spring-security-auth.png}"
+                         class="img-fluid architecture-diagram-image"
+                         alt="Architecture showing Keycloak roles inside a signed JWT being validated and converted by KeycloakRealmRoleConverter into Spring Security GrantedAuthorities before authorization rules execute">
+
+                </a>
+
+                <div class="architecture-diagram-caption">
+
+                    <h3 class="fw-bold">
+                        Keycloak roles become Spring Security authorities
+                    </h3>
+
+                    <p class="mb-2">
+                        Keycloak issues a signed access token containing role information
+                        inside claims such as <code>realm_access.roles</code> and
+                        <code>resource_access.&lt;client-id&gt;.roles</code>.
+                        Spring Security first validates the JWT before any role-based
+                        access decision is made.
+                    </p>
+
+                    <p class="mb-2">
+                        After successful JWT validation, the custom
+                        <code>KeycloakRealmRoleConverter</code> extracts the Keycloak
+                        roles and converts them into Spring Security authorities.
+                        For example:
+                        <code>CUSTOMER → ROLE_CUSTOMER</code>,
+                        <code>ADMIN → ROLE_ADMIN</code>, and
+                        <code>CATALOG_READ → ROLE_CATALOG_READ</code>.
+                    </p>
+
+                    <p class="mb-2">
+                        These authorities become part of the authenticated principal
+                        stored in the <code>SecurityContext</code>. Spring Security can
+                        then evaluate authorization expressions such as
+                        <code>hasRole("ADMIN")</code>,
+                        <code>hasAnyRole("CUSTOMER", "ADMIN")</code>, and
+                        <code>@PreAuthorize</code>.
+                    </p>
+
+                    <p class="mb-0">
+                        Only after both authentication and authorization succeed does
+                        the request continue into the protected application layer,
+                        such as the Controller and Service.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">05 · The Custom Role Converter</span>
+
+            <h2 class="mt-2 fw-bold">
+                Your converter reads Keycloak roles and creates Spring Security authorities.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">KeycloakRealmRoleConverter.java</div>
+                <pre th:inline="none"><code>package com.keycloak.ecommerce.config;
+
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Extracts Keycloak realm roles from the &quot;realm_access.roles&quot; claim
+ * and optionally resource/client roles from
+ * &quot;resource_access.{client}.roles&quot;.
+ */
+public class KeycloakRealmRoleConverter
+        implements Converter&lt;Jwt, Collection&lt;GrantedAuthority&gt;&gt; {
+
+    private static final String CLIENT_ID = &quot;keycloak-ecommerce-api&quot;;
+
+    @Override
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public Collection&lt;GrantedAuthority&gt; convert(Jwt jwt) {
+
+        Set&lt;GrantedAuthority&gt; authorities = new java.util.HashSet&lt;&gt;();
+
+        Map&lt;String, Object&gt; realmAccess = jwt.getClaim(&quot;realm_access&quot;);
+
+        if (realmAccess != null
+                &amp;&amp; realmAccess.get(&quot;roles&quot;) instanceof List&lt;?&gt; roles) {
+
+            roles.forEach(role -&gt;
+                authorities.add(
+                    new SimpleGrantedAuthority(&quot;ROLE_&quot; + role)
+                )
+            );
+        }
+
+        Map&lt;String, Object&gt; resourceAccess =
+                jwt.getClaim(&quot;resource_access&quot;);
+
+        if (resourceAccess != null
+                &amp;&amp; resourceAccess.get(CLIENT_ID)
+                   instanceof Map&lt;?, ?&gt; clientAccess) {
+
+            Object clientRoles = clientAccess.get(&quot;roles&quot;);
+
+            if (clientRoles instanceof List&lt;?&gt; roles) {
+                roles.forEach(role -&gt;
+                    authorities.add(
+                        new SimpleGrantedAuthority(&quot;ROLE_&quot; + role)
+                    )
+                );
+            }
+        }
+
+        return authorities;
+    }
+}</code></pre>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">06 · What the Converter Does</span>
+
+            <h2 class="mt-2 fw-bold">
+                The implementation performs two role-extraction passes.
+            </h2>
+
+            <div class="step-list mt-4">
+                <article>
+                    <span>1</span>
+                    <p>Read the <code>realm_access</code> claim from the JWT.</p>
+                </article>
+                <article>
+                    <span>2</span>
+                    <p>Read the nested <code>roles</code> array from <code>realm_access</code>.</p>
+                </article>
+                <article>
+                    <span>3</span>
+                    <p>For every realm role, create <code>ROLE_&lt;role&gt;</code>.</p>
+                </article>
+                <article>
+                    <span>4</span>
+                    <p>Read <code>resource_access</code> from the JWT.</p>
+                </article>
+                <article>
+                    <span>5</span>
+                    <p>Look specifically for the client ID <code>keycloak-ecommerce-api</code>.</p>
+                </article>
+                <article>
+                    <span>6</span>
+                    <p>Convert any client roles found there into the same <code>ROLE_*</code> authority model.</p>
+                </article>
+                <article>
+                    <span>7</span>
+                    <p>Store authorities in a <code>HashSet</code>, naturally removing duplicates.</p>
+                </article>
+                <article>
+                    <span>8</span>
+                    <p>Return the resulting authority collection to Spring Security.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">07 · Connecting the Converter to Spring Security</span>
+
+            <h2 class="mt-2 fw-bold">
+                JwtAuthenticationConverter delegates authority extraction to your custom converter.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">SecurityConfig.java</div>
+                <pre th:inline="none"><code>@Bean
+public JwtAuthenticationConverter jwtAuthenticationConverter() {
+
+    JwtAuthenticationConverter converter =
+            new JwtAuthenticationConverter();
+
+    converter.setJwtGrantedAuthoritiesConverter(
+            new KeycloakRealmRoleConverter()
+    );
+
+    return converter;
+}</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                After JWT signature and claim validation succeeds,
+                <code>JwtAuthenticationConverter</code> creates the authenticated
+                Spring Security principal. Your custom converter supplies the
+                authorities that become attached to that authentication object.
+            </p>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">08 · hasRole() vs hasAuthority()</span>
+
+            <h2 class="mt-2 fw-bold">
+                The <code>ROLE_</code> prefix explains why these methods look different.
+            </h2>
+
+            <div class="comparison-grid mt-4">
+
+                <article>
+                    <span>hasRole("ADMIN")</span>
+                    <strong>Spring checks for <code>ROLE_ADMIN</code></strong>
+                    <p>
+                        <code>hasRole</code> automatically applies Spring Security's
+                        conventional <code>ROLE_</code> prefix.
+                    </p>
+                </article>
+
+                <article>
+                    <span>hasAuthority("ROLE_ADMIN")</span>
+                    <strong>Spring checks the exact string</strong>
+                    <p>
+                        <code>hasAuthority</code> does not add a prefix. The authority
+                        must match exactly.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="important-note mt-4">
+                Because your converter creates <code>ROLE_ADMIN</code> and
+                <code>ROLE_CUSTOMER</code>, your current use of
+                <code>hasRole("ADMIN")</code> and
+                <code>hasAnyRole("CUSTOMER", "ADMIN")</code> is consistent.
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">09 · How the Authorities Drive Endpoint Policy</span>
+
+            <h2 class="mt-2 fw-bold">
+                The same authorities are consumed by request-level and method-level authorization.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">SecurityFilterChain authorization examples</div>
+                <pre th:inline="none"><code>.requestMatchers(
+        HttpMethod.POST,
+        &quot;/api/v1/products/**&quot;,
+        &quot;/api/v1/categories/**&quot;,
+        &quot;/api/v1/tags/**&quot;
+).hasRole(&quot;ADMIN&quot;)
+
+.requestMatchers(&quot;/api/v1/**&quot;)
+.hasAnyRole(&quot;CUSTOMER&quot;, &quot;ADMIN&quot;)</code></pre>
+            </div>
+
+            <div class="policy-grid mt-4">
+
+                <article>
+                    <span>PUBLIC</span>
+                    <strong>GET catalog endpoints</strong>
+                    <p>No authenticated role is required.</p>
+                </article>
+
+                <article>
+                    <span>ADMIN</span>
+                    <strong>POST / PUT / DELETE catalog</strong>
+                    <p>Caller must possess <code>ROLE_ADMIN</code>.</p>
+                </article>
+
+                <article>
+                    <span>CUSTOMER OR ADMIN</span>
+                    <strong>Customer/cart/order APIs</strong>
+                    <p>Caller must possess either <code>ROLE_CUSTOMER</code> or <code>ROLE_ADMIN</code>.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">10 · Authentication vs Authorization</span>
+
+            <h2 class="mt-2 fw-bold">
+                A valid JWT proves identity; authorities determine what that identity may do.
+            </h2>
+
+            <div class="authz-grid mt-4">
+
+                <article class="authn-card">
+                    <span>AUTHENTICATION</span>
+                    <strong>Can Spring trust this token?</strong>
+                    <p>
+                        Signature, issuer, expiration and other JWT checks establish
+                        an authenticated principal.
+                    </p>
+                </article>
+
+                <article class="authz-card">
+                    <span>AUTHORIZATION</span>
+                    <strong>Does the principal have the required authority?</strong>
+                    <p>
+                        Endpoint rules and method-security expressions compare
+                        required roles with the principal's GrantedAuthorities.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">11 · 401 vs 403 in This Context</span>
+
+            <h2 class="mt-2 fw-bold">
+                Role conversion primarily matters after successful authentication.
+            </h2>
+
+            <div class="status-grid mt-4">
+                <article>
+                    <span>401</span>
+                    <strong>Authentication failed</strong>
+                    <p>Missing, malformed, expired, invalid, or otherwise untrusted Bearer token.</p>
+                </article>
+
+                <article>
+                    <span>403</span>
+                    <strong>Authenticated, but authority is insufficient</strong>
+                    <p>For example, a CUSTOMER token calling an ADMIN-only product mutation.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">12 · Practical Debugging</span>
+
+            <h2 class="mt-2 fw-bold">
+                When authorization fails, inspect the token and the converted authorities separately.
+            </h2>
+
+            <div class="debug-grid mt-4">
+
+                <article>
+                    <strong>1. Decode the JWT payload</strong>
+                    <p>Confirm <code>realm_access.roles</code> and <code>resource_access</code> contain what you expect.</p>
+                </article>
+
+                <article>
+                    <strong>2. Confirm the client ID</strong>
+                    <p>The converter looks specifically under <code>resource_access["keycloak-ecommerce-api"]</code>.</p>
+                </article>
+
+                <article>
+                    <strong>3. Confirm prefixing</strong>
+                    <p>Check whether the resulting authority is <code>ROLE_ADMIN</code>, not merely <code>ADMIN</code>.</p>
+                </article>
+
+                <article>
+                    <strong>4. Confirm the policy expression</strong>
+                    <p><code>hasRole("ADMIN")</code> and <code>hasAuthority("ROLE_ADMIN")</code> are equivalent only because of the prefix convention.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">13 · Design Guidance</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keep identity roles coarse enough to remain understandable.
+            </h2>
+
+            <div class="guidance-grid mt-4">
+
+                <article>
+                    <span>GOOD</span>
+                    <strong>ADMIN, CUSTOMER, MANAGER</strong>
+                    <p>Stable business personas that map naturally to application responsibilities.</p>
+                </article>
+
+                <article>
+                    <span>USE CAREFULLY</span>
+                    <strong>Hundreds of ultra-specific roles</strong>
+                    <p>Very granular role models can become difficult to govern, audit, and reason about.</p>
+                </article>
+
+                <article>
+                    <span>IMPORTANT</span>
+                    <strong>Roles do not replace business rules</strong>
+                    <p>
+                        Being authorized to call an endpoint does not necessarily mean every requested
+                        state transition is valid. Domain rules still belong in the application layer.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+                <span class="section-kicker">Episode 07 Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    Keycloak decides which roles are present in the token; Spring Security converts those claims into authorities and uses them to enforce authorization policy.
+                </h2>
+
+                <p class="mb-0">
+                    In this application, the bridge is
+                    <code>KeycloakRealmRoleConverter</code>. It converts both realm roles
+                    and selected client roles into Spring's <code>ROLE_*</code> authority model,
+                    which then powers <code>hasRole</code>, <code>hasAnyRole</code>,
+                    request authorization, and method-security expressions.
+                </p>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

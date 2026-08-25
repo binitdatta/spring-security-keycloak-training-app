@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Business, Application, Data and Technology Architecture
+        | Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Shared application theme -->
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+
+    <!-- Page-specific styles -->
+    <link rel="stylesheet"
+          th:href="@{/css/enterprise-architecture-badt.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="eabadt-hero">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-8">
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    <span class="module-number">
+                        EA 03
+                    </span>
+
+                    <span class="eabadt-eyebrow">
+                        Four Connected Enterprise Architecture Domains
+                    </span>
+
+                </div>
+
+                <h1 class="display-4 fw-bold mt-3">
+                    Business, Application, Data and Technology
+                    Architecture Must Evolve Together
+                </h1>
+
+                <p class="lead mt-4 mb-0">
+                    Enterprise Architecture separates the organization
+                    into understandable views, but those views cannot be
+                    designed independently.
+
+                    Business capabilities create demand. Applications
+                    automate and support those capabilities. Data provides
+                    information and intelligence. Technology supplies the
+                    platforms, networks, runtime environments and
+                    operational foundations.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <aside class="eabadt-hero-card">
+
+                    <span class="eabadt-card-label">
+                        Core Mental Model
+                    </span>
+
+                    <h2>
+                        Four domains.
+                        One enterprise system.
+                    </h2>
+
+                    <div class="eabadt-hero-stack">
+
+                        <div class="eabadt-stack-business">
+                            Business Architecture
+                        </div>
+
+                        <div class="eabadt-stack-application">
+                            Application Architecture
+                        </div>
+
+                        <div class="eabadt-stack-data">
+                            Data Architecture
+                        </div>
+
+                        <div class="eabadt-stack-technology">
+                            Technology Architecture
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- SESSION ROADMAP                                               -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eabadt-roadmap-title">
+
+        <span class="section-kicker">
+            YouTube Session Roadmap
+        </span>
+
+        <h2 id="eabadt-roadmap-title"
+            class="fw-bold mt-2">
+            A structured walkthrough of the four architecture domains
+        </h2>
+
+        <div class="eabadt-session-roadmap mt-4">
+
+            <a href="#domain-overview"
+               class="eabadt-roadmap-step">
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Understand the Domains
+                </strong>
+
+                <small>
+                    Purpose and responsibilities
+                </small>
+
+            </a>
+
+            <div class="eabadt-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#business-architecture"
+               class="eabadt-roadmap-step">
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Start with Business
+                </strong>
+
+                <small>
+                    Strategy and capabilities
+                </small>
+
+            </a>
+
+            <div class="eabadt-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#application-architecture"
+               class="eabadt-roadmap-step">
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Map Applications
+                </strong>
+
+                <small>
+                    Systems and service boundaries
+                </small>
+
+            </a>
+
+            <div class="eabadt-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#data-architecture"
+               class="eabadt-roadmap-step">
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Govern Information
+                </strong>
+
+                <small>
+                    Ownership, flow and quality
+                </small>
+
+            </a>
+
+            <div class="eabadt-roadmap-arrow">
+                →
+            </div>
+
+            <a href="#technology-architecture"
+               class="eabadt-roadmap-step">
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Build the Foundation
+                </strong>
+
+                <small>
+                    Cloud, network and runtime
+                </small>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- DOMAIN OVERVIEW                                               -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="domain-overview"
+             aria-labelledby="domain-overview-title">
+
+        <span class="section-kicker">
+            Architecture Domain Overview
+        </span>
+
+        <h2 id="domain-overview-title"
+            class="fw-bold mt-2">
+            Each domain answers a different enterprise question
+        </h2>
+
+        <div class="eabadt-domain-question-grid mt-4">
+
+            <article class="eabadt-domain-question
+                            eabadt-business-question">
+
+                <span class="eabadt-domain-code">
+                    B
+                </span>
+
+                <div>
+
+                    <span class="eabadt-domain-type">
+                        Business Architecture
+                    </span>
+
+                    <h3>
+                        What must the organization be capable of doing?
+                    </h3>
+
+                    <p>
+                        Defines strategy, outcomes, value streams,
+                        capabilities, processes, organization and
+                        operating models.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="eabadt-domain-question
+                            eabadt-application-question">
+
+                <span class="eabadt-domain-code">
+                    A
+                </span>
+
+                <div>
+
+                    <span class="eabadt-domain-type">
+                        Application Architecture
+                    </span>
+
+                    <h3>
+                        Which systems support those capabilities?
+                    </h3>
+
+                    <p>
+                        Defines applications, services, APIs, platforms,
+                        responsibilities, dependencies and lifecycle.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="eabadt-domain-question
+                            eabadt-data-question">
+
+                <span class="eabadt-domain-code">
+                    D
+                </span>
+
+                <div>
+
+                    <span class="eabadt-domain-type">
+                        Data Architecture
+                    </span>
+
+                    <h3>
+                        Which information does the enterprise require?
+                    </h3>
+
+                    <p>
+                        Defines ownership, meaning, quality,
+                        classification, lineage, movement and retention.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="eabadt-domain-question
+                            eabadt-technology-question">
+
+                <span class="eabadt-domain-code">
+                    T
+                </span>
+
+                <div>
+
+                    <span class="eabadt-domain-type">
+                        Technology Architecture
+                    </span>
+
+                    <h3>
+                        Which technical foundation runs the enterprise?
+                    </h3>
+
+                    <p>
+                        Defines cloud, compute, storage, network,
+                        runtime, database, security and operations.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- HORIZONTAL LAYER MODEL                                        -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="layer-model-title">
+
+        <span class="section-kicker">
+            Horizontal Architecture Model
+        </span>
+
+        <h2 id="layer-model-title"
+            class="fw-bold mt-2">
+            Strategy flows downward while operational evidence flows
+            upward
+        </h2>
+
+        <div class="eabadt-layer-model mt-4">
+
+            <article class="eabadt-layer eabadt-business-layer">
+
+                <div class="eabadt-layer-heading">
+
+                    <span>
+                        1
+                    </span>
+
+                    <strong>
+                        Business Architecture
+                    </strong>
+
+                </div>
+
+                <div class="eabadt-layer-items">
+
+                    <span>
+                        Strategy
+                    </span>
+
+                    <span>
+                        Capabilities
+                    </span>
+
+                    <span>
+                        Value Streams
+                    </span>
+
+                    <span>
+                        Processes
+                    </span>
+
+                    <span>
+                        Organization
+                    </span>
+
+                    <span>
+                        Outcomes
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eabadt-layer-relationship">
+
+                <span>
+                    Business demand and operating requirements
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eabadt-layer eabadt-application-layer">
+
+                <div class="eabadt-layer-heading">
+
+                    <span>
+                        2
+                    </span>
+
+                    <strong>
+                        Application Architecture
+                    </strong>
+
+                </div>
+
+                <div class="eabadt-layer-items">
+
+                    <span>
+                        SaaS Platforms
+                    </span>
+
+                    <span>
+                        Custom Applications
+                    </span>
+
+                    <span>
+                        APIs
+                    </span>
+
+                    <span>
+                        Microservices
+                    </span>
+
+                    <span>
+                        Integration
+                    </span>
+
+                    <span>
+                        Workflows
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eabadt-layer-relationship">
+
+                <span>
+                    Information creation, consumption and movement
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eabadt-layer eabadt-data-layer">
+
+                <div class="eabadt-layer-heading">
+
+                    <span>
+                        3
+                    </span>
+
+                    <strong>
+                        Data Architecture
+                    </strong>
+
+                </div>
+
+                <div class="eabadt-layer-items">
+
+                    <span>
+                        Master Data
+                    </span>
+
+                    <span>
+                        Transactions
+                    </span>
+
+                    <span>
+                        Analytics
+                    </span>
+
+                    <span>
+                        Metadata
+                    </span>
+
+                    <span>
+                        Lineage
+                    </span>
+
+                    <span>
+                        Governance
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eabadt-layer-relationship">
+
+                <span>
+                    Runtime, persistence, connectivity and operations
+                </span>
+
+                <b>
+                    ↓
+                </b>
+
+            </div>
+
+            <article class="eabadt-layer eabadt-technology-layer">
+
+                <div class="eabadt-layer-heading">
+
+                    <span>
+                        4
+                    </span>
+
+                    <strong>
+                        Technology Architecture
+                    </strong>
+
+                </div>
+
+                <div class="eabadt-layer-items">
+
+                    <span>
+                        Cloud
+                    </span>
+
+                    <span>
+                        Compute
+                    </span>
+
+                    <span>
+                        Containers
+                    </span>
+
+                    <span>
+                        Networks
+                    </span>
+
+                    <span>
+                        Databases
+                    </span>
+
+                    <span>
+                        Observability
+                    </span>
+
+                </div>
+
+            </article>
+
+            <div class="eabadt-cross-cutting">
+
+                <div>
+
+                    <span>
+                        Security and Identity
+                    </span>
+
+                    <span>
+                        Integration and APIs
+                    </span>
+
+                    <span>
+                        Governance and Standards
+                    </span>
+
+                    <span>
+                        Resilience and Operations
+                    </span>
+
+                    <span>
+                        Cost and Vendor Management
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+
+            <strong>
+                Teaching takeaway:
+            </strong>
+
+            These layers are separated for clarity, not isolation.
+
+            A change in business strategy can affect application
+            capabilities, data models, cloud capacity, security controls,
+            operational ownership and enterprise cost.
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- IMAGE PLACEHOLDER                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eabadt-main-image-title">
+
+        <div class="eabadt-image-placeholder">
+
+            <div class="eabadt-placeholder-icon">
+                IMAGE
+            </div>
+
+            <div>
+
+                <span class="section-kicker">
+                    Architecture Image Placeholder
+                </span>
+
+                <h2 id="eabadt-main-image-title"
+                    class="h3 fw-bold mt-2">
+                    Business, Application, Data and Technology
+                    Architecture at Work
+                </h2>
+
+                <p>
+                    Suggested image: a horizontal-layer enterprise
+                    architecture showing business strategy and
+                    capabilities, customer channels, SaaS and custom
+                    applications, APIs and event integration, enterprise
+                    data platforms, cloud infrastructure, security,
+                    governance and operations.
+                </p>
+
+                <code>
+                    Suggested path:
+                    /images/business-application-data-technology.png
+                </code>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- BUSINESS ARCHITECTURE                                         -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="business-architecture"
+             aria-labelledby="business-architecture-title">
+
+        <div class="eabadt-section-heading eabadt-business-heading">
+
+            <span class="eabadt-section-code">
+                B
+            </span>
+
+            <div>
+
+                <span class="section-kicker">
+                    Domain 1
+                </span>
+
+                <h2 id="business-architecture-title"
+                    class="fw-bold mt-2 mb-0">
+                    Business Architecture
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="lead text-secondary mt-3">
+            Business Architecture describes how the enterprise creates
+            value and which capabilities, processes, people, partners and
+            operating structures are needed to achieve strategic
+            outcomes.
+        </p>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-7">
+
+                <article class="eabadt-domain-detail-card h-100">
+
+                    <span class="eabadt-detail-label">
+                        Business Architecture Examines
+                    </span>
+
+                    <div class="eabadt-detail-grid mt-3">
+
+                        <div>
+
+                            <strong>
+                                Strategy
+                            </strong>
+
+                            <span>
+                                Objectives, market position and priorities
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Capabilities
+                            </strong>
+
+                            <span>
+                                What the enterprise must be able to do
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Value Streams
+                            </strong>
+
+                            <span>
+                                How value moves from demand to outcome
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Processes
+                            </strong>
+
+                            <span>
+                                Activities, decisions and handoffs
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Organization
+                            </strong>
+
+                            <span>
+                                Roles, ownership and accountability
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Metrics
+                            </strong>
+
+                            <span>
+                                Evidence that outcomes are being achieved
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <aside class="eabadt-question-card
+                              eabadt-business-question-card h-100">
+
+                    <span class="eabadt-question-label">
+                        Questions for the Architect
+                    </span>
+
+                    <ul>
+
+                        <li>
+                            Which strategic outcome is driving the change?
+                        </li>
+
+                        <li>
+                            Which business capability is weak or missing?
+                        </li>
+
+                        <li>
+                            Who owns the capability and its performance?
+                        </li>
+
+                        <li>
+                            Which processes, partners and users participate?
+                        </li>
+
+                        <li>
+                            Which regulations or policies shape the work?
+                        </li>
+
+                        <li>
+                            How will the organization measure success?
+                        </li>
+
+                    </ul>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+        <div class="eabadt-capability-example mt-4">
+
+            <span class="section-kicker">
+                Example Business Capability Map
+            </span>
+
+            <h3 class="h5 fw-bold mt-2">
+                Retail and Omnichannel Commerce
+            </h3>
+
+            <div class="eabadt-capability-row mt-3">
+
+                <div class="eabadt-capability-category">
+
+                    <span>
+                        Strategic
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Market Planning
+                        </strong>
+
+                        <strong>
+                            Product Strategy
+                        </strong>
+
+                        <strong>
+                            Channel Strategy
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="eabadt-capability-category">
+
+                    <span>
+                        Customer-Facing
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Customer Management
+                        </strong>
+
+                        <strong>
+                            Digital Commerce
+                        </strong>
+
+                        <strong>
+                            Store Commerce
+                        </strong>
+
+                        <strong>
+                            Customer Service
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="eabadt-capability-category">
+
+                    <span>
+                        Operational
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Inventory Management
+                        </strong>
+
+                        <strong>
+                            Order Fulfillment
+                        </strong>
+
+                        <strong>
+                            Distribution
+                        </strong>
+
+                        <strong>
+                            Returns
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="eabadt-capability-category">
+
+                    <span>
+                        Supporting
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Finance
+                        </strong>
+
+                        <strong>
+                            Procurement
+                        </strong>
+
+                        <strong>
+                            Human Resources
+                        </strong>
+
+                        <strong>
+                            Cybersecurity
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- APPLICATION ARCHITECTURE                                      -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="application-architecture"
+             aria-labelledby="application-architecture-title">
+
+        <div class="eabadt-section-heading eabadt-application-heading">
+
+            <span class="eabadt-section-code">
+                A
+            </span>
+
+            <div>
+
+                <span class="section-kicker">
+                    Domain 2
+                </span>
+
+                <h2 id="application-architecture-title"
+                    class="fw-bold mt-2 mb-0">
+                    Application Architecture
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="lead text-secondary mt-3">
+            Application Architecture explains which systems support the
+            business, what responsibility each system owns, how
+            applications interact and how the portfolio should evolve.
+        </p>
+
+        <div class="eabadt-application-landscape mt-4">
+
+            <div class="eabadt-application-channel">
+
+                <span class="eabadt-landscape-label">
+                    USERS AND CHANNELS
+                </span>
+
+                <div>
+
+                    <strong>
+                        Web
+                    </strong>
+
+                    <strong>
+                        Mobile
+                    </strong>
+
+                    <strong>
+                        Store
+                    </strong>
+
+                    <strong>
+                        Partner
+                    </strong>
+
+                    <strong>
+                        Contact Center
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="eabadt-landscape-arrow">
+                ↓
+            </div>
+
+            <div class="eabadt-application-experience">
+
+                <span class="eabadt-landscape-label">
+                    EXPERIENCE AND PROCESS LAYER
+                </span>
+
+                <div>
+
+                    <strong>
+                        Customer Portal
+                    </strong>
+
+                    <strong>
+                        Product Experience
+                    </strong>
+
+                    <strong>
+                        Order Journey
+                    </strong>
+
+                    <strong>
+                        Employee Workspace
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="eabadt-landscape-arrow">
+                ↓
+            </div>
+
+            <div class="eabadt-application-core">
+
+                <span class="eabadt-landscape-label">
+                    CORE APPLICATION CAPABILITIES
+                </span>
+
+                <div>
+
+                    <strong>
+                        CRM
+                    </strong>
+
+                    <strong>
+                        E-Commerce
+                    </strong>
+
+                    <strong>
+                        Order Management
+                    </strong>
+
+                    <strong>
+                        ERP
+                    </strong>
+
+                    <strong>
+                        Supply Chain
+                    </strong>
+
+                    <strong>
+                        Finance
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="eabadt-landscape-arrow">
+                ↓
+            </div>
+
+            <div class="eabadt-application-services">
+
+                <span class="eabadt-landscape-label">
+                    SHARED ENTERPRISE SERVICES
+                </span>
+
+                <div>
+
+                    <strong>
+                        Identity
+                    </strong>
+
+                    <strong>
+                        API Management
+                    </strong>
+
+                    <strong>
+                        Notifications
+                    </strong>
+
+                    <strong>
+                        Documents
+                    </strong>
+
+                    <strong>
+                        Payments
+                    </strong>
+
+                    <strong>
+                        Workflow
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="row g-4 mt-3">
+
+            <div class="col-lg-6">
+
+                <article class="eabadt-application-review-card h-100">
+
+                    <span class="eabadt-review-label">
+                        APPLICATION PORTFOLIO QUESTIONS
+                    </span>
+
+                    <ul>
+
+                        <li>
+                            Which business capability does the system support?
+                        </li>
+
+                        <li>
+                            Who owns the system and its business outcomes?
+                        </li>
+
+                        <li>
+                            Is the application strategic, tolerated or retiring?
+                        </li>
+
+                        <li>
+                            Does another system provide the same capability?
+                        </li>
+
+                        <li>
+                            Which integrations and data sets depend on it?
+                        </li>
+
+                        <li>
+                            What is the cost, risk and technical health?
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eabadt-application-review-card h-100">
+
+                    <span class="eabadt-review-label">
+                        COMMON APPLICATION ARTIFACTS
+                    </span>
+
+                    <ul>
+
+                        <li>
+                            Application portfolio catalog
+                        </li>
+
+                        <li>
+                            Business capability-to-application map
+                        </li>
+
+                        <li>
+                            Application dependency diagram
+                        </li>
+
+                        <li>
+                            API and integration catalog
+                        </li>
+
+                        <li>
+                            System context diagram
+                        </li>
+
+                        <li>
+                            Application lifecycle roadmap
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- DATA ARCHITECTURE                                             -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="data-architecture"
+             aria-labelledby="data-architecture-title">
+
+        <div class="eabadt-section-heading eabadt-data-heading">
+
+            <span class="eabadt-section-code">
+                D
+            </span>
+
+            <div>
+
+                <span class="section-kicker">
+                    Domain 3
+                </span>
+
+                <h2 id="data-architecture-title"
+                    class="fw-bold mt-2 mb-0">
+                    Data Architecture
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="lead text-secondary mt-3">
+            Data Architecture establishes a consistent understanding of
+            enterprise information, who owns it, where it originates, how
+            it moves, how it is protected and how it creates operational
+            and analytical value.
+        </p>
+
+        <div class="eabadt-data-lifecycle mt-4">
+
+            <article>
+
+                <span>
+                    1
+                </span>
+
+                <strong>
+                    Create
+                </strong>
+
+                <small>
+                    Operational systems generate trusted records.
+                </small>
+
+            </article>
+
+            <div class="eabadt-data-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    2
+                </span>
+
+                <strong>
+                    Validate
+                </strong>
+
+                <small>
+                    Quality rules verify completeness and accuracy.
+                </small>
+
+            </article>
+
+            <div class="eabadt-data-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    3
+                </span>
+
+                <strong>
+                    Integrate
+                </strong>
+
+                <small>
+                    APIs, events and pipelines move information.
+                </small>
+
+            </article>
+
+            <div class="eabadt-data-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    4
+                </span>
+
+                <strong>
+                    Store
+                </strong>
+
+                <small>
+                    Databases, lakes and warehouses persist data.
+                </small>
+
+            </article>
+
+            <div class="eabadt-data-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    5
+                </span>
+
+                <strong>
+                    Use
+                </strong>
+
+                <small>
+                    Applications, analytics and AI consume information.
+                </small>
+
+            </article>
+
+            <div class="eabadt-data-arrow">
+                →
+            </div>
+
+            <article>
+
+                <span>
+                    6
+                </span>
+
+                <strong>
+                    Retain or Dispose
+                </strong>
+
+                <small>
+                    Policies control archive and deletion.
+                </small>
+
+            </article>
+
+        </div>
+
+        <div class="row g-4 mt-3">
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eabadt-data-card h-100">
+
+                    <span class="eabadt-data-code">
+                        MD
+                    </span>
+
+                    <h3>
+                        Master Data
+                    </h3>
+
+                    <p>
+                        Shared definitions for customers, products,
+                        suppliers, locations and employees.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eabadt-data-card h-100">
+
+                    <span class="eabadt-data-code">
+                        TX
+                    </span>
+
+                    <h3>
+                        Transaction Data
+                    </h3>
+
+                    <p>
+                        Orders, payments, shipments, claims, events and
+                        business activity.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eabadt-data-card h-100">
+
+                    <span class="eabadt-data-code">
+                        AN
+                    </span>
+
+                    <h3>
+                        Analytical Data
+                    </h3>
+
+                    <p>
+                        Curated history used for reporting, forecasting,
+                        analytics and AI.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+
+                <article class="eabadt-data-card h-100">
+
+                    <span class="eabadt-data-code">
+                        MT
+                    </span>
+
+                    <h3>
+                        Metadata
+                    </h3>
+
+                    <p>
+                        Definitions, lineage, ownership, classification
+                        and technical context.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <div class="eabadt-data-governance-panel mt-4">
+
+            <div>
+
+                <span class="section-kicker">
+                    Data Governance Questions
+                </span>
+
+                <h3 class="h5 fw-bold mt-2">
+                    Trust requires ownership and evidence
+                </h3>
+
+            </div>
+
+            <div class="eabadt-data-governance-grid">
+
+                <span>
+                    Who is the data owner?
+                </span>
+
+                <span>
+                    Which system is authoritative?
+                </span>
+
+                <span>
+                    How is quality measured?
+                </span>
+
+                <span>
+                    Is the data sensitive?
+                </span>
+
+                <span>
+                    Who may access it?
+                </span>
+
+                <span>
+                    How long is it retained?
+                </span>
+
+                <span>
+                    Where does it flow?
+                </span>
+
+                <span>
+                    Can its lineage be proven?
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TECHNOLOGY ARCHITECTURE                                       -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             id="technology-architecture"
+             aria-labelledby="technology-architecture-title">
+
+        <div class="eabadt-section-heading eabadt-technology-heading">
+
+            <span class="eabadt-section-code">
+                T
+            </span>
+
+            <div>
+
+                <span class="section-kicker">
+                    Domain 4
+                </span>
+
+                <h2 id="technology-architecture-title"
+                    class="fw-bold mt-2 mb-0">
+                    Technology Architecture
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="lead text-secondary mt-3">
+            Technology Architecture defines the computing, network,
+            runtime, storage, platform, security and operational
+            foundation on which applications and data services run.
+        </p>
+
+        <div class="eabadt-technology-stack mt-4">
+
+            <article>
+
+                <span class="eabadt-tech-layer-label">
+                    EXPERIENCE DELIVERY
+                </span>
+
+                <div>
+
+                    <strong>
+                        CDN
+                    </strong>
+
+                    <strong>
+                        DNS
+                    </strong>
+
+                    <strong>
+                        WAF
+                    </strong>
+
+                    <strong>
+                        Load Balancing
+                    </strong>
+
+                    <strong>
+                        API Gateway
+                    </strong>
+
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eabadt-tech-layer-label">
+                    APPLICATION RUNTIME
+                </span>
+
+                <div>
+
+                    <strong>
+                        Virtual Machines
+                    </strong>
+
+                    <strong>
+                        Containers
+                    </strong>
+
+                    <strong>
+                        Kubernetes
+                    </strong>
+
+                    <strong>
+                        Serverless
+                    </strong>
+
+                    <strong>
+                        PaaS
+                    </strong>
+
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eabadt-tech-layer-label">
+                    DATA AND MESSAGING
+                </span>
+
+                <div>
+
+                    <strong>
+                        Relational Database
+                    </strong>
+
+                    <strong>
+                        NoSQL
+                    </strong>
+
+                    <strong>
+                        Object Storage
+                    </strong>
+
+                    <strong>
+                        Messaging
+                    </strong>
+
+                    <strong>
+                        Streaming
+                    </strong>
+
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eabadt-tech-layer-label">
+                    NETWORK AND SECURITY
+                </span>
+
+                <div>
+
+                    <strong>
+                        Virtual Networks
+                    </strong>
+
+                    <strong>
+                        Private Endpoints
+                    </strong>
+
+                    <strong>
+                        Firewalls
+                    </strong>
+
+                    <strong>
+                        IAM
+                    </strong>
+
+                    <strong>
+                        PKI and KMS
+                    </strong>
+
+                </div>
+
+            </article>
+
+            <article>
+
+                <span class="eabadt-tech-layer-label">
+                    OPERATIONS AND RESILIENCE
+                </span>
+
+                <div>
+
+                    <strong>
+                        Monitoring
+                    </strong>
+
+                    <strong>
+                        Logging
+                    </strong>
+
+                    <strong>
+                        Tracing
+                    </strong>
+
+                    <strong>
+                        Backup
+                    </strong>
+
+                    <strong>
+                        Disaster Recovery
+                    </strong>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="row g-4 mt-3">
+
+            <div class="col-lg-4">
+
+                <article class="eabadt-tech-concern-card h-100">
+
+                    <span>
+                        AVAILABILITY
+                    </span>
+
+                    <h3>
+                        Can the service remain operational?
+                    </h3>
+
+                    <p>
+                        Multi-zone design, redundancy, health checks,
+                        failover, backup and tested recovery.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <article class="eabadt-tech-concern-card h-100">
+
+                    <span>
+                        SCALABILITY
+                    </span>
+
+                    <h3>
+                        Can capacity grow safely?
+                    </h3>
+
+                    <p>
+                        Horizontal scaling, quotas, partitioning,
+                        load distribution and performance testing.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <article class="eabadt-tech-concern-card h-100">
+
+                    <span>
+                        OPERABILITY
+                    </span>
+
+                    <h3>
+                        Can teams support it in production?
+                    </h3>
+
+                    <p>
+                        Monitoring, logging, ownership, alerts, runbooks,
+                        patching and incident response.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- DOMAIN RELATIONSHIPS                                          -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="domain-relationships-title">
+
+        <span class="section-kicker">
+            Cross-Domain Traceability
+        </span>
+
+        <h2 id="domain-relationships-title"
+            class="fw-bold mt-2">
+            Every important architecture decision should be traceable
+            across the four domains
+        </h2>
+
+        <div class="table-responsive shadow-sm rounded-4 mt-4">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-primary">
+
+                <tr>
+                    <th>Business requirement</th>
+                    <th>Application impact</th>
+                    <th>Data impact</th>
+                    <th>Technology impact</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>
+                        Launch omnichannel order pickup
+                    </td>
+
+                    <td>
+                        E-commerce, store, order management and inventory
+                        systems must coordinate.
+                    </td>
+
+                    <td>
+                        Near-real-time inventory and order status must be
+                        accurate and shared.
+                    </td>
+
+                    <td>
+                        APIs, messaging, mobile connectivity and resilient
+                        cloud runtime are required.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Meet HIPAA privacy requirements
+                    </td>
+
+                    <td>
+                        Applications must enforce authorized workflows and
+                        audit user activity.
+                    </td>
+
+                    <td>
+                        Protected health information must be classified,
+                        encrypted and retained appropriately.
+                    </td>
+
+                    <td>
+                        IAM, encryption, key management, network isolation
+                        and centralized logging are required.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Introduce AI-assisted customer service
+                    </td>
+
+                    <td>
+                        Chat, CRM, workflow and API orchestration services
+                        must integrate.
+                    </td>
+
+                    <td>
+                        Grounding data, conversation data and sensitive
+                        records need controlled use.
+                    </td>
+
+                    <td>
+                        Model access, AI gateway, vector storage,
+                        observability and cost controls are required.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        Support global expansion
+                    </td>
+
+                    <td>
+                        Applications must support regions, currencies,
+                        languages and localized workflows.
+                    </td>
+
+                    <td>
+                        Data-residency, privacy and replication rules may
+                        vary by jurisdiction.
+                    </td>
+
+                    <td>
+                        Multi-region cloud, global DNS, CDN, resilience and
+                        regional security controls are required.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- CURRENT TO TARGET STATE                                       -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eabadt-transformation-title">
+
+        <span class="section-kicker">
+            Architecture Transformation
+        </span>
+
+        <h2 id="eabadt-transformation-title"
+            class="fw-bold mt-2">
+            Current-state weaknesses should drive coordinated
+            target-state change
+        </h2>
+
+        <div class="eabadt-transformation-grid mt-4">
+
+            <article class="eabadt-state-card eabadt-current-state">
+
+                <span class="eabadt-state-label">
+                    CURRENT STATE
+                </span>
+
+                <h3>
+                    Fragmented and difficult to change
+                </h3>
+
+                <ul>
+
+                    <li>
+                        Capabilities are poorly understood.
+                    </li>
+
+                    <li>
+                        Applications overlap and duplicate functions.
+                    </li>
+
+                    <li>
+                        Data ownership and quality are unclear.
+                    </li>
+
+                    <li>
+                        Point-to-point integrations create fragility.
+                    </li>
+
+                    <li>
+                        Infrastructure and security vary by team.
+                    </li>
+
+                </ul>
+
+            </article>
+
+            <div class="eabadt-transformation-arrow">
+
+                <span>
+                    Coordinated Roadmap
+                </span>
+
+                <b>
+                    →
+                </b>
+
+                <small>
+                    Rationalize, standardize, modernize and govern
+                </small>
+
+            </div>
+
+            <article class="eabadt-state-card eabadt-target-state">
+
+                <span class="eabadt-state-label">
+                    TARGET STATE
+                </span>
+
+                <h3>
+                    Modular, governed and adaptable
+                </h3>
+
+                <ul>
+
+                    <li>
+                        Capabilities are mapped to strategic outcomes.
+                    </li>
+
+                    <li>
+                        Applications have clear responsibilities.
+                    </li>
+
+                    <li>
+                        Data has accountable ownership and lineage.
+                    </li>
+
+                    <li>
+                        APIs and events provide reusable integration.
+                    </li>
+
+                    <li>
+                        Technology platforms provide secure guardrails.
+                    </li>
+
+                </ul>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ARCHITECTURE ARTIFACTS                                        -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eabadt-artifacts-title">
+
+        <span class="section-kicker">
+            Architecture Deliverables
+        </span>
+
+        <h2 id="eabadt-artifacts-title"
+            class="fw-bold mt-2">
+            Practical artifacts used across the four domains
+        </h2>
+
+        <div class="eabadt-artifact-grid mt-4">
+
+            <article>
+
+                <span>
+                    BCM
+                </span>
+
+                <h3>
+                    Business Capability Map
+                </h3>
+
+                <p>
+                    Connects strategic outcomes to stable enterprise
+                    capabilities.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    VS
+                </span>
+
+                <h3>
+                    Value Stream Map
+                </h3>
+
+                <p>
+                    Shows how activities and decisions create customer or
+                    business value.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    AP
+                </span>
+
+                <h3>
+                    Application Portfolio
+                </h3>
+
+                <p>
+                    Catalogs systems, ownership, lifecycle, cost, risk and
+                    strategic fit.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    CM
+                </span>
+
+                <h3>
+                    Capability-to-Application Map
+                </h3>
+
+                <p>
+                    Shows which systems support each business capability.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    DM
+                </span>
+
+                <h3>
+                    Enterprise Data Model
+                </h3>
+
+                <p>
+                    Defines important information concepts and
+                    relationships.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    DL
+                </span>
+
+                <h3>
+                    Data Lineage
+                </h3>
+
+                <p>
+                    Traces information from origin through transformation
+                    and consumption.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    TR
+                </span>
+
+                <h3>
+                    Technology Reference Architecture
+                </h3>
+
+                <p>
+                    Defines approved cloud, runtime, networking and
+                    operational patterns.
+                </p>
+
+            </article>
+
+            <article>
+
+                <span>
+                    RM
+                </span>
+
+                <h3>
+                    Integrated Roadmap
+                </h3>
+
+                <p>
+                    Sequences business, application, data and technology
+                    changes.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ANTI-PATTERNS                                                 -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eabadt-antipatterns-title">
+
+        <span class="section-kicker">
+            Common Architecture Anti-Patterns
+        </span>
+
+        <h2 id="eabadt-antipatterns-title"
+            class="fw-bold mt-2">
+            What happens when the four domains are designed separately?
+        </h2>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-lg-6">
+
+                <article class="eabadt-antipattern-card h-100">
+
+                    <span class="eabadt-antipattern-label">
+                        TECHNOLOGY-FIRST THINKING
+                    </span>
+
+                    <h3>
+                        Select the product before understanding the need
+                    </h3>
+
+                    <p>
+                        A team purchases a platform because it is popular,
+                        then searches for a business problem to justify it.
+                    </p>
+
+                    <div>
+                        Result: cost without measurable business value.
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eabadt-antipattern-card h-100">
+
+                    <span class="eabadt-antipattern-label">
+                        APPLICATION SILOS
+                    </span>
+
+                    <h3>
+                        Each department buys its own system
+                    </h3>
+
+                    <p>
+                        Similar capabilities are implemented repeatedly
+                        without portfolio visibility or shared standards.
+                    </p>
+
+                    <div>
+                        Result: duplication, inconsistent controls and
+                        fragmented data.
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eabadt-antipattern-card h-100">
+
+                    <span class="eabadt-antipattern-label">
+                        DATA AS AN AFTERTHOUGHT
+                    </span>
+
+                    <h3>
+                        Applications create unexplained copies of data
+                    </h3>
+
+                    <p>
+                        Data is moved and transformed without ownership,
+                        lineage, classification or quality controls.
+                    </p>
+
+                    <div>
+                        Result: reports disagree and AI cannot be trusted.
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="eabadt-antipattern-card h-100">
+
+                    <span class="eabadt-antipattern-label">
+                        OPERATIONS TOO LATE
+                    </span>
+
+                    <h3>
+                        Production support is considered after deployment
+                    </h3>
+
+                    <p>
+                        Monitoring, recovery, capacity, patching and
+                        ownership are not designed with the solution.
+                    </p>
+
+                    <div>
+                        Result: fragile systems and expensive incidents.
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ACCORDION                                                     -->
+    <!-- ============================================================= -->
+
+    <section class="mt-5"
+             aria-labelledby="eabadt-faq-title">
+
+        <span class="section-kicker">
+            Frequently Asked Questions
+        </span>
+
+        <h2 id="eabadt-faq-title"
+            class="fw-bold mt-2">
+            Business, Application, Data and Technology Architecture
+            questions
+        </h2>
+
+        <div class="accordion shadow-sm rounded-4 overflow-hidden mt-4"
+             id="eabadtAccordion">
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eabadtQuestionOne"
+                            aria-expanded="true"
+                            aria-controls="eabadtQuestionOne">
+
+                        Which architecture domain should be designed first?
+                    </button>
+
+                </h3>
+
+                <div id="eabadtQuestionOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#eabadtAccordion">
+
+                    <div class="accordion-body">
+
+                        Begin with the business outcome and capability.
+
+                        Application, data and technology decisions should
+                        be traceable to the business need. The domains
+                        then evolve iteratively because discoveries in one
+                        domain may change another.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eabadtQuestionTwo"
+                            aria-expanded="false"
+                            aria-controls="eabadtQuestionTwo">
+
+                        Is Application Architecture the same as software
+                        design?
+                    </button>
+
+                </h3>
+
+                <div id="eabadtQuestionTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eabadtAccordion">
+
+                    <div class="accordion-body">
+
+                        No. Software design focuses on the internal
+                        structure of a specific application.
+
+                        Application Architecture examines the broader
+                        portfolio: system responsibilities, capability
+                        coverage, lifecycle, dependencies, integrations,
+                        ownership and strategic fit.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eabadtQuestionThree"
+                            aria-expanded="false"
+                            aria-controls="eabadtQuestionThree">
+
+                        Why is data treated as a separate architecture
+                        domain?
+                    </button>
+
+                </h3>
+
+                <div id="eabadtQuestionThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eabadtAccordion">
+
+                    <div class="accordion-body">
+
+                        Data often outlives individual applications.
+
+                        Treating data separately helps the enterprise
+                        establish ownership, meaning, quality, lineage,
+                        privacy, retention and authorized reuse across
+                        many systems and business processes.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eabadtQuestionFour"
+                            aria-expanded="false"
+                            aria-controls="eabadtQuestionFour">
+
+                        Is cloud architecture only part of Technology
+                        Architecture?
+                    </button>
+
+                </h3>
+
+                <div id="eabadtQuestionFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eabadtAccordion">
+
+                    <div class="accordion-body">
+
+                        Cloud infrastructure belongs primarily to
+                        Technology Architecture, but cloud decisions
+                        affect all four domains.
+
+                        They influence business cost, application design,
+                        data residency, security, operating ownership,
+                        vendor dependency and resilience.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eabadtQuestionFive"
+                            aria-expanded="false"
+                            aria-controls="eabadtQuestionFive">
+
+                        Where do security and integration architecture fit?
+                    </button>
+
+                </h3>
+
+                <div id="eabadtQuestionFive"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eabadtAccordion">
+
+                    <div class="accordion-body">
+
+                        Security and integration are cross-cutting
+                        concerns.
+
+                        Identity, authorization, encryption, APIs,
+                        messaging, logging, resilience and governance
+                        affect business processes, applications, data and
+                        technology platforms.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="accordion-item">
+
+                <h3 class="accordion-header">
+
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#eabadtQuestionSix"
+                            aria-expanded="false"
+                            aria-controls="eabadtQuestionSix">
+
+                        How do these architecture domains apply to
+                        Agentic AI?
+                    </button>
+
+                </h3>
+
+                <div id="eabadtQuestionSix"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#eabadtAccordion">
+
+                    <div class="accordion-body">
+
+                        Business Architecture defines the AI use case and
+                        human accountability.
+
+                        Application Architecture defines agents, APIs,
+                        tools and workflow orchestration.
+
+                        Data Architecture defines grounding data,
+                        classification, quality and authorized access.
+
+                        Technology Architecture defines model access,
+                        compute, vector storage, observability, security
+                        and cost controls.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- FINAL TAKEAWAY                                                -->
+    <!-- ============================================================= -->
+
+    <section class="eabadt-final-takeaway mt-5">
+
+        <span class="section-kicker text-white-50">
+            Final Mental Model
+        </span>
+
+        <h2 class="display-6 fw-bold mt-2">
+            Business creates the purpose. Applications execute the work.
+            Data provides the knowledge. Technology supplies the
+            foundation.
+        </h2>
+
+        <div class="eabadt-final-flow mt-4">
+
+            <div>
+
+                <span>
+                    B
+                </span>
+
+                <strong>
+                    Business
+                </strong>
+
+                <small>
+                    Why and what
+                </small>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    A
+                </span>
+
+                <strong>
+                    Applications
+                </strong>
+
+                <small>
+                    Which systems
+                </small>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    D
+                </span>
+
+                <strong>
+                    Data
+                </strong>
+
+                <small>
+                    Which information
+                </small>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    T
+                </span>
+
+                <strong>
+                    Technology
+                </strong>
+
+                <small>
+                    Which foundation
+                </small>
+
+            </div>
+
+            <b>
+                →
+            </b>
+
+            <div>
+
+                <span>
+                    V
+                </span>
+
+                <strong>
+                    Enterprise Value
+                </strong>
+
+                <small>
+                    Measurable outcomes
+                </small>
+
+            </div>
+
+        </div>
+
+        <p class="lead mt-4 mb-0">
+            Strong Enterprise Architecture maintains traceability from
+            business strategy through applications, data and technology
+            all the way to implementation evidence and operational
+            outcomes.
+        </p>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

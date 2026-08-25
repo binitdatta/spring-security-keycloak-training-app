@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event-Driven Integration | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-event-driven-integration.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="hero-shell"><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8"><div class="eyebrow-row"><span class="ea-index">EA 10</span><span class="hero-pill">EVENT-DRIVEN INTEGRATION</span></div>
+<h1 class="hero-title mt-4">Event-Driven Architecture Decouples Systems — But Requires Strong Contracts and Recovery Design</h1><p class="hero-copy mt-4">Events allow systems to react to business changes asynchronously and at scale. The architectural discipline shifts from request/response availability to delivery semantics, schema governance, ordering, idempotency, replay, failure recovery and observability.</p></div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span><h2 class="mental-title mt-3">Publish facts. Expect duplicates. Design consumers to recover.</h2><div class="mental-stack mt-4"><div class="m1">Business Event</div><span>↓</span><div class="m2">Event Backbone</div><span>↓</span><div class="m3">Independent Consumers</div><span>↓</span><div class="m4">Recovery & Replay</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span><h2 class="section-heading mt-2">A structured walkthrough of event-driven integration</h2><div class="roadmap mt-4"><article><span>1</span><h3>Model the Event</h3><p>Business fact and ownership</p></article><b>→</b><article><span>2</span><h3>Design the Contract</h3><p>Schema and compatibility</p></article><b>→</b><article><span>3</span><h3>Choose the Backbone</h3><p>Topic, queue, stream and retention</p></article><b>→</b><article><span>4</span><h3>Design the Consumer</h3><p>Idempotency, retry and replay</p></article><b>→</b><article><span>5</span><h3>Operate the Flow</h3><p>Lag, failures and tracing</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY EVENT-DRIVEN</span><h2 class="section-heading">Decouple producers and consumers in time</h2></div></div>
+<p class="section-intro mt-4">Event-driven architecture allows systems to publish facts about business state changes without knowing every downstream consumer. It improves decoupling, scalability and extensibility, but introduces delivery, ordering, replay, schema and consistency concerns.</p>
+<div class="grid4 mt-4">
+<article><span>DECOUPLING</span><h3>Producer does not call every consumer</h3><p>New consumers can subscribe without changing the producer.</p></article>
+<article><span>SCALE</span><h3>Buffer demand</h3><p>Queues or logs absorb bursts and let consumers scale independently.</p></article>
+<article><span>EXTENSIBILITY</span><h3>Add reactions over time</h3><p>Analytics, notifications and workflows can subscribe to existing events.</p></article>
+<article><span>RESILIENCE</span><h3>Temporal decoupling</h3><p>Consumers can recover and process later when the broker retains work.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">EVENT VS COMMAND</span><h2 class="section-heading">State the intent correctly</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>EVENT</span><h3>Something happened</h3><p><code>PurchaseOrderCreated</code>, <code>ShipmentDispatched</code>, <code>InvoicePaid</code>. Producers publish facts.</p></article>
+<article><span>COMMAND</span><h3>Do something</h3><p><code>CreateShipment</code>, <code>ReserveInventory</code>, <code>PayInvoice</code>. A target capability is asked to perform work.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">HORIZONTAL EVENT FLOW</span><h2 class="section-heading">Separate producers, broker and consumers</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>PRODUCERS</span><strong>ERP · Orders · Inventory · SaaS · IoT</strong></div>
+<div class="layer l2"><span>EVENT BACKBONE</span><strong>Broker · Topic · Queue · Stream · Schema Registry</strong></div>
+<div class="layer l3"><span>CONSUMERS</span><strong>Workflow · Notifications · Analytics · Integration · AI Agents</strong></div>
+<div class="layer l4"><span>STATE &amp; RECOVERY</span><strong>Consumer State · DLQ · Replay · Idempotency</strong></div>
+<div class="layer l5"><span>OPERATIONS</span><strong>Lag · Throughput · Failures · Tracing · Audit</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">DELIVERY SEMANTICS</span><h2 class="section-heading">Design for duplicates instead of pretending they cannot happen</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>AT-MOST-ONCE</span><h3>Possible loss, no retry</h3><p>Useful only where occasional message loss is acceptable.</p></article>
+<article><span>AT-LEAST-ONCE</span><h3>Retry with possible duplicates</h3><p>Common enterprise pattern; consumers must be idempotent.</p></article>
+<article><span>EFFECTIVELY ONCE</span><h3>Business effect occurs once</h3><p>Usually achieved through idempotency, deduplication and transactional design rather than magical transport guarantees.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">SCHEMA GOVERNANCE</span><h2 class="section-heading">Events are contracts</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>NAME</span><h3>Business semantics</h3><p>Use meaningful event names tied to domain state changes.</p></article>
+<article><span>SCHEMA</span><h3>Explicit payload contract</h3><p>Document fields, types, required data and ownership.</p></article>
+<article><span>COMPATIBILITY</span><h3>Evolve safely</h3><p>Additive changes are usually easier for independent consumers.</p></article>
+<article><span>PII</span><h3>Minimize sensitive data</h3><p>Events often replicate widely; avoid unnecessary confidential data.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">ORDERING</span><h2 class="section-heading">Ordering guarantees have scope and cost</h2></div></div>
+<p class="section-intro mt-4">Global ordering limits scalability. Prefer ordering within a meaningful key such as <code>orderId</code>, <code>shipmentId</code> or <code>customerId</code> when business logic requires sequence.</p>
+<div class="note mt-4">Design consumers to tolerate late, duplicate or retried events wherever possible. Transport order alone should not be the only protection of business invariants.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">OUTBOX PATTERN</span><h2 class="section-heading">Avoid database commit + event publish inconsistency</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>SERVICE TX</span><strong>Business Row + Outbox Row</strong></div><b>→</b>
+<div class="flow-node f2"><span>PUBLISHER</span><strong>Read Outbox</strong></div><b>→</b>
+<div class="flow-node f3"><span>BROKER</span><strong>Publish Event</strong></div><b>→</b>
+<div class="flow-node f4"><span>CONSUMER</span><strong>Idempotent Processing</strong></div>
+</div><div class="good-note mt-4">The transactional outbox keeps the business-state update and intent-to-publish in one local database transaction, reducing the classic dual-write failure.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">SAGA WORKFLOWS</span><h2 class="section-heading">Coordinate multi-service business processes without one distributed ACID transaction</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>CHOREOGRAPHY</span><h3>Services react to events</h3><p>Less central coordination, but long workflows can become difficult to understand globally.</p></article>
+<article><span>ORCHESTRATION</span><h3>A coordinator manages steps</h3><p>Explicit workflow state and compensation, but introduces an orchestration component.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">FAILURE & RECOVERY</span><h2 class="section-heading">Every consumer needs a recovery strategy</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>RETRY</span><h3>Transient failures</h3><p>Use bounded retry with backoff.</p></article>
+<article><span>DLQ</span><h3>Poison messages</h3><p>Retain failures that cannot be processed automatically.</p></article>
+<article><span>REPLAY</span><h3>Rebuild or recover state</h3><p>Know whether consumers can safely reprocess historical events.</p></article>
+<article><span>IDEMPOTENCY</span><h3>Duplicate delivery</h3><p>Track processed IDs or enforce business uniqueness.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">OBSERVABILITY</span><h2 class="section-heading">Monitor the stream, not just the broker</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>LAG</span><h3>Consumer delay</h3><p>How far behind is each consumer?</p></article>
+<article><span>THROUGHPUT</span><h3>Events per interval</h3><p>Measure producer and consumer capacity.</p></article>
+<article><span>FAILURE</span><h3>Retry / DLQ rates</h3><p>Surface broken contracts and dependencies quickly.</p></article>
+<article><span>TRACE</span><h3>Business correlation</h3><p>Carry correlation identifiers across asynchronous boundaries.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">11</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">What weak event-driven systems get wrong</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Events as RPC</h3><p>Every message expects immediate response, recreating synchronous coupling.</p></article>
+<article><span>02</span><h3>No schema ownership</h3><p>Payload changes silently break consumers.</p></article>
+<article><span>03</span><h3>PII everywhere</h3><p>Sensitive data spreads to uncontrolled consumers and logs.</p></article>
+<article><span>04</span><h3>Infinite retries</h3><p>Poison messages block progress or create storms.</p></article>
+<article><span>05</span><h3>No idempotency</h3><p>Duplicates produce duplicate business outcomes.</p></article>
+<article><span>06</span><h3>No replay plan</h3><p>Recovery becomes impossible when consumer state is corrupted.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">12</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Event Taxonomy</strong><p>Domain events, commands and ownership.</p></article>
+<article><span>02</span><strong>Schema Standards</strong><p>Payload, versioning, compatibility and PII rules.</p></article>
+<article><span>03</span><strong>Broker Reference Architecture</strong><p>Topics, queues, retention, HA and security.</p></article>
+<article><span>04</span><strong>Consumer Patterns</strong><p>Idempotency, retries, DLQ and replay.</p></article>
+<article><span>05</span><strong>Saga Patterns</strong><p>Choreography/orchestration and compensation.</p></article>
+<article><span>06</span><strong>Operational Metrics</strong><p>Lag, throughput, errors, DLQ and tracing.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway"><span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Event-driven architecture succeeds when asynchronous independence is matched by contract and recovery discipline</h2><p class="mt-3">The broker is only one component. Reliable event-driven integration requires domain ownership, stable schemas, idempotent consumers, bounded retries, replay strategy, observable lag and explicit business consistency rules.</p><div class="final-flow mt-4"><div>Domain Event</div><b>→</b><div>Contract</div><b>→</b><div>Broker</div><b>→</b><div>Consumer</div><b>→</b><div>Recovery</div></div></div></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

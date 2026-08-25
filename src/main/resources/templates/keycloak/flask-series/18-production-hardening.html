@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Episode 18 - Production Hardening | Spring Security Lab</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-18-production-hardening.css}">
+</head>
+<body class="advanced-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="advanced-hero">
+  <div class="container py-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="episode-badge">EPISODE 18 · PRODUCTION HARDENING</span>
+        <h1 class="display-5 fw-bold mt-3">From Local POC to Production-Ready Enterprise Service</h1>
+        <p class="lead mt-3 mb-0">This episode consolidates the security and operational controls needed to move VendorGate beyond local development: Keycloak production mode, HTTPS, secrets, sessions, CORS, CSP, JWT validation, database least privilege, Gunicorn tuning, logging, and platform hardening.</p>
+      </div>
+      <div class="col-lg-4">
+        <div class="hero-card">
+          <div class="hero-card-title">Hardening Layers</div>
+          <div class="hero-flow mt-3"><div>Identity</div><span>↓</span><div>Application</div><span>↓</span><div>Runtime</div><span>↓</span><div>Data + Operations</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="container py-5">
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">01 · HARDENING MODEL</span>
+  <h2 class="mt-2 fw-bold">Production hardening is layered, not a single setting</h2>
+  
+<div class="four-grid mt-4">
+<article><span>IDENTITY</span><h3>Keycloak</h3><p>Production mode, TLS, realm/client restrictions, role governance, token policy.</p></article>
+<article><span>APPLICATION</span><h3>Flask</h3><p>Secure sessions, CSP, error handling, input validation, secret management.</p></article>
+<article><span>RUNTIME</span><h3>Gunicorn / Proxy</h3><p>Worker tuning, timeouts, reverse proxy, trusted headers, health monitoring.</p></article>
+<article><span>DATA</span><h3>MySQL</h3><p>Least privilege, TLS where required, backups, audit, credential rotation.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">02 · CURRENT VS REQUIRED</span>
+  <h2 class="mt-2 fw-bold">Separate controls already demonstrated from production work still required</h2>
+  
+<div class="table-wrap mt-4"><table class="table training-table mb-0">
+<thead><tr><th>Control</th><th>Current training design</th><th>Production action</th></tr></thead>
+<tbody>
+<tr><td>OIDC Authorization Code + PKCE</td><td><span class="status-pill good">Implemented</span></td><td>Keep; validate exact production redirect URIs.</td></tr>
+<tr><td>Implicit / password grant disabled</td><td><span class="status-pill good">Implemented</span></td><td>Keep disabled unless a reviewed use case requires otherwise.</td></tr>
+<tr><td>CSP via Talisman</td><td><span class="status-pill good">Implemented</span></td><td>Review directives against actual production assets.</td></tr>
+<tr><td>CORS limited to /api/*</td><td><span class="status-pill good">Implemented</span></td><td>Replace localhost origin with exact production SPA origin.</td></tr>
+<tr><td>API audience validation</td><td><span class="status-pill partial">App expects it</span></td><td>Add correct Keycloak audience/client-scope mapping.</td></tr>
+<tr><td>Client secret</td><td><span class="status-pill partial">Local placeholder</span></td><td>Inject from a secret manager; rotate regularly.</td></tr>
+<tr><td>HTTPS</td><td><span class="status-pill partial">Local HTTP</span></td><td>Terminate TLS at trusted edge and enforce HTTPS end to end as required.</td></tr>
+<tr><td>Server-side session store</td><td><span class="status-pill todo">Not shown</span></td><td>Use if the design requires opaque browser session IDs and server-only token storage.</td></tr>
+</tbody></table></div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">03 · KEYCLOAK PRODUCTION MODE</span>
+  <h2 class="mt-2 fw-bold">Do not run production identity infrastructure with start-dev</h2>
+  
+<div class="code-card mt-4">
+  <div class="code-title">Local development</div>
+  <pre><code>bin/kc.sh start-dev --http-port=8080</code></pre>
+</div>
+<div class="warning-card">Development mode is appropriate for the local lab. Production should use Keycloak production configuration, HTTPS-aware hostname/proxy settings, persistent database configuration, backups, monitoring, and reviewed admin access controls.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">04 · TLS + SECURE COOKIES</span>
+  <h2 class="mt-2 fw-bold">Production browser authentication must be HTTPS</h2>
+  
+<div class="two-grid mt-4">
+<article><span>COOKIE</span><h3>SESSION_COOKIE_SECURE=True</h3><p>Prevents the session cookie from being sent over plain HTTP.</p></article>
+<article><span>HSTS</span><h3>Talisman strict transport security</h3><p>Instructs browsers to prefer HTTPS after the site has established an HTTPS policy.</p></article>
+</div>
+<div class="security-note">Production redirect URIs should use exact HTTPS URLs. Avoid wildcard redirect patterns when a narrower set of explicit URIs is sufficient.</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">05 · SECRET MANAGEMENT</span>
+  <h2 class="mt-2 fw-bold">Remove secrets from source code and deploy-time files</h2>
+  
+<div class="three-grid mt-4">
+<article><span>FLASK SECRET</span><h3>SECRET_KEY</h3><p>Use a high-entropy value from an environment/secret manager and rotate under a controlled session-impact plan.</p></article>
+<article><span>OIDC SECRET</span><h3>Client secret</h3><p>Store outside the repository and restrict read access to the application runtime identity.</p></article>
+<article><span>DATABASE</span><h3>MySQL password</h3><p>Use a dedicated runtime account, rotate credentials, and avoid developer/admin credentials.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">06 · SESSION ARCHITECTURE</span>
+  <h2 class="mt-2 fw-bold">Choose deliberately between signed-cookie and server-side sessions</h2>
+  <p class="section-intro mt-3">Flask defaults to a signed client-side session cookie. If production requirements say tokens or sensitive session state must remain only on the server, introduce a server-side session backend and keep only an opaque session identifier in the browser.</p><div class="warning-card">Signing prevents tampering; it does not encrypt the default Flask session cookie. Do not store secrets in it merely because it is signed.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">07 · CORS</span>
+  <h2 class="mt-2 fw-bold">Use explicit production origins</h2>
+  
+<div class="code-card mt-4">
+  <div class="code-title">Principle</div>
+  <pre><code>CORS_ORIGINS=https://vendor.example.com
+
+# Avoid '*' for authenticated enterprise APIs.
+# Allow only required headers and HTTP methods.</code></pre>
+</div>
+<div class="security-note">CORS is a browser policy. It does not protect a directly callable API by itself; bearer authentication and authorization are still mandatory.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">08 · CSP + SECURITY HEADERS</span>
+  <h2 class="mt-2 fw-bold">Keep Talisman but tighten policy around real assets</h2>
+  
+<div class="three-grid mt-4">
+<article><span>CSP</span><h3>Content-Security-Policy</h3><p>Restrict scripts, styles, images, fonts, frames, and connections to the minimum required sources.</p></article>
+<article><span>HSTS</span><h3>Strict-Transport-Security</h3><p>Enable only after HTTPS deployment is correct and stable.</p></article>
+<article><span>CLICKJACKING / MIME</span><h3>Browser protections</h3><p>Review the security-header set generated by Talisman and align it with application requirements.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">09 · TOKEN VALIDATION</span>
+  <h2 class="mt-2 fw-bold">Keep all trust checks enabled</h2>
+  <div class="flow mt-4">
+<div>RS256 signature</div>
+<span>→</span>
+<div>Keycloak JWKS</div>
+<span>→</span>
+<div>issuer</div>
+<span>→</span>
+<div>audience</div>
+<span>→</span>
+<div>exp + iat + sub</div>
+<span>→</span>
+<div>VendorContact provisioning</div>
+<span>→</span>
+<div>role authorization</div>
+</div><div class="success-note">Do not remove audience validation to make a failing integration “work.” Fix Keycloak so the correct API audience is actually issued.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">10 · ROLE + PROVISIONING GOVERNANCE</span>
+  <h2 class="mt-2 fw-bold">IAM roles and application entitlement must both be managed</h2>
+  
+<div class="two-grid mt-4">
+<article><span>KEYCLOAK</span><h3>Realm roles</h3><p>Govern who receives <code>vendor_admin</code>, <code>vendor_user</code>, and <code>portal_viewer</code>.</p></article>
+<article><span>VENDORGATE</span><h3>VendorContact provisioning</h3><p>Govern which Keycloak subjects are active and which vendor each subject belongs to.</p></article>
+</div>
+<div class="security-note">Production access reviews should reconcile both systems. A user should not remain active in one layer after entitlement has been removed in the other.</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">11 · DATABASE HARDENING</span>
+  <h2 class="mt-2 fw-bold">Use least privilege for the application runtime</h2>
+  
+<div class="three-grid mt-4">
+<article><span>ACCOUNT</span><h3>Dedicated runtime user</h3><p>Do not run VendorGate as MySQL root or another administrative account.</p></article>
+<article><span>PRIVILEGES</span><h3>Minimum DML rights</h3><p>Grant only the operations the application actually needs.</p></article>
+<article><span>OPERATIONS</span><h3>Backups + restore tests</h3><p>Production readiness includes tested recovery, not only successful schema creation.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">12 · GUNICORN + REVERSE PROXY</span>
+  <h2 class="mt-2 fw-bold">Treat Gunicorn worker math as a starting point</h2>
+  
+<div class="code-card mt-4">
+  <div class="code-title">Current training configuration</div>
+  <pre><code>bind = "0.0.0.0:8000"
+workers = multiprocessing.cpu_count() * 2 + 1
+worker_class = "gthread"
+threads = 4
+timeout = 30
+graceful_timeout = 30</code></pre>
+</div>
+<div class="accuracy-note">Load-test worker count, thread count, memory consumption, SQLAlchemy connection-pool behavior, and upstream latency. In containers, CPU detection and memory limits can make a generic worker heuristic inappropriate.</div><p class="section-intro mt-3">Place Gunicorn behind a production ingress/reverse proxy or load balancer as appropriate, and configure trusted proxy headers carefully so client IP and HTTPS scheme cannot be spoofed.</p>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">13 · LOGGING + AUDIT</span>
+  <h2 class="mt-2 fw-bold">Separate operational logs from security audit events</h2>
+  
+<div class="two-grid mt-4">
+<article><span>RUNTIME</span><h3>Gunicorn stdout/stderr</h3><p>Collect centrally through the hosting platform for availability, errors, and request diagnostics.</p></article>
+<article><span>SECURITY</span><h3>AuditLog</h3><p>Preserve login success, access denial, logout, and future privileged business events with appropriate retention controls.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">14 · ERROR HANDLING</span>
+  <h2 class="mt-2 fw-bold">Do not leak internal implementation details</h2>
+  <p class="section-intro mt-3">Public error responses should remain concise and safe. Detailed stack traces belong in protected server logs, not in browser or API responses. Production should disable Flask debug mode.</p>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">15 · SUPPLY CHAIN + DEPENDENCIES</span>
+  <h2 class="mt-2 fw-bold">Pin, scan, and update the Python runtime deliberately</h2>
+  
+<div class="three-grid mt-4">
+<article><span>DEPENDENCIES</span><h3>Version management</h3><p>Maintain reviewed dependency versions and update security fixes intentionally.</p></article>
+<article><span>SCANNING</span><h3>SCA / CVE review</h3><p>Scan Python packages and container/base images in CI/CD.</p></article>
+<article><span>BUILD</span><h3>Reproducible deployment</h3><p>Separate developer extras from the minimal production dependency set.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">16 · CONTAINER / PLATFORM CONTROLS</span>
+  <h2 class="mt-2 fw-bold">Harden the runtime around the Flask process</h2>
+  
+<div class="four-grid mt-4">
+<article><span>USER</span><h3>Non-root process</h3><p>Run application containers with a non-root identity where feasible.</p></article>
+<article><span>FILESYSTEM</span><h3>Read-only where possible</h3><p>Limit writable paths to what the application actually needs.</p></article>
+<article><span>NETWORK</span><h3>Least connectivity</h3><p>Allow only required paths to Keycloak, MySQL, telemetry, and ingress.</p></article>
+<article><span>HEALTH</span><h3>Readiness / liveness</h3><p>Expose health signals appropriate for the hosting platform without leaking sensitive data.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">17 · PRODUCTION CHECKLIST</span>
+  <h2 class="mt-2 fw-bold">Minimum go-live review</h2>
+  
+<div class="table-wrap mt-4"><table class="table training-table mb-0">
+<thead><tr><th>Area</th><th>Check</th></tr></thead>
+<tbody>
+<tr><td>Keycloak</td><td>Production mode, TLS/hostname/proxy configuration, admin governance, backups</td></tr>
+<tr><td>OIDC client</td><td>Exact redirect URIs, secret rotation, PKCE, correct audience mapping</td></tr>
+<tr><td>Flask</td><td>DEBUG off, secure cookies, reviewed session architecture, CSP/Talisman</td></tr>
+<tr><td>API</td><td>Issuer/audience/signature/expiry validation, roles, provisioning, vendor scoping</td></tr>
+<tr><td>Database</td><td>Least privilege, credential rotation, backup/restore, monitoring</td></tr>
+<tr><td>Runtime</td><td>Gunicorn tuning, reverse proxy, trusted headers, health checks</td></tr>
+<tr><td>Operations</td><td>Central logs, audit retention, alerts, patch/dependency process</td></tr>
+</tbody></table></div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">18 · TAKEAWAY</span>
+  <h2 class="mt-2 fw-bold">Production hardening preserves the same trust boundaries under real operational pressure</h2>
+  <div class="takeaway-card mt-3"><p>The local POC already demonstrates several sound patterns: OIDC Authorization Code + PKCE, role mapping, explicit JWT validation, application provisioning, vendor-scoped queries, CSP, constrained CORS, and a WSGI runtime. Production hardening does not replace those patterns; it adds operational controls around them.</p><p class="mb-0"><strong>The goal is not merely to make the application run on a server. The goal is to preserve identity trust, authorization, tenant isolation, confidentiality, observability, and recoverability under production conditions.</strong></p></div>
+</section>
+
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

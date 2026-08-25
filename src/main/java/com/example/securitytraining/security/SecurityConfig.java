@@ -84,7 +84,11 @@ public class SecurityConfig {
                                 "/training/tokens-claims",
                                 "/training/career-capital",
                                 "/training/security-configuration-code",
-                                "/training/global-dns")
+                                "/training/global-dns",
+                                "/enterprise-architecture",
+                                "/enterprise-architecture/**",
+                                "/product-management-business-analysis",
+                                "/product-management-business-analysis/**")
                         .permitAll()
 
                         .requestMatchers(

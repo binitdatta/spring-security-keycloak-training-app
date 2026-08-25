@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Episode 01 - Python Flask Architecture &amp; Folder Structure |
+        Spring Security Lab
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-flask-series-01-architecture.css}">
+
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <div class="container py-5">
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- PAGE HERO                                                  -->
+        <!-- ========================================================= -->
+        <section class="episode-section">
+
+            <span class="section-kicker">01 · Architecture & Folder Structure</span>
+
+            <h1 class="mt-2 fw-bold">
+                Python Flask application architecture and PyCharm project walkthrough
+            </h1>
+
+            <p class="section-intro mt-3">
+                In this first page, we establish the overall structure of the
+                <strong>VendorGate</strong> Flask application. The goal is to help you
+                understand how the project is organized inside PyCharm, how the Flask
+                modules are separated by responsibility, and where Keycloak integration,
+                REST APIs, UI templates, database scripts, and configuration files live.
+            </p>
+
+            <p class="section-intro">
+                This project is a practical example of a <strong>Python 3.x Flask REST API + UI</strong>
+                application secured with <strong>Keycloak</strong>, using a clean layout that separates:
+                authentication, API routes, UI pages, templates, static assets, configuration,
+                and database setup.
+            </p>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- ARCHITECTURE PLACEHOLDER                                  -->
+        <!-- ========================================================= -->
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">02 · Architecture Diagram</span>
+
+            <h2 class="mt-2 fw-bold">
+                High-level application architecture
+            </h2>
+
+            <p class="section-intro">
+                Keep this placeholder for the final architecture diagram. Later, this can be
+                replaced with a horizontal diagram showing how the browser, Flask UI, Flask REST API,
+                Keycloak, and database work together.
+            </p>
+
+            <div class="architecture-placeholder mt-4">
+
+                <div class="placeholder-icon">＋</div>
+
+                <h3>Flask + Keycloak Architecture Placeholder</h3>
+
+                <p class="placeholder-flow">
+                    Browser / Postman
+                    <strong>→</strong>
+                    Flask UI / Flask REST API
+                    <strong>→</strong>
+                    Authentication / JWT Validation
+                    <strong>→</strong>
+                    Business Logic
+                    <strong>→</strong>
+                    SQLAlchemy / Models
+                    <strong>→</strong>
+                    Database
+                    <strong>→</strong>
+                    Keycloak for Identity & Access
+                </p>
+
+                <small>
+                    Suggested visual: a horizontal 16:9 architecture diagram showing
+                    the Flask application in the middle, Keycloak as the identity provider,
+                    and the database as the persistence layer.
+                </small>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- PYCHARM PROJECT VIEW                                      -->
+        <!-- ========================================================= -->
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">03 · PyCharm IDE Project View</span>
+
+            <h2 class="mt-2 fw-bold">
+                Understanding the project structure inside PyCharm
+            </h2>
+
+            <p class="section-intro">
+                The following screenshot shows the project as it appears in the
+                <strong>PyCharm Project</strong> panel. This is a useful starting point because it tells us,
+                at a glance, how the application is physically organized on disk.
+            </p>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body p-3 p-md-4">
+
+                    <img
+                            src="{{ url_for('static', filename='images/pycharm-project-view.png') }}"
+                            alt="PyCharm project view of the VendorGate Flask application"
+                            class="img-fluid rounded border"
+                    >
+
+                    <p class="text-muted small mt-3 mb-0">
+                        PyCharm project view of the VendorGate Flask application, showing the root folders,
+                        Flask source modules, templates, static files, Keycloak realm export, SQL scripts,
+                        and runtime/configuration files.
+                    </p>
+
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- PROJECT SUMMARY                                           -->
+        <!-- ========================================================= -->
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">04 · What this structure tells us</span>
+
+            <h2 class="mt-2 fw-bold">
+                The project separates responsibilities clearly
+            </h2>
+
+            <p class="section-intro">
+                A healthy Flask project layout makes it easier to grow the application without
+                turning it into a single-file monolith. In this project, responsibilities are
+                separated into distinct folders and modules:
+            </p>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold">Application code under <code>src/vendorgate</code></h5>
+                            <p class="mb-0">
+                                The real Flask application lives under <code>src/vendorgate</code>.
+                                This is where the API endpoints, authentication routes, UI routes,
+                                templates, static assets, configuration, decorators, extensions,
+                                and models are implemented.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold">Database and Keycloak setup are externalized</h5>
+                            <p class="mb-0">
+                                SQL setup scripts are kept under <code>database</code>,
+                                while the Keycloak realm export is kept under <code>keycloak</code>.
+                                This makes environment setup repeatable and easy to understand.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold">UI and REST API are both present</h5>
+                            <p class="mb-0">
+                                The presence of <code>templates</code> and <code>static</code> indicates
+                                a rendered Flask UI, while the <code>api</code> package shows that the
+                                same application also exposes REST endpoints.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold">Configuration and bootstrapping are centralized</h5>
+                            <p class="mb-0">
+                                Files like <code>config.py</code>, <code>extensions.py</code>,
+                                <code>__init__.py</code>, and <code>wsgi.py</code> define how the app is
+                                configured, how Flask extensions are initialized, and how the app starts.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- FOLDER TREE                                               -->
+        <!-- ========================================================= -->
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">05 · Folder tree</span>
+
+            <h2 class="mt-2 fw-bold">
+                Project structure at a glance
+            </h2>
+
+            <p class="section-intro">
+                Based on the screenshot, the project structure can be understood like this:
+            </p>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+    <pre class="mb-0"><code>vendorgate/
+    ├── .venv/
+    ├── database/
+    │   ├── ddl.sql
+    │   └── seed_data.sql
+    ├── keycloak/
+    │   └── vendorgate-realm.json
+    ├── src/
+    │   └── vendorgate/
+    │       ├── api/
+    │       │   ├── __init__.py
+    │       │   ├── jwt_auth.py
+    │       │   └── routes.py
+    │       ├── auth/
+    │       │   ├── __init__.py
+    │       │   └── routes.py
+    │       ├── main/
+    │       │   ├── __init__.py
+    │       │   └── routes.py
+    │       ├── static/
+    │       │   └── css/
+    │       │       └── custom.css
+    │       ├── templates/
+    │       │   ├── errors/
+    │       │   ├── admin.html
+    │       │   ├── base.html
+    │       │   ├── dashboard.html
+    │       │   ├── landing.html
+    │       │   └── profile.html
+    │       ├── __init__.py
+    │       ├── config.py
+    │       ├── decorators.py
+    │       ├── extensions.py
+    │       └── models.py
+    ├── .env
+    ├── .env.example
+    ├── .gitignore
+    ├── gunicorn.conf.py
+    ├── pyproject.toml
+    ├── README.md
+    ├── requirements.txt
+    ├── requirements-dev.txt
+    ├── run_dev.sh
+    └── wsgi.py</code></pre>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- DETAILED FOLDER EXPLANATION                               -->
+        <!-- ========================================================= -->
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">06 · Folder-by-folder explanation</span>
+
+            <h2 class="mt-2 fw-bold">
+                What each folder and file is responsible for
+            </h2>
+
+            <div class="row g-4 mt-1">
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>.venv</code></h5>
+                            <p class="mb-0">
+                                The Python virtual environment. It isolates project dependencies
+                                from the rest of your machine and ensures the application uses
+                                the correct Python packages and versions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>database</code></h5>
+                            <p class="mb-2">
+                                Holds SQL scripts needed to initialize the database.
+                            </p>
+                            <ul class="mb-0">
+                                <li><code>ddl.sql</code> defines the database schema.</li>
+                                <li><code>seed_data.sql</code> inserts starter/sample data.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>keycloak</code></h5>
+                            <p class="mb-0">
+                                Contains the Keycloak realm export, such as
+                                <code>vendorgate-realm.json</code>. This helps recreate the same
+                                realm, clients, roles, and users for local development or demos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>src/vendorgate/api</code></h5>
+                            <p class="mb-2">
+                                This is the REST API area of the application.
+                            </p>
+                            <ul class="mb-0">
+                                <li><code>jwt_auth.py</code> likely handles bearer token / JWT validation.</li>
+                                <li><code>routes.py</code> defines API endpoints.</li>
+                                <li><code>__init__.py</code> turns the folder into a Python package.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>src/vendorgate/auth</code></h5>
+                            <p class="mb-0">
+                                Contains authentication-related routes and logic. In a Keycloak-integrated
+                                application, this area typically manages login, logout, callback handling,
+                                and possibly session setup for the browser UI.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>src/vendorgate/main</code></h5>
+                            <p class="mb-0">
+                                Contains the main browser-facing UI routes such as home pages,
+                                dashboards, or profile screens. This is the part of the application
+                                that usually renders HTML templates for end users.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>src/vendorgate/static</code></h5>
+                            <p class="mb-0">
+                                Stores static assets such as CSS, JavaScript, and images.
+                                In the screenshot, we can see <code>css/custom.css</code>,
+                                which likely contains the custom styling for the UI.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>src/vendorgate/templates</code></h5>
+                            <p class="mb-2">
+                                Stores Jinja HTML templates used by Flask to render pages.
+                            </p>
+                            <ul class="mb-0">
+                                <li><code>base.html</code> is the shared layout template.</li>
+                                <li><code>landing.html</code>, <code>dashboard.html</code>, and <code>profile.html</code> are UI pages.</li>
+                                <li><code>admin.html</code> likely supports an admin-specific page.</li>
+                                <li><code>errors/</code> contains custom error templates.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>src/vendorgate/__init__.py</code></h5>
+                            <p class="mb-0">
+                                Usually the heart of the Flask application factory pattern.
+                                This is commonly where the Flask app is created, configuration is loaded,
+                                blueprints are registered, and extensions are initialized.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="fw-bold"><code>config.py</code>, <code>extensions.py</code>, <code>decorators.py</code>, <code>models.py</code></h5>
+                            <ul class="mb-0">
+                                <li><code>config.py</code> stores application configuration classes and settings.</li>
+                                <li><code>extensions.py</code> initializes Flask extensions like SQLAlchemy or Login utilities.</li>
+                                <li><code>decorators.py</code> contains reusable authorization or helper decorators.</li>
+                                <li><code>models.py</code> defines database models/entities.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- ROOT FILES                                                -->
+        <!-- ========================================================= -->
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">07 · Root-level operational files</span>
+
+            <h2 class="mt-2 fw-bold">
+                Files that support local development and deployment
+            </h2>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li><code>.env</code> stores local environment variables.</li>
+                        <li><code>.env.example</code> documents what environment variables are needed.</li>
+                        <li><code>.gitignore</code> excludes files like <code>.venv</code> and secrets from Git.</li>
+                        <li><code>requirements.txt</code> lists runtime dependencies.</li>
+                        <li><code>requirements-dev.txt</code> lists development-only dependencies.</li>
+                        <li><code>pyproject.toml</code> defines Python project metadata and tooling configuration.</li>
+                        <li><code>gunicorn.conf.py</code> configures Gunicorn for running the app.</li>
+                        <li><code>run_dev.sh</code> is a helper script to run the app locally in development mode.</li>
+                        <li><code>wsgi.py</code> is the WSGI entry point used by a production server such as Gunicorn.</li>
+                        <li><code>README.md</code> explains how to run and understand the project.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- HOW TO THINK ABOUT IT                                     -->
+        <!-- ========================================================= -->
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">08 · Mental model</span>
+
+            <h2 class="mt-2 fw-bold">
+                How to think about this application as a whole
+            </h2>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <p>
+                        A useful mental model for this project is:
+                    </p>
+
+                    <p class="placeholder-flow mb-3">
+                        User / Browser
+                        <strong>→</strong>
+                        Flask UI Routes
+                        <strong>→</strong>
+                        Jinja Templates
+                        <strong>→</strong>
+                        Auth via Keycloak
+                        <strong>→</strong>
+                        Flask REST API
+                        <strong>→</strong>
+                        Models / Database
+                    </p>
+
+                    <p class="mb-0">
+                        In other words, the project is not just a simple Flask website.
+                        It is a structured application that combines:
+                        <strong>identity and access management</strong>,
+                        <strong>browser-rendered UI</strong>,
+                        <strong>REST APIs</strong>,
+                        and <strong>database-backed business logic</strong>.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    {% endblock %}

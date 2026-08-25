@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microservices & APIs | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-microservices-apis.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="hero-shell"><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8"><div class="eyebrow-row"><span class="ea-index">EA 09</span><span class="hero-pill">MICROSERVICES & APIS</span></div>
+<h1 class="hero-title mt-4">Microservices Need Strong Domain Boundaries and Stronger API Contracts</h1><p class="hero-copy mt-4">Microservices can improve autonomy, scalability and resilience when they are aligned to meaningful business boundaries. Poorly designed services instead create a distributed monolith with more latency, failure modes and operational complexity.</p></div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span><h2 class="mental-title mt-3">Microservices create autonomy only when boundaries, data and deployment are truly independent.</h2><div class="mental-stack mt-4"><div class="m1">Business Domain</div><span>↓</span><div class="m2">Service Boundary</div><span>↓</span><div class="m3">API Contract</div><span>↓</span><div class="m4">Independent Operations</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span><h2 class="section-heading mt-2">A structured walkthrough of microservices & apis</h2><div class="roadmap mt-4"><article><span>1</span><h3>Find the Domain</h3><p>Business ownership and invariants</p></article><b>→</b><article><span>2</span><h3>Define the Service</h3><p>Data and deployment boundary</p></article><b>→</b><article><span>3</span><h3>Design the API</h3><p>Stable consumer contract</p></article><b>→</b><article><span>4</span><h3>Secure the Edge</h3><p>Identity, roles and rate limits</p></article><b>→</b><article><span>5</span><h3>Operate Independently</h3><p>SLOs, telemetry and recovery</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY MICROSERVICES</span><h2 class="section-heading">Independent deployment is the key capability</h2></div></div>
+<p class="section-intro mt-4">Microservices decompose a system into independently deployable services aligned to cohesive business responsibilities. The goal is not maximum service count; the goal is useful autonomy where independent change, scale, ownership or resilience matters.</p>
+<div class="grid4 mt-4">
+<article><span>BOUNDARY</span><h3>Business-aligned ownership</h3><p>Services should own coherent domain responsibilities.</p></article>
+<article><span>DEPLOYMENT</span><h3>Independent release</h3><p>A service can change without forcing a coordinated release of the entire system.</p></article>
+<article><span>SCALE</span><h3>Independent capacity</h3><p>Hot services scale without scaling unrelated workloads.</p></article>
+<article><span>TEAM</span><h3>End-to-end accountability</h3><p>Teams own code, APIs, data, telemetry and runtime outcomes.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">API ROLE</span><h2 class="section-heading">APIs are contracts between independently evolving systems</h2></div></div>
+<div class="definition mt-4"><div class="quote">“</div><div><p class="definition-text">An API is a governed contract that exposes capabilities or data across a boundary. A good API is designed around consumer needs and business semantics, not around database tables or internal implementation details.</p></div></div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">HORIZONTAL LAYERS</span><h2 class="section-heading">Separate consumer, edge, domain and data responsibilities</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>CONSUMERS</span><strong>Web · Mobile · Partners · Agents · Internal Systems</strong></div>
+<div class="layer l2"><span>API EDGE</span><strong>Gateway · WAF · Routing · Rate Limits · OAuth2</strong></div>
+<div class="layer l3"><span>DOMAIN SERVICES</span><strong>Orders · Inventory · Customer · Payment · Fulfillment</strong></div>
+<div class="layer l4"><span>INTEGRATION</span><strong>REST · gRPC · Events · Messaging</strong></div>
+<div class="layer l5"><span>DATA &amp; OPERATIONS</span><strong>Service-Owned Data · Observability · CI/CD · Resilience</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">SERVICE BOUNDARIES</span><h2 class="section-heading">Avoid splitting systems by technical layers</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>ORDER</span><strong>Owns Order Lifecycle</strong></div><b>→</b>
+<div class="flow-node f2"><span>INVENTORY</span><strong>Owns Availability</strong></div><b>→</b>
+<div class="flow-node f3"><span>FULFILLMENT</span><strong>Owns Shipment Execution</strong></div><b>→</b>
+<div class="flow-node f4"><span>PAYMENT</span><strong>Owns Settlement</strong></div>
+</div><div class="note mt-4">A microservice should be small enough to own coherently, but not so small that every business operation requires a long chain of remote calls.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">API DESIGN</span><h2 class="section-heading">Design stable contracts around business semantics</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>RESOURCE</span><h3>Clear domain language</h3><p>Use business concepts consumers understand.</p></article>
+<article><span>VERSIONING</span><h3>Manage compatibility</h3><p>Evolve without unexpectedly breaking consumers.</p></article>
+<article><span>ERRORS</span><h3>Predictable failure contract</h3><p>Consistent status codes, error structures and correlation IDs.</p></article>
+<article><span>IDEMPOTENCY</span><h3>Safe retries</h3><p>Critical create/update operations should handle duplicate client requests deliberately.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">API SECURITY</span><h2 class="section-heading">Authenticate the caller and authorize the action</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>OAUTH2/OIDC</span><h3>User-delegated API access</h3><p>Validate issuer, audience, signature, expiry and scopes/roles.</p></article>
+<article><span>WORKLOAD ID</span><h3>Service-to-service trust</h3><p>Use client credentials or platform workload identity where appropriate.</p></article>
+<article><span>LEAST PRIVILEGE</span><h3>Fine-grained authorization</h3><p>Do not assume possessing a token grants access to every operation.</p></article>
+<article><span>EDGE CONTROLS</span><h3>WAF, quotas and rate limits</h3><p>Protect services from abuse and uncontrolled traffic.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">DATA OWNERSHIP</span><h2 class="section-heading">Each service owns its persistence boundary</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>WRITE OWNERSHIP</span><h3>One service enforces invariants</h3><p>Avoid multiple services writing directly to the same business tables.</p></article>
+<article><span>READ SHARING</span><h3>APIs or published events</h3><p>Consumers access data through contracts instead of internal schema coupling.</p></article>
+<article><span>ANALYTICS</span><h3>Replicate to analytical stores</h3><p>Do not make reporting workloads query every production service synchronously.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">OPERABILITY</span><h2 class="section-heading">Independent services require independent operational ownership</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>METRICS</span><h3>SLOs and capacity</h3><p>Measure availability, latency, throughput and saturation.</p></article>
+<article><span>LOGS</span><h3>Structured events</h3><p>Centralize logs with correlation and service context.</p></article>
+<article><span>TRACES</span><h3>Distributed request path</h3><p>Follow a user transaction across service boundaries.</p></article>
+<article><span>ON-CALL</span><h3>Clear ownership</h3><p>The team that owns the service must be able to diagnose and recover it.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">What creates a distributed monolith</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Shared database</h3><p>Services remain coupled through the data layer.</p></article>
+<article><span>02</span><h3>Coordinated releases</h3><p>Every service must deploy together.</p></article>
+<article><span>03</span><h3>Chatty calls</h3><p>Fine-grained remote interactions replace simple local calls.</p></article>
+<article><span>04</span><h3>No API governance</h3><p>Every team invents authentication, errors and versioning differently.</p></article>
+<article><span>05</span><h3>Service per table</h3><p>Technical decomposition replaces domain modeling.</p></article>
+<article><span>06</span><h3>No telemetry</h3><p>Failures become impossible to diagnose end-to-end.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Service Domain Map</strong><p>Business boundaries and ownership.</p></article>
+<article><span>02</span><strong>API Standards</strong><p>Security, versioning, errors, naming and lifecycle.</p></article>
+<article><span>03</span><strong>Reference Architecture</strong><p>Gateway, auth, service, data and observability patterns.</p></article>
+<article><span>04</span><strong>API Catalog</strong><p>Discoverable contracts and owners.</p></article>
+<article><span>05</span><strong>Dependency Map</strong><p>Service and event relationships.</p></article>
+<article><span>06</span><strong>Operational Standards</strong><p>SLOs, logs, traces, alerts and recovery.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway"><span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Microservices are an organizational and operational architecture, not a code-style preference</h2><p class="mt-3">The architecture succeeds when services own coherent business responsibilities, expose stable APIs, protect their trust boundaries, own their data, and can be deployed and operated independently.</p><div class="final-flow mt-4"><div>Domain</div><b>→</b><div>Service</div><b>→</b><div>API</div><b>→</b><div>Operations</div><b>→</b><div>Autonomy</div></div></div></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

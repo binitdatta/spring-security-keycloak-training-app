@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Postman Collection Walkthrough | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-postman-collection-walkthrough.css}">
+</head>
+
+<body class="postman-walkthrough-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="pw-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="page-badge">
+                        POSTMAN COLLECTION · VISUAL WALKTHROUGH
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understand the Keycloak Ecommerce Postman Collection Screen by Screen
+                    </h1>
+
+                    <p class="lead mt-3">
+                        This page explains the actual Postman collection used by the
+                        Keycloak Ecommerce Resource Server. The screenshots walk through
+                        collection-level configuration, variables, token requests,
+                        request bodies, scripts, and the way access tokens are captured
+                        for later CUSTOMER and ADMIN API calls.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Postman</span>
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">Client Credentials</span>
+                        <span class="tech-chip">Password Grant — Lab Only</span>
+                        <span class="tech-chip">Collection Variables</span>
+                        <span class="tech-chip">Bearer JWT</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="hero-label">COLLECTION FLOW</span>
+
+                        <div class="hero-flow mt-3">
+                            <div>Collection Configuration</div>
+                            <span>↓</span>
+                            <div>Get ADMIN Token</div>
+                            <span>↓</span>
+                            <div>Get CUSTOMER Token</div>
+                            <span>↓</span>
+                            <div>Call Secured APIs</div>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="walk-section">
+            <span class="section-kicker">01 · What This Collection Does</span>
+
+            <h2 class="mt-2 fw-bold">
+                One collection demonstrates both public and secured API behavior.
+            </h2>
+
+            <p class="section-intro">
+                The collection is named <code>Keycloak Ecommerce Resource Server</code>.
+                It contains four functional areas: authentication requests, public catalog
+                requests, CUSTOMER requests that use <code>userToken</code>, and ADMIN
+                requests that use <code>adminToken</code>.
+            </p>
+
+            <div class="collection-map mt-4">
+                <article>
+                    <span>AUTH</span>
+                    <strong>Obtain access tokens</strong>
+                    <small>Client Credentials + Password Grant for the local lab</small>
+                </article>
+
+                <article>
+                    <span>CATALOG</span>
+                    <strong>Public read-only APIs</strong>
+                    <small>No Bearer token required</small>
+                </article>
+
+                <article>
+                    <span>CUSTOMER</span>
+                    <strong>Authenticated shopper APIs</strong>
+                    <small>Bearer <code>{{userToken}}</code></small>
+                </article>
+
+                <article>
+                    <span>ADMIN</span>
+                    <strong>Administrative APIs</strong>
+                    <small>Bearer <code>{{adminToken}}</code></small>
+                </article>
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">02 · Screenshot 1 — Collection Overview</span>
+
+            <h2 class="mt-2 fw-bold">
+                Start by understanding the collection hierarchy.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-1.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-1.png}"
+                         alt="Postman collection overview showing Auth, Catalog, Customer, and Admin folders">
+                </a>
+            </div>
+
+            <div class="explanation-grid mt-4">
+                <article>
+                    <span>LEFT SIDEBAR</span>
+                    <strong>Collection structure</strong>
+                    <p>
+                        The collection contains an <strong>Auth</strong> folder,
+                        a <strong>Catalog (public)</strong> folder,
+                        a <strong>Customer (userToken)</strong> folder, and an
+                        <strong>Admin (adminToken)</strong> folder.
+                    </p>
+                </article>
+
+                <article>
+                    <span>CENTER PANEL</span>
+                    <strong>Collection-level configuration</strong>
+                    <p>
+                        Selecting the collection itself exposes tabs such as
+                        Overview, Authorization, Scripts, Variables, and Runs.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">03 · Screenshot 2 — Collection Authorization</span>
+
+            <h2 class="mt-2 fw-bold">
+                The collection intentionally uses <code>No Auth</code> at the parent level.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-2.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-2.png}"
+                         alt="Postman collection Authorization tab configured as No Auth">
+                </a>
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Why No Auth?</strong>
+                This collection contains both public requests and requests that use
+                different Bearer tokens. Rather than forcing one authorization method
+                on every request, individual requests define their own authorization
+                behavior when needed.
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">04 · Screenshot 3 — Collection Scripts</span>
+
+            <h2 class="mt-2 fw-bold">
+                There is no global collection script required for this lab.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-3.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-3.png}"
+                         alt="Postman collection Scripts tab with no collection-level scripts">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                The token-capture scripts live on the individual token requests instead.
+                This keeps the behavior close to the request that returns the access token.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">05 · Screenshot 4 — Collection Variables</span>
+
+            <h2 class="mt-2 fw-bold">
+                Variables keep environment-specific values and access tokens reusable.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-4.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-4.png}"
+                         alt="Postman collection variables showing baseUrl keycloakUrl realm adminToken and userToken">
+                </a>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table pw-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Purpose</th>
+                        <th>Local Value</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>baseUrl</code></td>
+                        <td>Spring Boot Resource Server base URL</td>
+                        <td><code>http://localhost:8093</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>keycloakUrl</code></td>
+                        <td>Keycloak server base URL</td>
+                        <td><code>http://localhost:8080</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>realm</code></td>
+                        <td>Realm used for token requests</td>
+                        <td><code>keycloak-ecommerce</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>adminToken</code></td>
+                        <td>Stores the Client Credentials access token</td>
+                        <td>Populated after token request</td>
+                    </tr>
+                    <tr>
+                        <td><code>userToken</code></td>
+                        <td>Stores Alice Nguyen's user access token</td>
+                        <td>Populated after token request</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warning-note mt-4">
+                The screenshot shows real token values from a local lab session.
+                Access tokens are credentials. Do not publish reusable production tokens,
+                passwords, or client secrets in documentation or source control.
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">06 · Screenshot 5 — Collection Runs</span>
+
+            <h2 class="mt-2 fw-bold">
+                The Runs tab tracks Collection Runner executions.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-5.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-5.png}"
+                         alt="Postman Runs tab showing that the collection has not yet been run">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                For a manual teaching session, individual requests can be executed one by one.
+                Later, the Collection Runner can execute a sequence and report passed,
+                failed, skipped, duration, and average response-time information.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">07 · ADMIN Token Request — Screenshots 6–11</span>
+
+            <h2 class="mt-2 fw-bold">
+                Client Credentials authenticates a machine identity to Keycloak.
+            </h2>
+
+            <div class="flow-strip mt-4">
+                <div>POST Token Endpoint</div>
+                <span>→</span>
+                <div>Client ID + Secret</div>
+                <span>→</span>
+                <div>Keycloak</div>
+                <span>→</span>
+                <div>JWT Access Token</div>
+                <span>→</span>
+                <div><code>adminToken</code></div>
+            </div>
+        </section>
+
+        <section class="walk-section mt-4">
+            <span class="section-kicker">08 · Screenshot 6 — ADMIN Token: Params</span>
+
+            <h2 class="mt-2 fw-bold">
+                The token request URL uses collection variables.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-6.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-6.png}"
+                         alt="Postman Get Admin Token request showing token endpoint URL and Params tab">
+                </a>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Request URL</div>
+                <pre th:inline="none"><code>{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                No query parameters are needed. The OAuth2 grant parameters are sent
+                in the form-urlencoded request body.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">09 · Screenshot 7 — ADMIN Token: Authorization</span>
+
+            <h2 class="mt-2 fw-bold">
+                The request inherits <code>No Auth</code> from the collection.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-7.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-7.png}"
+                         alt="Postman Get Admin Token Authorization tab inheriting No Auth from parent">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                Client authentication is not being supplied through Postman's Authorization
+                tab in this collection. The <code>client_id</code> and
+                <code>client_secret</code> are sent as form fields in the request body.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">10 · Screenshot 8 — ADMIN Token: Headers</span>
+
+            <h2 class="mt-2 fw-bold">
+                OAuth2 token requests use form-urlencoded content.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-8.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-8.png}"
+                         alt="Postman Get Admin Token Headers tab showing application/x-www-form-urlencoded">
+                </a>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Content-Type</div>
+                <pre th:inline="none"><code>Content-Type: application/x-www-form-urlencoded</code></pre>
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">11 · Screenshot 9 — ADMIN Token: Body</span>
+
+            <h2 class="mt-2 fw-bold">
+                Three form fields define the Client Credentials request.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-9.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-9.png}"
+                         alt="Postman Get Admin Token body showing client_credentials client_id and client_secret">
+                </a>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table pw-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Value</th>
+                        <th>Meaning</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>grant_type</code></td>
+                        <td><code>client_credentials</code></td>
+                        <td>Requests a token for the software client itself.</td>
+                    </tr>
+                    <tr>
+                        <td><code>client_id</code></td>
+                        <td><code>keycloak-ecommerce-service</code></td>
+                        <td>Identifies the confidential Keycloak client.</td>
+                    </tr>
+                    <tr>
+                        <td><code>client_secret</code></td>
+                        <td>Lab secret</td>
+                        <td>Authenticates the confidential client to Keycloak.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warning-note mt-4">
+                The client secret visible in the screenshot is appropriate only for a
+                disposable training environment. Production client secrets should be
+                generated, protected, rotated, and kept out of screenshots and source control.
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">12 · Screenshot 10 — ADMIN Token: Post-Response Script</span>
+
+            <h2 class="mt-2 fw-bold">
+                The token is captured automatically after Keycloak responds.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-10.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-10.png}"
+                         alt="Postman Get Admin Token post-response script storing adminToken">
+                </a>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Post-response JavaScript</div>
+                <pre th:inline="none"><code>const json = pm.response.json();
+pm.collectionVariables.set('adminToken', json.access_token);</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                This eliminates manual copy/paste. Every successful token request replaces
+                the collection-level <code>adminToken</code> value with the newly issued JWT.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">13 · Screenshot 11 — ADMIN Token: Settings</span>
+
+            <h2 class="mt-2 fw-bold">
+                Request-specific transport settings remain mostly at their defaults.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-11.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-11.png}"
+                         alt="Postman Get Admin Token request Settings tab">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                The screenshot shows options such as redirect behavior, strict HTTP parsing,
+                URL encoding, SSL verification, and cookie handling. These settings are
+                generally not the focus of the OAuth2 grant itself, but they can matter when
+                troubleshooting proxies, TLS, redirects, or unusual server behavior.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">14 · CUSTOMER Token Request — Screenshots 12–16</span>
+
+            <h2 class="mt-2 fw-bold">
+                The local lab also obtains a user token for Alice Nguyen.
+            </h2>
+
+            <div class="flow-strip mt-4">
+                <div>POST Token Endpoint</div>
+                <span>→</span>
+                <div>Username + Password</div>
+                <span>→</span>
+                <div>Keycloak</div>
+                <span>→</span>
+                <div>User JWT</div>
+                <span>→</span>
+                <div><code>userToken</code></div>
+            </div>
+
+            <div class="warning-note mt-4">
+                <strong>Training-only flow:</strong>
+                this request uses the OAuth2 Password Grant / Keycloak Direct Access Grants
+                for convenient local testing. It is not the recommended modern user-facing
+                browser/mobile login flow. For interactive applications, use Authorization
+                Code + PKCE.
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">15 · Screenshot 12 — USER Token: Params</span>
+
+            <h2 class="mt-2 fw-bold">
+                The user-token request uses the same Keycloak token endpoint.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-12.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-12.png}"
+                         alt="Postman Get User Token request showing the Keycloak token endpoint">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                Again, no query parameters are required because the OAuth2 fields are sent
+                in the form-urlencoded body.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">16 · Screenshot 13 — USER Token: Authorization</span>
+
+            <h2 class="mt-2 fw-bold">
+                The user-token request also inherits <code>No Auth</code>.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-13.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-13.png}"
+                         alt="Postman Get User Token Authorization tab inheriting No Auth">
+                </a>
+            </div>
+
+            <p class="section-intro mt-3">
+                The username, password, client ID, and grant type are carried in the body
+                rather than through Postman's Authorization tab.
+            </p>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">17 · Screenshot 14 — USER Token: Headers</span>
+
+            <h2 class="mt-2 fw-bold">
+                The Password Grant request is also form-urlencoded.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-14.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-14.png}"
+                         alt="Postman Get User Token Headers tab with application/x-www-form-urlencoded">
+                </a>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Content-Type</div>
+                <pre th:inline="none"><code>Content-Type: application/x-www-form-urlencoded</code></pre>
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">18 · Screenshot 15 — USER Token: Body</span>
+
+            <h2 class="mt-2 fw-bold">
+                The body identifies the public client and the test user.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-15.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-15.png}"
+                         alt="Postman Get User Token body showing password grant webapp client Alice Nguyen and password">
+                </a>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table pw-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Lab Value</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>grant_type</code></td>
+                        <td><code>password</code></td>
+                        <td>Invokes Keycloak Direct Access Grants.</td>
+                    </tr>
+                    <tr>
+                        <td><code>client_id</code></td>
+                        <td><code>keycloak-ecommerce-webapp</code></td>
+                        <td>Identifies the user-facing client.</td>
+                    </tr>
+                    <tr>
+                        <td><code>username</code></td>
+                        <td><code>alice.nguyen</code></td>
+                        <td>Local CUSTOMER test user.</td>
+                    </tr>
+                    <tr>
+                        <td><code>password</code></td>
+                        <td>Lab password</td>
+                        <td>Authenticates the local test user.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warning-note mt-4">
+                The password shown in the screenshot is a lab credential.
+                Do not reuse real employee/customer credentials in demonstrations,
+                screenshots, documentation, or Postman collections.
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">19 · Screenshot 16 — USER Token: Post-Response Script</span>
+
+            <h2 class="mt-2 fw-bold">
+                The user JWT is stored automatically in <code>userToken</code>.
+            </h2>
+
+            <div class="image-card mt-4">
+                <a th:href="@{/images/postman/pman-16.png}" target="_blank">
+                    <img th:src="@{/images/postman/pman-16.png}"
+                         alt="Postman Get User Token post-response script storing userToken">
+                </a>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Post-response JavaScript</div>
+                <pre th:inline="none"><code>const json = pm.response.json();
+pm.collectionVariables.set('userToken', json.access_token);</code></pre>
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">20 · What Happens After the Tokens Are Saved?</span>
+
+            <h2 class="mt-2 fw-bold">
+                Protected requests reuse the collection variables as Bearer tokens.
+            </h2>
+
+            <div class="token-use-grid mt-4">
+                <article>
+                    <span>CUSTOMER REQUESTS</span>
+                    <strong>Authorization: Bearer {{userToken}}</strong>
+                    <p>
+                        Used for operations such as Who Am I, My Cart, Checkout,
+                        and My Orders.
+                    </p>
+                </article>
+
+                <article>
+                    <span>ADMIN REQUESTS</span>
+                    <strong>Authorization: Bearer {{adminToken}}</strong>
+                    <p>
+                        Used for operations such as Create Product, List All Customers,
+                        Transition Order Status, and Create Shipment.
+                    </p>
+                </article>
+            </div>
+
+            <div class="important-note mt-4">
+                The variable name <code>adminToken</code> does not grant ADMIN authority.
+                The Keycloak service account must actually receive the required realm/client
+                roles so Spring Security can map the JWT to <code>ROLE_ADMIN</code>.
+            </div>
+        </section>
+
+        <section class="walk-section mt-5">
+            <span class="section-kicker">21 · Recommended Teaching Sequence</span>
+
+            <h2 class="mt-2 fw-bold">
+                Demonstrate the collection in this order during the video.
+            </h2>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><p>Show the collection folders and explain the four functional areas.</p></article>
+                <article><span>2</span><p>Show collection variables and explain why tokens are stored centrally.</p></article>
+                <article><span>3</span><p>Open <strong>Get Admin Token</strong> and explain the Client Credentials request.</p></article>
+                <article><span>4</span><p>Send the request and show how the post-response script populates <code>adminToken</code>.</p></article>
+                <article><span>5</span><p>Open <strong>Get User Token</strong> and explain the lab-only Password Grant.</p></article>
+                <article><span>6</span><p>Send the request and show how the script populates <code>userToken</code>.</p></article>
+                <article><span>7</span><p>Call one public catalog endpoint with no token.</p></article>
+                <article><span>8</span><p>Call one CUSTOMER endpoint with <code>userToken</code>.</p></article>
+                <article><span>9</span><p>Call one ADMIN endpoint with <code>adminToken</code>.</p></article>
+                <article><span>10</span><p>Finish with negative tests: no token → 401; CUSTOMER token against ADMIN operation → 403.</p></article>
+            </div>
+        </section>
+
+        <section class="walk-section mt-5 mb-5">
+            <div class="takeaway-card">
+                <span class="section-kicker">Postman Walkthrough Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    The collection turns the Keycloak and Spring Security architecture into an executable demonstration.
+                </h2>
+
+                <p class="mb-0">
+                    The screenshots show how Postman organizes shared variables,
+                    requests OAuth2 tokens, captures those tokens automatically, and
+                    reuses them across secured API calls. That makes the collection
+                    useful not only as a REST client, but also as a repeatable IAM
+                    teaching and security-testing tool.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

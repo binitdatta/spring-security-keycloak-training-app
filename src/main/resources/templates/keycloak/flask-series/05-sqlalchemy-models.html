@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 05 - SQLAlchemy Models | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-05-sqlalchemy-models.css}">
+</head>
+
+<body class="models-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="models-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 05 · SQLALCHEMY DATA MODEL
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Mapping the VendorGate database with SQLAlchemy models
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        These Python classes do not create the database schema. They mirror the
+                        DBA-owned MySQL design so Flask services can work with vendors, contacts,
+                        purchase orders, invoices, and audit records using SQLAlchemy's ORM.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Persistence Path</div>
+                        <div class="hero-flow mt-3">
+                            <div>Flask Route / Service</div>
+                            <span>↓</span>
+                            <div>SQLAlchemy Model</div>
+                            <span>↓</span>
+                            <div>SQLAlchemy Session</div>
+                            <span>↓</span>
+                            <div>MySQL 8 Tables</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · PURPOSE</span>
+
+            <h2 class="mt-2 fw-bold">
+                The ORM mirrors the database — it does not own the schema
+            </h2>
+
+            <p class="section-intro mt-3">
+                The opening comment in <code>models.py</code> establishes an important enterprise
+                rule: the physical database schema is owned outside the Flask application.
+                SQLAlchemy models are therefore mappings to existing MySQL tables, not a mechanism
+                for automatically creating or changing those tables.
+            </p>
+
+            <div class="principle-grid mt-4">
+                <article>
+                    <span class="card-number">01</span>
+                    <h3>DBA-owned DDL</h3>
+                    <p>
+                        Schema creation and change are driven by the SQL DDL, not by
+                        <code>db.create_all()</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">02</span>
+                    <h3>Exact Type Mapping</h3>
+                    <p>
+                        Python-side column definitions are deliberately chosen to match the MySQL
+                        types and constraints.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">03</span>
+                    <h3>Object Navigation</h3>
+                    <p>
+                        SQLAlchemy relationships allow Python code to move naturally between
+                        vendors, contacts, purchase orders, and invoices.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="card-number">04</span>
+                    <h3>Identity Linkage</h3>
+                    <p>
+                        Vendor contacts are linked to Keycloak identities using the OIDC
+                        <code>sub</code> claim stored as <code>keycloak_subject</code>.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · MODEL FILE</span>
+
+            <h2 class="mt-2 fw-bold">
+                The VendorGate <code>models.py</code>
+            </h2>
+
+            <p class="section-intro">
+                The model layer contains five mapped entities: <strong>Vendor</strong>,
+                <strong>VendorContact</strong>, <strong>PurchaseOrder</strong>,
+                <strong>Invoice</strong>, and <strong>AuditLog</strong>.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">models.py — core structure</div>
+<pre><code>class Vendor(db.Model):
+    __tablename__ = "vendors"
+    ...
+
+class VendorContact(db.Model):
+    __tablename__ = "vendor_contacts"
+    ...
+
+class PurchaseOrder(db.Model):
+    __tablename__ = "purchase_orders"
+    ...
+
+class Invoice(db.Model):
+    __tablename__ = "invoices"
+    ...
+
+class AuditLog(db.Model):
+    __tablename__ = "audit_log"
+    ...</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · SQL TYPE MAPPING</span>
+
+            <h2 class="mt-2 fw-bold">
+                Matching MySQL data types precisely
+            </h2>
+
+            <p class="section-intro">
+                The code deliberately avoids loose or convenient type choices when the physical
+                database requires precision. That matters especially for money, identifiers,
+                booleans, and timestamps.
+            </p>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 mapping-table">
+                    <thead>
+                    <tr>
+                        <th>MySQL Concept</th>
+                        <th>SQLAlchemy Mapping</th>
+                        <th>Why it matters</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>DECIMAL(14,2)</code></td>
+                        <td><code>DECIMAL(14, 2)</code></td>
+                        <td>
+                            Financial amounts are represented with decimal precision rather than
+                            floating-point arithmetic.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>CHAR(n)</code></td>
+                        <td><code>CHAR(n)</code></td>
+                        <td>
+                            Fixed-length business identifiers such as vendor codes, PO numbers,
+                            invoice numbers, and UUID-style subjects keep an explicit fixed width.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>TINYINT(1)</code></td>
+                        <td><code>Boolean</code></td>
+                        <td>
+                            MySQL's common boolean representation maps naturally to Python
+                            <code>True</code> / <code>False</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>DATETIME</code></td>
+                        <td><code>DateTime</code></td>
+                        <td>
+                            Business timestamps remain Python <code>datetime</code> values while
+                            mapping to MySQL datetime columns.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>DATE</code></td>
+                        <td><code>Date</code></td>
+                        <td>
+                            Date-only values such as <code>issued_date</code> are not unnecessarily
+                            inflated into timestamps.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="accuracy-note mt-3">
+                <strong>Important modeling principle:</strong>
+                money uses <code>DECIMAL</code>, not <code>Float</code>. This avoids binary
+                floating-point rounding drift in financial data.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · ENTITY RELATIONSHIPS</span>
+
+            <h2 class="mt-2 fw-bold">
+                How the business entities connect
+            </h2>
+
+            <div class="relationship-diagram mt-4">
+                <div class="entity-box primary">
+                    <strong>Vendor</strong>
+                    <small>1 supplier organization</small>
+                </div>
+
+                <div class="relationship-arrow">→</div>
+
+                <div class="relationship-column">
+                    <div class="entity-box">
+                        <strong>VendorContact</strong>
+                        <small>many contacts</small>
+                    </div>
+
+                    <div class="entity-box">
+                        <strong>PurchaseOrder</strong>
+                        <small>many POs</small>
+                    </div>
+
+                    <div class="entity-box">
+                        <strong>Invoice</strong>
+                        <small>many invoices</small>
+                    </div>
+                </div>
+
+                <div class="relationship-arrow">→</div>
+
+                <div class="entity-box">
+                    <strong>Invoice</strong>
+                    <small>also references PurchaseOrder</small>
+                </div>
+            </div>
+
+            <p class="section-intro mt-4">
+                The relationships are bidirectional in Python through
+                <code>relationship(..., back_populates=...)</code>. A Vendor can expose its contacts,
+                purchase orders, and invoices; the related child object can navigate back to its
+                Vendor.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · VENDOR</span>
+
+            <h2 class="mt-2 fw-bold">
+                The supplier master record
+            </h2>
+
+            <div class="entity-layout mt-4">
+                <div class="entity-summary">
+                    <div class="entity-title">Vendor</div>
+                    <p>
+                        Represents the supplier organization itself. It is the parent entity for
+                        contacts, purchase orders, and invoices.
+                    </p>
+
+                    <div class="relationship-list">
+                        <span>Vendor → many VendorContacts</span>
+                        <span>Vendor → many PurchaseOrders</span>
+                        <span>Vendor → many Invoices</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table field-table mb-0">
+                        <thead>
+                        <tr><th>Field</th><th>Meaning</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr><td><code>vendor_id</code></td><td>Auto-incrementing primary key.</td></tr>
+                        <tr><td><code>vendor_code</code></td><td>Unique fixed-length business code.</td></tr>
+                        <tr><td><code>legal_name</code></td><td>Supplier's legal organization name.</td></tr>
+                        <tr><td><code>status</code></td><td>Lifecycle state, defaulting to ACTIVE.</td></tr>
+                        <tr><td><code>created_at</code></td><td>Creation timestamp.</td></tr>
+                        <tr><td><code>updated_at</code></td><td>Last update timestamp.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · VENDOR CONTACT</span>
+
+            <h2 class="mt-2 fw-bold">
+                Connecting Keycloak identities to business records
+            </h2>
+
+            <p class="section-intro">
+                <code>VendorContact</code> is the bridge between IAM identity and the VendorGate
+                business domain. The key field is <code>keycloak_subject</code>, which stores the
+                user's stable OIDC <code>sub</code> identifier.
+            </p>
+
+            <div class="identity-flow mt-4">
+                <div class="flow-box">
+                    <span>1</span>
+                    <strong>Keycloak</strong>
+                    <small>Authenticates user</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>2</span>
+                    <strong>JWT / ID Token</strong>
+                    <small>Contains <code>sub</code></small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>3</span>
+                    <strong>keycloak_subject</strong>
+                    <small>Stored in VendorContact</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">
+                    <span>4</span>
+                    <strong>Vendor</strong>
+                    <small>Business association</small>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 mapping-table">
+                    <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Role in the model</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><code>contact_id</code></td><td>Database primary key.</td></tr>
+                    <tr><td><code>vendor_id</code></td><td>Foreign key linking the person to a Vendor.</td></tr>
+                    <tr><td><code>keycloak_subject</code></td><td>Unique Keycloak/OIDC subject identifier.</td></tr>
+                    <tr><td><code>email</code></td><td>Application-side contact email.</td></tr>
+                    <tr><td><code>full_name</code></td><td>Business display name.</td></tr>
+                    <tr><td><code>portal_role</code></td><td>Portal-specific application role metadata.</td></tr>
+                    <tr><td><code>is_active</code></td><td>Application-level active/inactive flag.</td></tr>
+                    <tr><td><code>last_login_at</code></td><td>Optional timestamp of the most recent login recorded by the app.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="identity-note mt-3">
+                <strong>Why use <code>sub</code>?</strong>
+                The OIDC subject is designed to identify the authenticated principal within the
+                issuer's namespace. It is a much stronger linkage key than using a changeable
+                display attribute such as a person's name.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · PURCHASE ORDER</span>
+
+            <h2 class="mt-2 fw-bold">
+                A vendor-facing commercial commitment
+            </h2>
+
+            <div class="entity-layout mt-4">
+                <div class="entity-summary">
+                    <div class="entity-title">PurchaseOrder</div>
+                    <p>
+                        Represents a purchase order issued to a vendor. It contains a business PO
+                        number, description, exact financial value, state, and issue date.
+                    </p>
+
+                    <div class="relationship-list">
+                        <span>PurchaseOrder → belongs to Vendor</span>
+                        <span>PurchaseOrder → many Invoices</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table field-table mb-0">
+                        <thead>
+                        <tr><th>Field</th><th>Meaning</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr><td><code>po_id</code></td><td>Primary key.</td></tr>
+                        <tr><td><code>po_number</code></td><td>Unique PO business identifier.</td></tr>
+                        <tr><td><code>vendor_id</code></td><td>Supplier foreign key.</td></tr>
+                        <tr><td><code>description</code></td><td>Business description of the purchase.</td></tr>
+                        <tr><td><code>total_amount</code></td><td><code>DECIMAL(14,2)</code> financial value.</td></tr>
+                        <tr><td><code>status</code></td><td>PO lifecycle state, default OPEN.</td></tr>
+                        <tr><td><code>issued_date</code></td><td>Date the PO was issued.</td></tr>
+                        <tr><td><code>created_at</code></td><td>Database/application creation timestamp.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · INVOICE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Linking vendor billing back to the purchase order
+            </h2>
+
+            <p class="section-intro">
+                An Invoice references both the Vendor and the PurchaseOrder. That allows the
+                application to answer both supplier-centric and PO-centric questions without losing
+                the relational integrity enforced by foreign keys.
+            </p>
+
+            <div class="invoice-flow mt-4">
+                <div>Vendor</div>
+                <span>→</span>
+                <div>PurchaseOrder</div>
+                <span>→</span>
+                <div>Invoice</div>
+                <span>→</span>
+                <div>Submitted / Paid State</div>
+            </div>
+
+            <div class="table-responsive mt-4 shadow-sm rounded-4 overflow-hidden">
+                <table class="table align-middle mb-0 mapping-table">
+                    <thead>
+                    <tr><th>Field</th><th>Meaning</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><code>invoice_id</code></td><td>Primary key.</td></tr>
+                    <tr><td><code>invoice_number</code></td><td>Unique business invoice number.</td></tr>
+                    <tr><td><code>po_id</code></td><td>Foreign key to the related purchase order.</td></tr>
+                    <tr><td><code>vendor_id</code></td><td>Foreign key to the supplier.</td></tr>
+                    <tr><td><code>amount</code></td><td>Exact decimal invoice amount.</td></tr>
+                    <tr><td><code>status</code></td><td>Invoice state, default SUBMITTED.</td></tr>
+                    <tr><td><code>submitted_at</code></td><td>Submission timestamp.</td></tr>
+                    <tr><td><code>paid_at</code></td><td>Optional timestamp; null until paid.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · AUDIT LOG</span>
+
+            <h2 class="mt-2 fw-bold">
+                Append-only activity history
+            </h2>
+
+            <p class="section-intro">
+                The model comment explicitly defines the table as append-only from the application's
+                perspective: the application inserts and reads audit records, rather than treating
+                them like normal mutable business data.
+            </p>
+
+            <div class="audit-card mt-4">
+                <div class="audit-flow">
+                    <div>Authenticated User / System Event</div>
+                    <span>→</span>
+                    <div>event_type + event_detail</div>
+                    <span>→</span>
+                    <div>keycloak_subject + IP</div>
+                    <span>→</span>
+                    <div>INSERT AuditLog</div>
+                </div>
+
+                <div class="audit-fields mt-4">
+                    <span><code>audit_id</code></span>
+                    <span><code>keycloak_subject</code></span>
+                    <span><code>event_type</code></span>
+                    <span><code>event_detail</code></span>
+                    <span><code>ip_address</code></span>
+                    <span><code>created_at</code></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · SQLALCHEMY 2.x TYPED MAPPINGS</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>Mapped[...]</code> and <code>mapped_column(...)</code>
+            </h2>
+
+            <p class="section-intro">
+                The models use the SQLAlchemy 2.x typed declarative style. The Python type annotation
+                communicates the expected Python value while <code>mapped_column</code> describes the
+                relational mapping and constraints.
+            </p>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Examples</div>
+<pre><code>vendor_id: Mapped[int] = mapped_column(
+    primary_key=True,
+    autoincrement=True
+)
+
+legal_name: Mapped[str] = mapped_column(
+    String(200),
+    nullable=False
+)
+
+paid_at: Mapped[dt.datetime | None] = mapped_column(
+    DateTime,
+    nullable=True
+)</code></pre>
+            </div>
+
+            <div class="typed-grid mt-4">
+                <article>
+                    <strong><code>Mapped[int]</code></strong>
+                    <p>Expected Python-side value is an integer.</p>
+                </article>
+                <article>
+                    <strong><code>Mapped[str]</code></strong>
+                    <p>Expected Python-side value is text.</p>
+                </article>
+                <article>
+                    <strong><code>Mapped[dt.datetime | None]</code></strong>
+                    <p>The column is optional and may be SQL NULL / Python <code>None</code>.</p>
+                </article>
+                <article>
+                    <strong><code>relationship(...)</code></strong>
+                    <p>Defines object navigation between mapped entities.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · WHAT THE MODELS DO NOT DO</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keep ORM mapping separate from database administration
+            </h2>
+
+            <div class="do-not-grid mt-4">
+                <article>
+                    <span>✕</span>
+                    <strong>No <code>db.create_all()</code></strong>
+                    <p>The application is not the schema provisioning authority.</p>
+                </article>
+                <article>
+                    <span>✕</span>
+                    <strong>No automatic DDL ownership</strong>
+                    <p>The physical schema is created from the DBA-controlled SQL scripts.</p>
+                </article>
+                <article>
+                    <span>✓</span>
+                    <strong>Yes: query and persist business data</strong>
+                    <p>SQLAlchemy maps rows to Python objects and coordinates SQL operations.</p>
+                </article>
+                <article>
+                    <span>✓</span>
+                    <strong>Yes: preserve relational rules</strong>
+                    <p>Primary keys, foreign keys, nullability, and exact data types are mirrored.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">12 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    The model layer is the bridge between Python objects and the DBA-owned schema.
+                </h2>
+
+                <p>
+                    VendorGate uses SQLAlchemy models to represent suppliers, Keycloak-linked vendor
+                    contacts, purchase orders, invoices, and audit events. Relationships provide
+                    convenient object navigation, while database keys and exact column types preserve
+                    the underlying relational design.
+                </p>
+
+                <p class="mb-0">
+                    The most important architectural boundary is deliberate: <strong>the application
+                    consumes the schema; it does not own schema creation.</strong> That separation
+                    supports controlled database change management while still giving Python
+                    developers a clean ORM programming model.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FedRAMP Architecture | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-fedramp.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 19</span><span class="hero-pill">FEDRAMP</span></div>
+<h1 class="hero-title mt-4">FedRAMP Requires Security Controls to Become Part of the Cloud Operating Architecture</h1><p class="hero-copy mt-4">FedRAMP authorization depends on documented, assessable and continuously monitored controls across identity, applications, data, platform, operations and third-party dependencies.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Authorization is not the finish line. Continuous monitoring keeps trust current.</h2><div class="mental-stack mt-4"><div class="m1">Boundary</div><span>↓</span><div class="m2">Controls</div><span>↓</span><div class="m3">Evidence</div><span>↓</span><div class="m4">Continuous Monitoring</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of fedramp</h2><div class="roadmap mt-4"><article><span>1</span><h3>Define the Boundary</h3><p>Systems, data and dependencies</p></article><b>→</b><article><span>2</span><h3>Map Controls</h3><p>Inherited, shared and customer</p></article><b>→</b><article><span>3</span><h3>Implement Security</h3><p>Identity, data, platform and SDLC</p></article><b>→</b><article><span>4</span><h3>Produce Evidence</h3><p>Assessable configuration and logs</p></article><b>→</b><article><span>5</span><h3>Continuously Monitor</h3><p>Findings, drift and remediation</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">PURPOSE</span><h2 class="section-heading">FedRAMP standardizes security authorization for cloud services used by U.S. federal agencies</h2></div></div>
+<p class="section-intro mt-4">FedRAMP provides a standardized approach for assessing, authorizing and continuously monitoring cloud services used by U.S. federal agencies. Architecture teams should treat FedRAMP as an operating security model, not only a one-time authorization artifact.</p>
+<div class="warning mt-4"><strong>Training note:</strong> FedRAMP processes and program implementation evolve. Validate current program requirements, baselines and authorization paths against official FedRAMP guidance for your specific cloud service offering.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">IMPACT LEVELS</span><h2 class="section-heading">Security baselines depend on information impact</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>LOW</span><h3>Low impact</h3><p>Used for systems where loss of confidentiality, integrity or availability would have limited adverse effect.</p></article>
+<article><span>MODERATE</span><h3>Moderate impact</h3><p>Common baseline for many federal cloud workloads with serious but not catastrophic impact.</p></article>
+<article><span>HIGH</span><h3>High impact</h3><p>Stronger controls for systems where compromise could cause severe or catastrophic adverse effect.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">ARCHITECTURE CONTROL LAYERS</span><h2 class="section-heading">Build control implementation into every layer</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>IDENTITY</span><strong>MFA · Privileged Access · Account Lifecycle · Audit</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Secure SDLC · Configuration · Vulnerability Management</strong></div>
+<div class="layer l3"><span>DATA</span><strong>Encryption · Media · Backup · Access Controls</strong></div>
+<div class="layer l4"><span>PLATFORM</span><strong>Network · Hardening · Logging · Boundary Protection</strong></div>
+<div class="layer l5"><span>OPERATIONS</span><strong>Continuous Monitoring · POA&amp;M · Incident Response · Evidence</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">INHERITANCE</span><h2 class="section-heading">Use shared platform controls without losing responsibility clarity</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>CLOUD PROVIDER</span><strong>Inherited Controls</strong></div><b>→</b>
+<div class="flow-node f2"><span>PLATFORM</span><strong>Shared Controls</strong></div><b>→</b>
+<div class="flow-node f3"><span>APPLICATION</span><strong>Customer Controls</strong></div><b>→</b>
+<div class="flow-node f4"><span>EVIDENCE</span><strong>Control Responsibility</strong></div>
+</div><div class="note mt-4">Control inheritance reduces duplication only when responsibility boundaries are explicit and evidence is traceable.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">IDENTITY & ACCESS</span><h2 class="section-heading">Federal cloud services require disciplined account and privileged access management</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>MFA</span><h3>Strong authentication</h3><p>Apply appropriate MFA and privileged access protections.</p></article>
+<article><span>LIFECYCLE</span><h3>Account governance</h3><p>Provision, review, disable and remove accounts predictably.</p></article>
+<article><span>LEAST PRIVILEGE</span><h3>Minimize administrative access</h3><p>Use role separation and controlled elevation.</p></article>
+<article><span>AUDIT</span><h3>Trace privileged activity</h3><p>Administrative actions require durable, reviewable records.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">CONTINUOUS MONITORING</span><h2 class="section-heading">Authorization is maintained through ongoing evidence</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>VULNERABILITIES</span><h3>Scan and remediate</h3><p>Track findings and remediation against required timelines.</p></article>
+<article><span>CONFIGURATION</span><h3>Detect drift</h3><p>Maintain secure baselines and monitor deviations.</p></article>
+<article><span>LOGGING</span><h3>Collect security evidence</h3><p>Retain relevant events for detection and assessment.</p></article>
+<article><span>POA&amp;M</span><h3>Manage open weaknesses</h3><p>Document findings, owners, milestones and risk.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">SUPPLY CHAIN</span><h2 class="section-heading">External dependencies must fit the authorization boundary</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>SAAS</span><h3>Third-party services</h3><p>Know whether external services are inside, outside or inherited by the authorization boundary.</p></article>
+<article><span>SOFTWARE</span><h3>Dependencies and images</h3><p>Manage vulnerability and provenance risk.</p></article>
+<article><span>OPERATIONS</span><h3>Support access</h3><p>Control who can administer systems and from where.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common FedRAMP architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Control text disconnected from system design</h3><p>Documentation says one thing while implementation behaves differently.</p></article>
+<article><span>02</span><h3>Unclear authorization boundary</h3><p>External services and data flows are omitted.</p></article>
+<article><span>03</span><h3>Inherited controls assumed blindly</h3><p>Customer responsibilities remain unimplemented.</p></article>
+<article><span>04</span><h3>Evidence collected manually forever</h3><p>Continuous monitoring becomes expensive and stale.</p></article>
+<article><span>05</span><h3>Privileged accounts too broad</h3><p>Least-privilege requirements are undermined operationally.</p></article>
+<article><span>06</span><h3>POA&amp;M treated as paperwork</h3><p>Known weaknesses remain open without architecture remediation.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Authorization Boundary Diagram</strong><p>Components, data flows and external dependencies.</p></article>
+<article><span>02</span><strong>Control Responsibility Matrix</strong><p>Inherited, shared and customer controls.</p></article>
+<article><span>03</span><strong>FedRAMP Reference Architecture</strong><p>Identity, logging, network, data and operations.</p></article>
+<article><span>04</span><strong>Evidence Automation Plan</strong><p>Telemetry and configuration evidence.</p></article>
+<article><span>05</span><strong>POA&amp;M Architecture Backlog</strong><p>Technical remediation of findings.</p></article>
+<article><span>06</span><strong>Continuous Monitoring Model</strong><p>Scanning, logging, drift and reporting.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">FedRAMP is strongest when control evidence is generated by the architecture itself</h2>
+<p class="mt-3">The goal is not to maintain a giant document separate from the system. The strongest design makes identity, configuration, logging, vulnerability management and recovery controls observable and continuously assessable.</p><div class="final-flow mt-4"><div>Boundary</div><b>→</b><div>Controls</div><b>→</b><div>Implementation</div><b>→</b><div>Evidence</div><b>→</b><div>Continuous Monitoring</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

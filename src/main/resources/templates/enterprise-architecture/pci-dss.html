@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCI DSS Architecture | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-pci-dss.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 21</span><span class="hero-pill">PCI DSS</span></div>
+<h1 class="hero-title mt-4">PCI DSS Architecture Should Minimize Cardholder Data Scope Before Adding More Controls</h1><p class="hero-copy mt-4">Strong payment architecture reduces where account data exists, isolates the Cardholder Data Environment, protects authentication and cryptographic material, and makes every payment-system action attributable.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Reduce scope. Segment strongly. Protect account data. Prove control operation.</h2><div class="mental-stack mt-4"><div class="m1">CDE Scope</div><span>↓</span><div class="m2">Identity</div><span>↓</span><div class="m3">Data Protection</div><span>↓</span><div class="m4">Monitoring</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of pci dss</h2><div class="roadmap mt-4"><article><span>1</span><h3>Map Card Data</h3><p>Collection and flows</p></article><b>→</b><article><span>2</span><h3>Reduce Scope</h3><p>Tokenize and outsource</p></article><b>→</b><article><span>3</span><h3>Segment the CDE</h3><p>Network and access</p></article><b>→</b><article><span>4</span><h3>Secure the SDLC</h3><p>Build and patch safely</p></article><b>→</b><article><span>5</span><h3>Monitor Continuously</h3><p>Logs, testing and evidence</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">SCOPE</span><h2 class="section-heading">PCI DSS architecture begins by reducing the Cardholder Data Environment</h2></div></div>
+<p class="section-intro mt-4">PCI DSS applies to environments that store, process or transmit account data and to systems that can affect the security of that environment. Architecture should minimize scope wherever possible.</p>
+<div class="warning mt-4"><strong>Training note:</strong> PCI DSS requirements and validation obligations depend on merchant/service-provider context. Validate the current standard and applicability against official PCI SSC guidance and your assessor requirements.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">SCOPE REDUCTION</span><h2 class="section-heading">The safest card data is data you do not store</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>TOKENIZE</span><h3>Replace PAN where possible</h3><p>Use payment-provider tokens for downstream business processes.</p></article>
+<article><span>SEGMENT</span><h3>Isolate the CDE</h3><p>Reduce systems and people that can reach cardholder data.</p></article>
+<article><span>OUTSOURCE</span><h3>Use validated payment providers</h3><p>Hosted payment pages or tokenization can reduce enterprise exposure.</p></article>
+<article><span>MINIMIZE</span><h3>Do not retain sensitive authentication data</h3><p>Design workflows so prohibited or unnecessary data is never persisted.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">PCI ARCHITECTURE LAYERS</span><h2 class="section-heading">Protect the CDE horizontally</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>PAYMENT EDGE</span><strong>Hosted Payment · WAF · TLS · API Gateway</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Secure Coding · AuthN/AuthZ · Session Security</strong></div>
+<div class="layer l3"><span>DATA</span><strong>Tokenization · Encryption · Key Management · Retention</strong></div>
+<div class="layer l4"><span>NETWORK</span><strong>Segmentation · Firewall Policy · Egress Control</strong></div>
+<div class="layer l5"><span>OPERATIONS</span><strong>Logging · Vulnerability · Testing · Incident Response</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">IDENTITY</span><h2 class="section-heading">Strong authentication and least privilege protect payment systems</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>UNIQUE IDs</span><h3>No shared administrative users</h3><p>Every privileged action should be attributable.</p></article>
+<article><span>MFA</span><h3>Protect access to the CDE</h3><p>Use strong authentication according to current PCI requirements and access paths.</p></article>
+<article><span>LEAST PRIVILEGE</span><h3>Need-to-know access</h3><p>Limit both users and services.</p></article>
+<article><span>REVIEWS</span><h3>Revalidate access</h3><p>Remove stale or excessive privileges.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">DATA PROTECTION</span><h2 class="section-heading">PAN and cryptographic keys require disciplined handling</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>PAN</span><h3>Protect stored account data</h3><p>Mask displays and minimize storage.</p></article>
+<article><span>ENCRYPTION</span><h3>Protect transmission</h3><p>Use strong cryptography over open/public networks.</p></article>
+<article><span>KEY MANAGEMENT</span><h3>Protect the protection mechanism</h3><p>Control key access, rotation, custody and lifecycle.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">SECURE SDLC</span><h2 class="section-heading">Payment applications need continuous software-security controls</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>SAST/SCA</span><h3>Find code and dependency risk</h3><p>Scan source and third-party packages.</p></article>
+<article><span>SECRETS</span><h3>Prevent credential leakage</h3><p>Scan repositories and build artifacts.</p></article>
+<article><span>TESTING</span><h3>Validate exposed surfaces</h3><p>API, web and penetration testing according to risk and requirements.</p></article>
+<article><span>PATCHING</span><h3>Fix vulnerabilities promptly</h3><p>Track ownership and remediation.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">MONITORING</span><h2 class="section-heading">Payment-system activity must be traceable</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>USER / SERVICE</span><strong>Identity</strong></div><b>→</b>
+<div class="flow-node f2"><span>ACTION</span><strong>Access / Change</strong></div><b>→</b>
+<div class="flow-node f3"><span>CDE</span><strong>Payment Resource</strong></div><b>→</b>
+<div class="flow-node f4"><span>LOGGING</span><strong>Central Monitoring</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common PCI architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Card data in logs</h3><p>Diagnostic systems become part of the CDE.</p></article>
+<article><span>02</span><h3>Flat network</h3><p>Unrelated systems can reach payment components.</p></article>
+<article><span>03</span><h3>Shared admin accounts</h3><p>Actions cannot be attributed.</p></article>
+<article><span>04</span><h3>Storing what is not needed</h3><p>Scope and breach impact grow unnecessarily.</p></article>
+<article><span>05</span><h3>Ignoring third-party scripts</h3><p>Browser payment surfaces can be compromised externally.</p></article>
+<article><span>06</span><h3>Scope defined only annually</h3><p>Architecture changes quietly expand the CDE.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>CDE Boundary Diagram</strong><p>Systems, networks and connected components.</p></article>
+<article><span>02</span><strong>Card Data Flow</strong><p>Collection, processing, transmission and storage.</p></article>
+<article><span>03</span><strong>Segmentation Architecture</strong><p>Network and access boundaries.</p></article>
+<article><span>04</span><strong>Tokenization Design</strong><p>Where PAN is replaced by tokens.</p></article>
+<article><span>05</span><strong>Logging / Monitoring Model</strong><p>CDE events, users and alerts.</p></article>
+<article><span>06</span><strong>PCI Evidence Map</strong><p>Technical controls to assessment evidence.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">The best PCI architecture reduces the number of systems that ever see cardholder data</h2>
+<p class="mt-3">Scope reduction is a security control. Tokenization, strong segmentation, minimal retention, unique identities and continuous monitoring can make the payment environment both safer and easier to govern.</p><div class="final-flow mt-4"><div>Map</div><b>→</b><div>Minimize</div><b>→</b><div>Segment</div><b>→</b><div>Protect</div><b>→</b><div>Monitor</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

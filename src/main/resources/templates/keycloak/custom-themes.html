@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Keycloak Custom Themes | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-custom-themes.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+    <section class="kc-theme-hero">
+        <div class="container py-5 py-lg-6">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <span class="kc-theme-eyebrow">Keycloak 26 · UI Customization</span>
+                    <h1 class="display-4 fw-bold mt-3 mb-3">Keycloak Custom Themes</h1>
+                    <p class="lead mb-4">
+                        Brand Keycloak's authentication, account-management, administration,
+                        welcome, and email experiences without changing the OAuth2, OpenID
+                        Connect, SAML, or session-management protocols underneath them.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="kc-pill">Login</span>
+                        <span class="kc-pill">Account</span>
+                        <span class="kc-pill">Admin</span>
+                        <span class="kc-pill">Welcome</span>
+                        <span class="kc-pill">Email</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="kc-hero-card">
+                        <div class="kc-hero-card-top">
+                            <span class="kc-logo-mark">K</span>
+                            <div>
+                                <small>THEME CONCEPT</small>
+                                <strong>Presentation Layer</strong>
+                            </div>
+                        </div>
+                        <div class="kc-theme-stack mt-4">
+                            <div><span>1</span><b>Keycloak runtime behavior</b></div>
+                            <div class="kc-stack-arrow">↓</div>
+                            <div><span>2</span><b>Theme selection</b></div>
+                            <div class="kc-stack-arrow">↓</div>
+                            <div><span>3</span><b>Templates · CSS · Images · Messages</b></div>
+                            <div class="kc-stack-arrow">↓</div>
+                            <div class="kc-stack-result"><span>4</span><b>Branded user experience</b></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- PURPOSE                                                   -->
+        <!-- ========================================================= -->
+        <section class="kc-section" aria-labelledby="purpose-title">
+            <span class="kc-section-kicker">Purpose</span>
+            <h2 id="purpose-title" class="fw-bold mt-2">Why enterprises create custom Keycloak themes</h2>
+            <p class="text-secondary kc-section-intro">
+                A custom theme lets an organization align Keycloak with its visual identity,
+                user-experience standards, accessibility requirements, and communication style
+                while continuing to use Keycloak's authentication and authorization engine.
+            </p>
+
+            <div class="row g-4 mt-1">
+                <div class="col-md-6 col-xl-3">
+                    <article class="kc-purpose-card h-100">
+                        <span class="kc-card-number">01</span>
+                        <h3>Brand Consistency</h3>
+                        <p>Use corporate logos, colors, typography, imagery, and terminology across identity screens.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <article class="kc-purpose-card h-100">
+                        <span class="kc-card-number">02</span>
+                        <h3>User Trust</h3>
+                        <p>Make sign-in pages recognizable so users know they are interacting with the expected identity platform.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <article class="kc-purpose-card h-100">
+                        <span class="kc-card-number">03</span>
+                        <h3>Enterprise UX</h3>
+                        <p>Apply accessibility, responsive design, messaging, and navigation standards consistently.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <article class="kc-purpose-card h-100">
+                        <span class="kc-card-number">04</span>
+                        <h3>Lifecycle Control</h3>
+                        <p>Version theme assets independently and promote tested branding through development, test, and production.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- THEME TYPES                                               -->
+        <!-- ========================================================= -->
+        <section class="kc-section mt-5" aria-labelledby="types-title">
+            <span class="kc-section-kicker">Five Theme Types</span>
+            <h2 id="types-title" class="fw-bold mt-2">What each Keycloak theme controls</h2>
+
+            <div class="row g-4 mt-2">
+                <div class="col-lg-6 col-xl-4">
+                    <article class="kc-theme-type-card kc-login-card h-100">
+                        <div class="kc-theme-type-header">
+                            <span class="kc-theme-icon">L</span>
+                            <div><small>END USER</small><h3>Login Theme</h3></div>
+                        </div>
+                        <p>Controls the browser pages shown while users authenticate or perform authentication-related actions.</p>
+                        <ul>
+                            <li>Username/password sign-in</li>
+                            <li>Registration and profile forms</li>
+                            <li>Forgot-password and reset-password pages</li>
+                            <li>OTP, WebAuthn, passkeys, required actions</li>
+                            <li>Identity-provider selection and authentication errors</li>
+                        </ul>
+                        <div class="kc-theme-purpose"><strong>Primary goal:</strong> make authentication trustworthy, clear, and on-brand.</div>
+                    </article>
+                </div>
+
+                <div class="col-lg-6 col-xl-4">
+                    <article class="kc-theme-type-card kc-account-card h-100">
+                        <div class="kc-theme-type-header">
+                            <span class="kc-theme-icon">A</span>
+                            <div><small>END USER</small><h3>Account Theme</h3></div>
+                        </div>
+                        <p>Controls the Account Console where authenticated users manage their own identity information.</p>
+                        <ul>
+                            <li>Personal information and profile</li>
+                            <li>Credentials and authentication methods</li>
+                            <li>Sessions and linked accounts</li>
+                            <li>Application access and consent-related views</li>
+                        </ul>
+                        <div class="kc-theme-purpose"><strong>Primary goal:</strong> provide a branded self-service identity experience.</div>
+                    </article>
+                </div>
+
+                <div class="col-lg-6 col-xl-4">
+                    <article class="kc-theme-type-card kc-admin-card h-100">
+                        <div class="kc-theme-type-header">
+                            <span class="kc-theme-icon">AD</span>
+                            <div><small>ADMINISTRATOR</small><h3>Admin Theme</h3></div>
+                        </div>
+                        <p>Controls the Admin Console used by Keycloak administrators and delegated realm administrators.</p>
+                        <ul>
+                            <li>Realm and client administration</li>
+                            <li>Users, groups, roles, sessions, and events</li>
+                            <li>Identity providers and user federation</li>
+                            <li>Security and token configuration screens</li>
+                        </ul>
+                        <div class="kc-theme-purpose"><strong>Primary goal:</strong> align administrative UI branding while retaining admin functionality.</div>
+                    </article>
+                </div>
+
+                <div class="col-lg-6 col-xl-6">
+                    <article class="kc-theme-type-card kc-welcome-card h-100">
+                        <div class="kc-theme-type-header">
+                            <span class="kc-theme-icon">W</span>
+                            <div><small>SERVER ROOT</small><h3>Welcome Theme</h3></div>
+                        </div>
+                        <p>Controls the Keycloak welcome page exposed at the server root. Unlike realm-level themes, it is selected with a server configuration option.</p>
+                        <div class="kc-code-inline mt-3"><code>--spi-theme--welcome-theme=rollingstone</code></div>
+                        <div class="kc-theme-purpose mt-3"><strong>Primary goal:</strong> brand the initial Keycloak landing experience.</div>
+                    </article>
+                </div>
+
+                <div class="col-lg-6 col-xl-6">
+                    <article class="kc-theme-type-card kc-email-card h-100">
+                        <div class="kc-theme-type-header">
+                            <span class="kc-theme-icon">E</span>
+                            <div><small>OUTBOUND COMMUNICATION</small><h3>Email Theme</h3></div>
+                        </div>
+                        <p>Controls email subjects and message bodies generated by Keycloak for identity workflows.</p>
+                        <ul>
+                            <li>Email verification</li>
+                            <li>Password reset</li>
+                            <li>Required-action links</li>
+                            <li>Event and account notifications when enabled</li>
+                        </ul>
+                        <div class="kc-theme-purpose"><strong>Primary goal:</strong> keep security communications recognizable and consistent.</div>
+                    </article>
+                </div>
+            </div>
+
+            <div class="alert alert-primary border-0 shadow-sm mt-4 mb-0">
+                <strong>Keycloak 26 note:</strong> the Admin Console and Account Console are React-based applications. Simple branding can be applied through theme inheritance and resources; deep structural customization should be treated as a separate UI engineering effort and tested carefully during upgrades.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- DIRECTORY STRUCTURE                                       -->
+        <!-- ========================================================= -->
+        <section class="kc-section mt-5" aria-labelledby="structure-title">
+            <span class="kc-section-kicker">Theme Anatomy</span>
+            <h2 id="structure-title" class="fw-bold mt-2">A theme is a directory with one subdirectory per supported type</h2>
+
+            <div class="row g-4 mt-2">
+                <div class="col-xl-7">
+                    <div class="kc-code-card h-100">
+                        <div class="kc-code-title">Example directory structure</div>
+<pre><code>themes/
+└── rollingstone/
+    ├── login/
+    │   ├── theme.properties
+    │   ├── resources/
+    │   │   ├── css/rollingstone.css
+    │   │   └── img/login-hero.jpg
+    │   └── messages/messages_en.properties
+    │
+    ├── account/
+    │   ├── theme.properties
+    │   └── resources/css/account.css
+    │
+    ├── admin/
+    │   ├── theme.properties
+    │   └── resources/css/admin.css
+    │
+    ├── email/
+    │   ├── theme.properties
+    │   ├── messages/messages_en.properties
+    │   └── resources/img/company-logo.png
+    │
+    └── welcome/
+        ├── theme.properties
+        └── resources/css/welcome.css</code></pre>
+                    </div>
+                </div>
+
+                <div class="col-xl-5">
+                    <div class="kc-concept-panel h-100">
+                        <span class="kc-section-kicker">theme.properties</span>
+                        <h3 class="h4 fw-bold mt-2">Inheritance is the key design pattern</h3>
+                        <p>Rather than copying every built-in Keycloak file, extend a parent theme and override only the resources your organization needs.</p>
+                        <div class="kc-code-card compact mt-3">
+                            <div class="kc-code-title">login/theme.properties</div>
+<pre><code>parent=keycloak.v2
+import=common/keycloak
+styles=css/styles.css css/rollingstone.css
+
+darkMode=true
+kcDarkModeClass=pf-v5-theme-dark</code></pre>
+                        </div>
+                        <div class="kc-mini-callout mt-3">
+                            <strong>Upgrade principle</strong>
+                            <span>Override the smallest possible surface area. Replacing upstream templates creates a larger upgrade-maintenance burden.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CREATION FLOW                                             -->
+        <!-- ========================================================= -->
+        <section class="kc-section mt-5" aria-labelledby="creation-title">
+            <span class="kc-section-kicker">Creation Workflow</span>
+            <h2 id="creation-title" class="fw-bold mt-2">How to create a custom theme</h2>
+
+            <div class="kc-steps mt-4">
+                <article><span>1</span><div><h3>Name the theme</h3><p>Create <code>$KEYCLOAK_HOME/themes/rollingstone</code>. The directory name becomes the theme name visible to Keycloak.</p></div></article>
+                <article><span>2</span><div><h3>Create only the theme types you need</h3><p>Add <code>login</code>, <code>account</code>, <code>admin</code>, <code>email</code>, and/or <code>welcome</code> directories.</p></div></article>
+                <article><span>3</span><div><h3>Add theme.properties</h3><p>Define the parent, imported common resources, styles, scripts, localization, dark-mode behavior, and custom properties.</p></div></article>
+                <article><span>4</span><div><h3>Add CSS, images, messages, and optional templates</h3><p>Place static resources beneath <code>resources/</code>. Use FreeMarker overrides only when CSS and configuration cannot achieve the required design.</p></div></article>
+                <article><span>5</span><div><h3>Disable cache during development</h3><p>Start Keycloak with theme and template caches disabled so edits can be refreshed immediately.</p></div></article>
+                <article><span>6</span><div><h3>Select the realm themes</h3><p>Use <strong>Realm Settings → Themes</strong> for login, account, admin, and email. Configure the welcome theme at server startup.</p></div></article>
+                <article><span>7</span><div><h3>Version and test</h3><p>Test login, MFA, registration, required actions, error states, account UI, admin UI, email rendering, mobile behavior, accessibility, and dark mode.</p></div></article>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- INSTALLATION TABS                                         -->
+        <!-- ========================================================= -->
+        <section class="kc-section mt-5" aria-labelledby="deployment-title">
+            <span class="kc-section-kicker">Deployment</span>
+            <h2 id="deployment-title" class="fw-bold mt-2">Install the same theme in standalone, Docker, and Kubernetes environments</h2>
+
+            <ul class="nav nav-pills kc-deploy-tabs mt-4" id="kcDeployTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#standalone-panel" type="button" role="tab">1. Standalone</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#docker-panel" type="button" role="tab">2. Docker / Podman</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#kubernetes-panel" type="button" role="tab">3. Kubernetes</button>
+                </li>
+            </ul>
+
+            <div class="tab-content mt-4">
+
+                <section class="tab-pane fade show active" id="standalone-panel" role="tabpanel">
+                    <div class="kc-deploy-panel">
+                        <div class="row g-4">
+                            <div class="col-lg-5">
+                                <h3>Standalone Keycloak distribution</h3>
+                                <p>Best for local development, labs, and directly managed Keycloak hosts.</p>
+                                <ol>
+                                    <li>Copy the theme folder beneath <code>$KEYCLOAK_HOME/themes/</code>.</li>
+                                    <li>Start or restart Keycloak.</li>
+                                    <li>Select the realm-level theme types in the Admin Console.</li>
+                                    <li>For live development, disable theme caches.</li>
+                                </ol>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="kc-code-card">
+                                    <div class="kc-code-title">Standalone installation</div>
+<pre><code># Copy the complete theme
+cp -R rollingstone "$KEYCLOAK_HOME/themes/rollingstone"
+
+# Development: disable theme caching
+"$KEYCLOAK_HOME/bin/kc.sh" start-dev \
+  --http-port=9099 \
+  --spi-theme--static-max-age=-1 \
+  --spi-theme--cache-themes=false \
+  --spi-theme--cache-templates=false
+
+# If an old cached theme survives
+rm -rf "$KEYCLOAK_HOME/data/tmp/kc-gzip-cache"</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-pane fade" id="docker-panel" role="tabpanel">
+                    <div class="kc-deploy-panel">
+                        <div class="row g-4">
+                            <div class="col-lg-5">
+                                <h3>Docker or Podman</h3>
+                                <p>For repeatable environments, bake the theme into a versioned Keycloak container image instead of manually changing a running container.</p>
+                                <div class="kc-mini-callout">
+                                    <strong>Development option</strong>
+                                    <span>A bind mount into <code>/opt/keycloak/themes</code> is convenient for local editing.</span>
+                                </div>
+                                <div class="kc-mini-callout mt-3">
+                                    <strong>Production option</strong>
+                                    <span>Build and publish an immutable image containing the theme, or package the theme as a versioned JAR under <code>/opt/keycloak/providers</code>.</span>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="kc-code-card mb-4">
+                                    <div class="kc-code-title">Containerfile / Dockerfile — theme directory</div>
+<pre><code>FROM quay.io/keycloak/keycloak:26.7.1
+
+COPY --chown=keycloak:keycloak \
+  themes/rollingstone \
+  /opt/keycloak/themes/rollingstone
+
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]</code></pre>
+                                </div>
+                                <div class="kc-code-card">
+                                    <div class="kc-code-title">Local bind-mount example</div>
+<pre><code>docker run --rm -p 9099:8080 \
+  -v "$PWD/themes/rollingstone:/opt/keycloak/themes/rollingstone:ro" \
+  quay.io/keycloak/keycloak:26.7.1 \
+  start-dev \
+  --spi-theme--static-max-age=-1 \
+  --spi-theme--cache-themes=false \
+  --spi-theme--cache-templates=false</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-pane fade" id="kubernetes-panel" role="tabpanel">
+                    <div class="kc-deploy-panel">
+                        <div class="row g-4">
+                            <div class="col-lg-5">
+                                <h3>Kubernetes / OpenShift</h3>
+                                <p>Use the same immutable-image model: build a Keycloak image containing the theme, publish it to your registry, and let Kubernetes roll out the new version.</p>
+                                <ol>
+                                    <li>Build <code>rollingstone-keycloak:26.7.1-theme-v1</code>.</li>
+                                    <li>Push the image to the organization registry.</li>
+                                    <li>Reference the image from your Deployment, StatefulSet, Helm values, or Keycloak Operator configuration.</li>
+                                    <li>Use at least two replicas and an appropriate rolling-update strategy when uptime matters.</li>
+                                </ol>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="kc-code-card mb-4">
+                                    <div class="kc-code-title">Generic Kubernetes workload</div>
+<pre><code>spec:
+  template:
+    spec:
+      containers:
+        - name: keycloak
+          image: registry.example.com/iam/rollingstone-keycloak:26.7.1-theme-v1
+          args: ["start", "--optimized"]
+          ports:
+            - containerPort: 8080</code></pre>
+                                </div>
+                                <div class="kc-code-card">
+                                    <div class="kc-code-title">Keycloak Operator concept</div>
+<pre><code>apiVersion: k8s.keycloak.org/v2beta1
+kind: Keycloak
+metadata:
+  name: enterprise-keycloak
+spec:
+  instances: 2
+  image: registry.example.com/iam/rollingstone-keycloak:26.7.1-theme-v1
+  update:
+    strategy: Auto</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PRODUCTION ARCHIVE                                        -->
+        <!-- ========================================================= -->
+        <section class="kc-section mt-5" aria-labelledby="archive-title">
+            <span class="kc-section-kicker">Production Packaging</span>
+            <h2 id="archive-title" class="fw-bold mt-2">A versioned theme JAR is useful for clustered production environments</h2>
+            <p class="text-secondary kc-section-intro">
+                Keycloak can load a theme either from the server's <code>themes</code> directory or from an archive.
+                An archive makes the release immutable and easier to distribute consistently across multiple Keycloak instances.
+            </p>
+
+            <div class="row g-4 mt-2">
+                <div class="col-lg-6">
+                    <div class="kc-code-card h-100">
+                        <div class="kc-code-title">Archive layout</div>
+<pre><code>rollingstone-theme.jar
+├── META-INF/
+│   └── keycloak-themes.json
+└── theme/
+    └── rollingstone/
+        ├── login/...
+        ├── account/...
+        ├── admin/...
+        ├── email/...
+        └── welcome/...</code></pre>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="kc-code-card h-100">
+                        <div class="kc-code-title">META-INF/keycloak-themes.json</div>
+<pre><code>{
+  "themes": [
+    {
+      "name": "rollingstone",
+      "types": [
+        "login",
+        "account",
+        "admin",
+        "email",
+        "welcome"
+      ]
+    }
+  ]
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning border-0 shadow-sm mt-4 mb-0">
+                <strong>Security boundary:</strong> Keycloak can render FreeMarker templates from themes at runtime. Treat theme source and theme archives as trusted server-side code artifacts; restrict who can modify or deploy them.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SELECTION                                                  -->
+        <!-- ========================================================= -->
+        <section class="kc-section mt-5" aria-labelledby="selection-title">
+            <span class="kc-section-kicker">Activation</span>
+            <h2 id="selection-title" class="fw-bold mt-2">How the theme becomes active</h2>
+
+            <div class="kc-activation-flow mt-4">
+                <article><span>1</span><strong>Deploy theme</strong><small>themes/ or providers/</small></article>
+                <div>→</div>
+                <article><span>2</span><strong>Restart / roll out</strong><small>Keycloak loads resources</small></article>
+                <div>→</div>
+                <article><span>3</span><strong>Realm Settings</strong><small>Themes tab</small></article>
+                <div>→</div>
+                <article><span>4</span><strong>Select theme</strong><small>Login · Account · Admin · Email</small></article>
+                <div>→</div>
+                <article><span>5</span><strong>Test</strong><small>Authentication and consoles</small></article>
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm mt-4 mb-0">
+                <strong>Master Admin Console:</strong> to change the appearance of the master Admin Console, select the Admin theme on the <strong>master</strong> realm. The welcome theme is configured separately through the server theme SPI option.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- OPERATING GUIDELINES                                      -->
+        <!-- ========================================================= -->
+        <section class="kc-section mt-5 mb-3" aria-labelledby="guidelines-title">
+            <span class="kc-section-kicker">Enterprise Guidance</span>
+            <h2 id="guidelines-title" class="fw-bold mt-2">Treat themes like application code</h2>
+
+            <div class="table-responsive shadow-sm rounded-4 mt-4">
+                <table class="table table-hover align-middle mb-0 bg-white kc-guidance-table">
+                    <thead class="table-primary">
+                    <tr><th>Practice</th><th>Why it matters</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><strong>Extend, do not edit bundled themes</strong></td><td>Preserves a clean upgrade path and keeps vendor files intact.</td></tr>
+                    <tr><td><strong>Prefer CSS/resource overrides</strong></td><td>Reduces coupling to Keycloak's internal templates and React console structure.</td></tr>
+                    <tr><td><strong>Pin the Keycloak version</strong></td><td>Theme behavior can change across releases; test against the exact runtime version.</td></tr>
+                    <tr><td><strong>Version the theme artifact</strong></td><td>Lets operations roll forward, roll back, and audit deployed branding.</td></tr>
+                    <tr><td><strong>Test every authentication path</strong></td><td>A beautiful username/password page is not enough; MFA, recovery, errors, required actions, and federation must remain usable.</td></tr>
+                    <tr><td><strong>Restore caching in production</strong></td><td>Disabling theme caches is a development convenience and can reduce production performance.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,922 @@
+/* ==========================================================================
+   Keycloak Product Overview
+   Spring Security Lab — Bright Blue Training Theme
+   ========================================================================== */
+
+:root {
+    --kpo-blue-50: #edf6ff;
+    --kpo-blue-100: #dcecff;
+    --kpo-blue-200: #bfdcff;
+    --kpo-blue-400: #3488f8;
+    --kpo-blue-500: #1473e6;
+    --kpo-blue-600: #075fc8;
+    --kpo-blue-700: #064ca3;
+    --kpo-cyan: #16c7ff;
+    --kpo-navy: #071b3e;
+    --kpo-navy-2: #0c2b58;
+    --kpo-ink: #10213d;
+    --kpo-muted: #5b6f8e;
+    --kpo-border: #d5e3f2;
+    --kpo-page: #f5f9ff;
+    --kpo-white: #ffffff;
+    --kpo-shadow: 0 18px 50px rgba(12, 49, 95, .10);
+}
+
+body {
+    color: var(--kpo-ink);
+    background: var(--kpo-page);
+}
+
+.py-lg-6 {
+    padding-top: 5rem !important;
+    padding-bottom: 5rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   HERO
+   -------------------------------------------------------------------------- */
+
+.kpo-hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(circle at 82% 18%, rgba(57, 161, 255, .42), transparent 26%),
+        radial-gradient(circle at 18% 90%, rgba(22, 199, 255, .18), transparent 30%),
+        linear-gradient(135deg, #0649a9 0%, #0871e6 56%, #1489ff 100%);
+}
+
+.kpo-hero::before {
+    content: "";
+    position: absolute;
+    width: 580px;
+    height: 580px;
+    right: -180px;
+    top: -250px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 50%;
+}
+
+.kpo-hero::after {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    right: -40px;
+    top: -130px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 50%;
+}
+
+.kpo-hero .container {
+    position: relative;
+    z-index: 1;
+}
+
+.kpo-eyebrow,
+.kpo-section-kicker {
+    display: inline-block;
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.kpo-eyebrow {
+    color: #d7edff;
+}
+
+.kpo-hero h1 {
+    max-width: 900px;
+    letter-spacing: -.035em;
+}
+
+.kpo-hero .lead {
+    max-width: 820px;
+    line-height: 1.7;
+    color: rgba(255,255,255,.92);
+}
+
+.kpo-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .58rem .9rem;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 999px;
+    background: rgba(255,255,255,.11);
+    color: #fff;
+    font-size: .83rem;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+}
+
+.kpo-hero-card {
+    padding: 2rem;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 24px;
+    background: rgba(3, 24, 64, .78);
+    box-shadow: 0 30px 80px rgba(0, 22, 64, .30);
+    backdrop-filter: blur(12px);
+}
+
+.kpo-card-label {
+    color: #8fdcff;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+}
+
+.kpo-security-desk > div:not(.kpo-security-arrow) {
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07);
+}
+
+.kpo-security-desk > div > span {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-right: .55rem;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--kpo-blue-600);
+    font-weight: 800;
+}
+
+.kpo-security-desk strong {
+    display: inline;
+}
+
+.kpo-security-desk small {
+    display: block;
+    margin-top: .5rem;
+    color: rgba(255,255,255,.7);
+}
+
+.kpo-security-arrow {
+    padding: .35rem 0;
+    text-align: center;
+    color: #65cfff;
+    font-weight: 900;
+}
+
+.kpo-security-desk .kpo-result {
+    background: linear-gradient(135deg, rgba(22,199,255,.20), rgba(20,115,230,.28));
+}
+
+/* --------------------------------------------------------------------------
+   GENERAL SECTIONS
+   -------------------------------------------------------------------------- */
+
+.kpo-section {
+    scroll-margin-top: 90px;
+}
+
+.kpo-section-kicker {
+    color: var(--kpo-blue-600);
+}
+
+.kpo-section h2 {
+    color: var(--kpo-navy);
+    letter-spacing: -.02em;
+}
+
+.kpo-section-intro {
+    max-width: 980px;
+    line-height: 1.7;
+}
+
+/* --------------------------------------------------------------------------
+   FOUNDATION
+   -------------------------------------------------------------------------- */
+
+.kpo-foundation-card {
+    padding: 1.6rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(12,49,95,.06);
+}
+
+.kpo-card-number {
+    display: inline-block;
+    color: var(--kpo-blue-500);
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.kpo-foundation-card h3 {
+    margin-top: .85rem;
+    color: var(--kpo-navy);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.kpo-foundation-card p {
+    margin-bottom: 0;
+    color: var(--kpo-muted);
+    line-height: 1.65;
+}
+
+/* --------------------------------------------------------------------------
+   ORIGIN / REPOSITORY
+   -------------------------------------------------------------------------- */
+
+.kpo-story-card,
+.kpo-repo-card {
+    padding: 1.8rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: var(--kpo-shadow);
+}
+
+.kpo-story-step {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 1.25rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid #e7eef7;
+}
+
+.kpo-story-step:first-child {
+    padding-top: 0;
+}
+
+.kpo-story-step:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.kpo-story-step > span {
+    align-self: start;
+    padding: .45rem .65rem;
+    border-radius: 999px;
+    background: var(--kpo-blue-50);
+    color: var(--kpo-blue-600);
+    font-size: .72rem;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: .08em;
+}
+
+.kpo-story-step h3 {
+    color: var(--kpo-navy);
+    font-size: 1.12rem;
+    font-weight: 800;
+}
+
+.kpo-story-step p {
+    margin-bottom: 0;
+    color: var(--kpo-muted);
+    line-height: 1.7;
+}
+
+.kpo-repo-card {
+    background:
+        radial-gradient(circle at top right, rgba(20,115,230,.10), transparent 34%),
+        #fff;
+}
+
+.kpo-repo-box {
+    padding: 1.1rem;
+    border-radius: 14px;
+    background: var(--kpo-navy);
+}
+
+.kpo-repo-box span {
+    display: block;
+    margin-bottom: .4rem;
+    color: #96c9ff;
+    font-size: .74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.kpo-repo-box code {
+    color: #fff;
+    font-size: .92rem;
+}
+
+.kpo-facts {
+    margin: 0;
+}
+
+.kpo-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .78rem 0;
+    border-bottom: 1px solid #e8eef6;
+}
+
+.kpo-facts dt {
+    color: var(--kpo-muted);
+}
+
+.kpo-facts dd {
+    margin: 0;
+    color: var(--kpo-navy);
+    font-weight: 800;
+    text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   ARCHITECTURE
+   -------------------------------------------------------------------------- */
+
+.kpo-architecture-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1.18fr auto 1fr;
+    align-items: stretch;
+    gap: .8rem;
+}
+
+.kpo-flow-node {
+    min-height: 170px;
+    padding: 1.4rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 26px rgba(12,49,95,.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.kpo-flow-node > span {
+    color: var(--kpo-blue-500);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .1em;
+}
+
+.kpo-flow-node strong {
+    margin-top: .55rem;
+    color: var(--kpo-navy);
+    font-size: 1.25rem;
+}
+
+.kpo-flow-node small {
+    margin-top: .55rem;
+    color: var(--kpo-muted);
+    line-height: 1.55;
+}
+
+.kpo-flow-keycloak {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(145deg, #071d42, #0b5dc5);
+    box-shadow: 0 20px 45px rgba(5,71,158,.20);
+}
+
+.kpo-flow-keycloak > span,
+.kpo-flow-keycloak small {
+    color: #b9e4ff;
+}
+
+.kpo-flow-keycloak strong {
+    color: #fff;
+}
+
+.kpo-flow-arrow {
+    align-self: center;
+    color: var(--kpo-blue-500);
+    font-size: 1.8rem;
+    font-weight: 900;
+}
+
+.kpo-analogy-card {
+    padding: 1.45rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.kpo-analogy-card > span {
+    color: var(--kpo-blue-600);
+    font-size: .7rem;
+    font-weight: 900;
+    letter-spacing: .1em;
+}
+
+.kpo-analogy-card h3 {
+    margin-top: .7rem;
+    color: var(--kpo-navy);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.kpo-analogy-card p {
+    margin-bottom: 0;
+    color: var(--kpo-muted);
+    line-height: 1.65;
+}
+
+.kpo-analogy-primary {
+    border-color: #9ac8ff;
+    background: var(--kpo-blue-50);
+}
+
+/* --------------------------------------------------------------------------
+   PROTOCOLS
+   -------------------------------------------------------------------------- */
+
+.kpo-protocol-card {
+    padding: 1.6rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(12,49,95,.06);
+}
+
+.kpo-protocol-badge {
+    display: inline-block;
+    padding: .4rem .65rem;
+    border-radius: 999px;
+    background: var(--kpo-blue-500);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 900;
+}
+
+.kpo-protocol-card h3 {
+    margin-top: .9rem;
+    color: var(--kpo-navy);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.kpo-protocol-card p {
+    color: var(--kpo-muted);
+    line-height: 1.65;
+}
+
+.kpo-plain-language {
+    padding: .9rem;
+    border-radius: 12px;
+    background: #f5f9ff;
+    color: #3f5678;
+    font-size: .9rem;
+}
+
+/* --------------------------------------------------------------------------
+   CAPABILITY GRID
+   -------------------------------------------------------------------------- */
+
+.kpo-capability-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.kpo-capability-grid article {
+    padding: 1.4rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.kpo-capability-grid article > span {
+    color: var(--kpo-blue-500);
+    font-weight: 900;
+}
+
+.kpo-capability-grid h3 {
+    margin-top: .7rem;
+    color: var(--kpo-navy);
+    font-size: 1.04rem;
+    font-weight: 800;
+}
+
+.kpo-capability-grid p {
+    margin-bottom: 0;
+    color: var(--kpo-muted);
+    line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   MARKET
+   -------------------------------------------------------------------------- */
+
+.kpo-market-card {
+    padding: 1.5rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(12,49,95,.05);
+}
+
+.kpo-market-type {
+    color: var(--kpo-blue-500);
+    font-size: .72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+}
+
+.kpo-market-card h3 {
+    margin-top: .65rem;
+    color: var(--kpo-navy);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.kpo-market-card p {
+    color: var(--kpo-muted);
+    line-height: 1.65;
+}
+
+.kpo-market-overlap {
+    padding: .75rem;
+    border-radius: 12px;
+    background: #f2f7fd;
+    color: #365271;
+    font-size: .83rem;
+    font-weight: 700;
+}
+
+.kpo-market-open {
+    border-color: #9bc9ff;
+    background:
+        radial-gradient(circle at 90% 5%, rgba(22,199,255,.13), transparent 30%),
+        #f8fcff;
+}
+
+/* --------------------------------------------------------------------------
+   INDUSTRIES
+   -------------------------------------------------------------------------- */
+
+.kpo-universal-problem {
+    padding: 1.4rem;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #08234e, #075fc8);
+    box-shadow: 0 22px 50px rgba(7,64,142,.16);
+}
+
+.kpo-universal-center {
+    padding: 1.5rem;
+    text-align: center;
+    color: #fff;
+}
+
+.kpo-universal-center > span {
+    color: #9ee4ff;
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .12em;
+}
+
+.kpo-universal-center h3 {
+    margin: .8rem auto;
+    max-width: 850px;
+    font-weight: 800;
+}
+
+.kpo-universal-center div {
+    color: rgba(255,255,255,.8);
+}
+
+.kpo-industry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.kpo-industry-grid article {
+    padding: 1.4rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.kpo-industry-grid article > span {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--kpo-blue-50);
+    color: var(--kpo-blue-600);
+    font-weight: 900;
+}
+
+.kpo-industry-grid h3 {
+    margin-top: .9rem;
+    color: var(--kpo-navy);
+    font-size: 1.07rem;
+    font-weight: 800;
+}
+
+.kpo-industry-grid p {
+    margin-bottom: 0;
+    color: var(--kpo-muted);
+    line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   PORTABILITY
+   -------------------------------------------------------------------------- */
+
+.kpo-portability-callout {
+    padding: 2rem;
+    border-radius: 22px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 90% 20%, rgba(22,199,255,.28), transparent 30%),
+        linear-gradient(135deg, #071c40, #0a58b9);
+    box-shadow: var(--kpo-shadow);
+}
+
+.kpo-portability-label {
+    color: #8fdcff;
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .12em;
+}
+
+.kpo-portability-callout h3 {
+    margin-top: .7rem;
+    font-weight: 800;
+}
+
+.kpo-portability-callout p {
+    color: rgba(255,255,255,.82);
+    line-height: 1.7;
+}
+
+/* --------------------------------------------------------------------------
+   SKILLS PYRAMID
+   -------------------------------------------------------------------------- */
+
+.kpo-skills-pyramid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .7rem;
+}
+
+.kpo-skill-layer {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 16px;
+    border: 1px solid var(--kpo-border);
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(12,49,95,.05);
+}
+
+.kpo-skill-layer > span {
+    color: var(--kpo-blue-500);
+    font-size: .78rem;
+    font-weight: 900;
+}
+
+.kpo-skill-layer strong {
+    display: block;
+    color: var(--kpo-navy);
+}
+
+.kpo-skill-layer small {
+    display: block;
+    margin-top: .35rem;
+    color: var(--kpo-muted);
+}
+
+.kpo-skill-five { width: 68%; }
+.kpo-skill-four { width: 76%; }
+.kpo-skill-three { width: 84%; }
+.kpo-skill-two { width: 92%; }
+.kpo-skill-one {
+    width: 100%;
+    border-color: #9ac8ff;
+    background: var(--kpo-blue-50);
+}
+
+/* --------------------------------------------------------------------------
+   ROLES
+   -------------------------------------------------------------------------- */
+
+.kpo-role-card {
+    padding: 1.5rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.kpo-role-card > span {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--kpo-navy);
+    color: #fff;
+    font-size: .74rem;
+    font-weight: 900;
+}
+
+.kpo-role-card h3 {
+    margin-top: .9rem;
+    color: var(--kpo-navy);
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.kpo-role-card p {
+    margin-bottom: 0;
+    color: var(--kpo-muted);
+    line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   FINAL CALLOUT
+   -------------------------------------------------------------------------- */
+
+.kpo-final-callout {
+    padding: 2.2rem;
+    border: 1px solid #a9cdf7;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 100% 0, rgba(20,115,230,.10), transparent 30%),
+        #fff;
+    box-shadow: var(--kpo-shadow);
+}
+
+.kpo-final-callout strong {
+    color: var(--kpo-blue-600);
+    font-size: 1.05rem;
+}
+
+.kpo-final-callout p {
+    margin-top: .45rem;
+    margin-bottom: 0;
+    color: var(--kpo-muted);
+    line-height: 1.65;
+}
+
+/* --------------------------------------------------------------------------
+   SOURCES
+   -------------------------------------------------------------------------- */
+
+.kpo-source-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .9rem;
+}
+
+.kpo-source-grid a {
+    display: block;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--kpo-border);
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.kpo-source-grid a:hover {
+    transform: translateY(-2px);
+    border-color: #9cc8ff;
+    box-shadow: 0 10px 25px rgba(12,49,95,.08);
+}
+
+.kpo-source-grid strong {
+    display: block;
+    color: var(--kpo-blue-600);
+}
+
+.kpo-source-grid span {
+    display: block;
+    margin-top: .25rem;
+    color: var(--kpo-muted);
+    font-size: .88rem;
+}
+
+/* --------------------------------------------------------------------------
+   TABLES
+   -------------------------------------------------------------------------- */
+
+.kpo-section .table {
+    --bs-table-hover-bg: #f5f9ff;
+}
+
+.kpo-section .table th {
+    white-space: nowrap;
+    color: #11335d;
+    font-size: .86rem;
+}
+
+.kpo-section .table td {
+    color: #455c7a;
+    line-height: 1.55;
+}
+
+.kpo-section .table code {
+    color: #b42566;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1199.98px) {
+
+    .kpo-capability-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kpo-industry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 991.98px) {
+
+    .kpo-architecture-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .kpo-flow-arrow {
+        transform: rotate(90deg);
+        justify-self: center;
+    }
+
+    .kpo-skill-five,
+    .kpo-skill-four,
+    .kpo-skill-three,
+    .kpo-skill-two,
+    .kpo-skill-one {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 767.98px) {
+
+    .kpo-story-step {
+        grid-template-columns: 1fr;
+    }
+
+    .kpo-capability-grid,
+    .kpo-industry-grid,
+    .kpo-source-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpo-skill-layer {
+        grid-template-columns: 1fr;
+    }
+
+    .kpo-hero-card {
+        padding: 1.5rem;
+    }
+
+    .kpo-final-callout {
+        padding: 1.5rem;
+    }
+
+}
+
+@media print {
+
+    .navbar,
+    footer,
+    .btn {
+        display: none !important;
+    }
+
+    .kpo-hero {
+        color: #000;
+        background: #fff !important;
+    }
+
+    .kpo-hero .lead,
+    .kpo-eyebrow {
+        color: #333 !important;
+    }
+
+    .kpo-pill {
+        color: #222;
+        border-color: #aaa;
+        background: #fff;
+    }
+
+    .kpo-hero-card,
+    .kpo-portability-callout,
+    .kpo-universal-problem,
+    .kpo-flow-keycloak {
+        color: #000;
+        background: #fff !important;
+        border: 1px solid #aaa !important;
+        box-shadow: none !important;
+    }
+
+}

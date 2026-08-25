@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 13 - Runtime Entry Points | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-13-runtime-entrypoints.css}">
+</head>
+
+<body class="runtime-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="runtime-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 13 · RUNTIME ENTRY POINTS
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding <code>run_dev.sh</code>, <code>wsgi.py</code>, and <code>gunicorn.conf.py</code>
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        These three files answer three different operational questions:
+                        how developers start VendorGate locally, how a WSGI server obtains the Flask
+                        application object, and how Gunicorn is configured to run that application
+                        with multiple workers and threads.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Runtime Paths</div>
+                        <div class="hero-flow mt-3">
+                            <div>Local Development</div>
+                            <span>↓</span>
+                            <div>run_dev.sh → Flask :5000</div>
+                            <div class="hero-divider"></div>
+                            <div>Production-Style</div>
+                            <span>↓</span>
+                            <div>Gunicorn → wsgi:app → :8000</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · THE THREE FILES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Each file has one clear responsibility
+            </h2>
+
+            <div class="three-file-grid mt-4">
+
+                <article>
+                    <span class="file-badge">run_dev.sh</span>
+                    <h3>Developer Launcher</h3>
+                    <p>
+                        Prepares the Flask development environment, installs the project in editable
+                        mode, and launches the Flask development server with automatic reload on port 5000.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">wsgi.py</span>
+                    <h3>WSGI Entrypoint</h3>
+                    <p>
+                        Loads local environment variables when appropriate, imports
+                        <code>create_app()</code>, creates the Flask application, and exposes it as
+                        <code>app</code> for Gunicorn.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">gunicorn.conf.py</span>
+                    <h3>Gunicorn Runtime Policy</h3>
+                    <p>
+                        Defines the listening address, worker/thread model, timeouts, and stdout/stderr
+                        logging behavior used by the production-style WSGI server.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · DEVELOPMENT VS PRODUCTION-STYLE EXECUTION</span>
+
+            <h2 class="mt-2 fw-bold">
+                Two ways to start the same application factory
+            </h2>
+
+            <div class="runtime-comparison mt-4">
+
+                <article class="dev-card">
+                    <span>DEVELOPMENT</span>
+                    <h3><code>./run_dev.sh</code></h3>
+                    <div class="runtime-flow">
+                        <div>Bash Script</div>
+                        <span>→</span>
+                        <div>Flask CLI</div>
+                        <span>→</span>
+                        <div><code>vendorgate:create_app</code></div>
+                        <span>→</span>
+                        <div>Port 5000</div>
+                    </div>
+                </article>
+
+                <article class="prod-card">
+                    <span>PRODUCTION-STYLE</span>
+                    <h3><code>gunicorn -c gunicorn.conf.py wsgi:app</code></h3>
+                    <div class="runtime-flow">
+                        <div>Gunicorn</div>
+                        <span>→</span>
+                        <div><code>wsgi.py</code></div>
+                        <span>→</span>
+                        <div><code>create_app()</code></div>
+                        <span>→</span>
+                        <div>Port 8000</div>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="security-note mt-4">
+                Both paths ultimately create the same VendorGate Flask application. What changes is
+                the server process responsible for hosting it and the operational configuration around
+                that process.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · run_dev.sh</span>
+
+            <h2 class="mt-2 fw-bold">
+                Local development launcher
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">run_dev.sh</div>
+<pre><code>#!/usr/bin/env bash
+# Local development runner. Requires .env populated from .env.example.
+set -euo pipefail
+
+export FLASK_APP="vendorgate:create_app"
+export FLASK_ENV="${FLASK_ENV:-development}"
+
+python -m pip install -e ".[dev]" --quiet
+flask run --host 0.0.0.0 --port 5000 --reload</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · BASH SHEBANG</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>#!/usr/bin/env bash</code>
+            </h2>
+
+            <div class="explain-card mt-4">
+                <code>#!/usr/bin/env bash</code>
+                <p>
+                    Tells the operating system to locate <code>bash</code> through the current
+                    environment's <code>PATH</code> and use it to interpret this script.
+                </p>
+            </div>
+
+            <p class="section-intro mt-3">
+                This is more portable than hard-coding one specific Bash filesystem location.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · STRICT BASH MODE</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>set -euo pipefail</code>
+            </h2>
+
+            <div class="strict-grid mt-4">
+                <article>
+                    <span>-e</span>
+                    <h3>Stop on command failure</h3>
+                    <p>
+                        The script stops if a command returns a non-zero status instead of continuing
+                        into a partially configured runtime.
+                    </p>
+                </article>
+
+                <article>
+                    <span>-u</span>
+                    <h3>Reject unset variables</h3>
+                    <p>
+                        Referencing an undefined shell variable becomes an error instead of silently
+                        becoming an empty string.
+                    </p>
+                </article>
+
+                <article>
+                    <span>pipefail</span>
+                    <h3>Propagate pipeline failures</h3>
+                    <p>
+                        A pipeline fails when one of its component commands fails, not only when the
+                        final command fails.
+                    </p>
+                </article>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why use this in a developer script?</h3>
+                <p class="mb-0">
+                    It favors fail-fast behavior. If environment preparation or package installation
+                    fails, the script should not continue and launch a potentially misleading Flask process.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · FLASK_APP</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>FLASK_APP="vendorgate:create_app"</code>
+            </h2>
+
+            <div class="factory-notation mt-4">
+                <div>
+                    <span>PYTHON PACKAGE</span>
+                    <strong>vendorgate</strong>
+                </div>
+                <div class="notation-symbol">:</div>
+                <div>
+                    <span>APPLICATION FACTORY</span>
+                    <strong>create_app</strong>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                This tells the Flask CLI to import the <code>vendorgate</code> package and use the
+                <code>create_app()</code> factory explained in the previous episode.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · FLASK_ENV DEFAULTING</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>FLASK_ENV="${FLASK_ENV:-development}"</code>
+            </h2>
+
+            <div class="default-grid mt-4">
+                <article>
+                    <span>IF ALREADY SET</span>
+                    <code>FLASK_ENV=testing</code>
+                    <p>The existing value is preserved.</p>
+                </article>
+
+                <article>
+                    <span>IF MISSING</span>
+                    <code>FLASK_ENV=development</code>
+                    <p>The script supplies <code>development</code> as the default.</p>
+                </article>
+            </div>
+
+            <div class="accuracy-note mt-3">
+                In this VendorGate project, <code>FLASK_ENV</code> matters because
+                <code>config.py</code> explicitly reads it inside <code>get_config()</code>.
+                This is application-defined behavior rather than reliance on Flask's old
+                framework-level <code>FLASK_ENV</code> mechanism.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · EDITABLE DEVELOPMENT INSTALL</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>python -m pip install -e ".[dev]" --quiet</code>
+            </h2>
+
+            <div class="install-grid mt-4">
+                <article>
+                    <span><code>python -m pip</code></span>
+                    <p>
+                        Runs pip through the currently active Python interpreter, helping ensure the
+                        package is installed into the active virtual environment.
+                    </p>
+                </article>
+
+                <article>
+                    <span><code>-e</code></span>
+                    <p>
+                        Installs the current project in editable mode so source changes are visible
+                        without repeatedly rebuilding a normal package installation.
+                    </p>
+                </article>
+
+                <article>
+                    <span><code>.[dev]</code></span>
+                    <p>
+                        Installs the project in the current directory plus the development dependency
+                        extra defined by the project's packaging configuration.
+                    </p>
+                </article>
+
+                <article>
+                    <span><code>--quiet</code></span>
+                    <p>
+                        Reduces pip output during routine local starts.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · FLASK DEVELOPMENT SERVER</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>flask run --host 0.0.0.0 --port 5000 --reload</code>
+            </h2>
+
+            <div class="command-grid mt-4">
+                <article>
+                    <span>HOST</span>
+                    <strong><code>0.0.0.0</code></strong>
+                    <p>
+                        Binds the development server to all network interfaces rather than only
+                        loopback.
+                    </p>
+                </article>
+
+                <article>
+                    <span>PORT</span>
+                    <strong><code>5000</code></strong>
+                    <p>
+                        VendorGate's local-development OIDC callback is configured around this port.
+                    </p>
+                </article>
+
+                <article>
+                    <span>RELOAD</span>
+                    <strong><code>--reload</code></strong>
+                    <p>
+                        Watches source files and restarts the development process when code changes.
+                    </p>
+                </article>
+            </div>
+
+            <div class="warning-card mt-3">
+                Flask's built-in development server and automatic reloader are developer conveniences.
+                They are not the production WSGI process model represented by Gunicorn.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · wsgi.py</span>
+
+            <h2 class="mt-2 fw-bold">
+                The production WSGI entrypoint
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">wsgi.py</div>
+<pre><code>"""
+Production WSGI entrypoint.
+
+    gunicorn -c gunicorn.conf.py wsgi:app
+"""
+from dotenv import load_dotenv
+
+load_dotenv()  # no-op in prod if real env vars are already injected
+
+from vendorgate import create_app  # noqa: E402
+
+app = create_app()</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · load_dotenv()</span>
+
+            <h2 class="mt-2 fw-bold">
+                Load local configuration before importing the application factory
+            </h2>
+
+            <div class="load-flow mt-4">
+                <div><code>.env</code></div>
+                <span>→</span>
+                <div><code>load_dotenv()</code></div>
+                <span>→</span>
+                <div>Process Environment</div>
+                <span>→</span>
+                <div>Import VendorGate Config</div>
+            </div>
+
+            <p class="section-intro mt-3">
+                This ordering is important because VendorGate's configuration class reads required
+                environment variables during module import. Loading <code>.env</code> first makes
+                those values available before <code>create_app</code> and its configuration dependencies
+                are imported.
+            </p>
+
+            <div class="security-note mt-3">
+                By default, <code>python-dotenv</code> does not overwrite an environment variable that
+                is already set. In a production deployment where the platform injects real environment
+                variables, those values therefore remain authoritative.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · WHY # noqa: E402?</span>
+
+            <h2 class="mt-2 fw-bold">
+                The import is intentionally delayed
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Delayed import</div>
+<pre><code>from dotenv import load_dotenv
+
+load_dotenv()
+
+from vendorgate import create_app  # noqa: E402</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                PEP 8 normally expects imports near the top of a module. Here the delayed import is
+                deliberate: environment variables need to be loaded first. The
+                <code># noqa: E402</code> comment tells Flake8 not to report that intentional import
+                ordering as an error.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · app = create_app()</span>
+
+            <h2 class="mt-2 fw-bold">
+                Exposing the WSGI application object
+            </h2>
+
+            <div class="wsgi-target mt-4">
+                <div>
+                    <span>MODULE</span>
+                    <strong>wsgi</strong>
+                </div>
+
+                <div class="notation-symbol">:</div>
+
+                <div>
+                    <span>VARIABLE</span>
+                    <strong>app</strong>
+                </div>
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Gunicorn target syntax</div>
+<pre><code>gunicorn -c gunicorn.conf.py wsgi:app</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                Gunicorn imports the Python module named <code>wsgi</code> and looks for the variable
+                named <code>app</code>. That variable already contains the fully constructed Flask
+                application returned by <code>create_app()</code>.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · gunicorn.conf.py</span>
+
+            <h2 class="mt-2 fw-bold">
+                Configuring the WSGI process model
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">gunicorn.conf.py</div>
+<pre><code>import multiprocessing
+
+bind = "0.0.0.0:8000"
+workers = multiprocessing.cpu_count() * 2 + 1
+worker_class = "gthread"
+threads = 4
+timeout = 30
+graceful_timeout = 30
+accesslog = "-"
+errorlog = "-"
+loglevel = "info"</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">15 · BIND ADDRESS</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>bind = "0.0.0.0:8000"</code>
+            </h2>
+
+            <div class="network-card mt-4">
+                <div>
+                    <span>ADDRESS</span>
+                    <strong>0.0.0.0</strong>
+                    <small>Listen on all interfaces</small>
+                </div>
+                <div>
+                    <span>PORT</span>
+                    <strong>8000</strong>
+                    <small>Gunicorn application port</small>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                This makes the Gunicorn service reachable through any interface permitted by the
+                host/container networking configuration. In production, the port would commonly sit
+                behind a reverse proxy, ingress controller, or load balancer.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">16 · WORKER COUNT</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>workers = multiprocessing.cpu_count() * 2 + 1</code>
+            </h2>
+
+            <div class="worker-example mt-4">
+                <div>
+                    <span>CPU CORES</span>
+                    <strong>4</strong>
+                </div>
+                <div class="worker-symbol">× 2 + 1 =</div>
+                <div>
+                    <span>GUNICORN WORKERS</span>
+                    <strong>9</strong>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                The configuration derives the number of worker processes from the CPU count.
+                Each worker is a separate process with its own Python runtime and application instance.
+            </p>
+
+            <div class="accuracy-note mt-3">
+                <strong>Capacity planning note:</strong>
+                <code>2 × CPU + 1</code> is a common Gunicorn starting heuristic, not a universal
+                production optimum. Because this configuration also gives each worker four threads,
+                the total concurrency and memory footprint should be load-tested and tuned for the
+                actual container CPU/memory limits, database pool size, and request profile.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">17 · GTHREAD WORKERS</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>worker_class = "gthread"</code> and <code>threads = 4</code>
+            </h2>
+
+            <div class="thread-diagram mt-4">
+                <div class="worker-box">
+                    <span>WORKER PROCESS 1</span>
+                    <div class="threads">
+                        <strong>Thread 1</strong>
+                        <strong>Thread 2</strong>
+                        <strong>Thread 3</strong>
+                        <strong>Thread 4</strong>
+                    </div>
+                </div>
+
+                <div class="worker-box">
+                    <span>WORKER PROCESS 2</span>
+                    <div class="threads">
+                        <strong>Thread 1</strong>
+                        <strong>Thread 2</strong>
+                        <strong>Thread 3</strong>
+                        <strong>Thread 4</strong>
+                    </div>
+                </div>
+
+                <div class="worker-box faded">
+                    <span>...</span>
+                    <strong>Additional workers</strong>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                <code>gthread</code> uses threaded workers. Each configured worker process can handle
+                multiple requests using four threads. That can be useful for request workloads that
+                spend significant time waiting on network or database I/O.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">18 · REQUEST TIMEOUT</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>timeout = 30</code>
+            </h2>
+
+            <div class="timeout-flow mt-4">
+                <div>Worker processing request</div>
+                <span>→</span>
+                <div>Worker considered silent too long</div>
+                <span>→</span>
+                <div>30-second timeout boundary</div>
+                <span>→</span>
+                <div>Gunicorn may terminate/restart worker</div>
+            </div>
+
+            <p class="section-intro mt-3">
+                This setting prevents a silent worker from remaining stuck indefinitely. It is a
+                worker timeout, not a business-level promise that every HTTP request will successfully
+                complete within exactly 30 seconds.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">19 · GRACEFUL TIMEOUT</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>graceful_timeout = 30</code>
+            </h2>
+
+            <p class="section-intro">
+                During graceful restart or shutdown, Gunicorn gives workers time to finish existing
+                work. After the graceful timeout expires, workers that have not exited can be forcefully
+                terminated.
+            </p>
+
+            <div class="shutdown-flow mt-4">
+                <div>Restart / Shutdown Signal</div>
+                <span>→</span>
+                <div>Stop accepting new work</div>
+                <span>→</span>
+                <div>Allow in-flight work to finish</div>
+                <span>→</span>
+                <div>30-second graceful boundary</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">20 · ACCESS AND ERROR LOGS</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>accesslog = "-"</code> and <code>errorlog = "-"</code>
+            </h2>
+
+            <div class="log-grid mt-4">
+                <article>
+                    <span>ACCESS LOG</span>
+                    <h3><code>"-"</code></h3>
+                    <p>
+                        Gunicorn writes request access logging to standard output.
+                    </p>
+                </article>
+
+                <article>
+                    <span>ERROR LOG</span>
+                    <h3><code>"-"</code></h3>
+                    <p>
+                        Gunicorn writes its error logging to standard error.
+                    </p>
+                </article>
+            </div>
+
+            <div class="security-note mt-3">
+                Standard output/error logging fits container and Kubernetes environments well because
+                the platform can collect the process streams instead of requiring the application
+                container to manage local log files.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">21 · LOG LEVEL</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>loglevel = "info"</code>
+            </h2>
+
+            <p class="section-intro">
+                Gunicorn emits informational operational messages while avoiding the volume associated
+                with debug-level server logging.
+            </p>
+
+            <div class="level-line mt-4">
+                <span>debug</span>
+                <span class="active">info</span>
+                <span>warning</span>
+                <span>error</span>
+                <span>critical</span>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">22 · TOTAL CONCURRENCY MODEL</span>
+
+            <h2 class="mt-2 fw-bold">
+                Processes × threads
+            </h2>
+
+            <div class="formula-card mt-4">
+                <div>
+                    <span>WORKERS</span>
+                    <strong>(CPU × 2) + 1</strong>
+                </div>
+                <div class="formula-symbol">×</div>
+                <div>
+                    <span>THREADS PER WORKER</span>
+                    <strong>4</strong>
+                </div>
+                <div class="formula-symbol">=</div>
+                <div>
+                    <span>THEORETICAL REQUEST THREADS</span>
+                    <strong>workers × 4</strong>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                For example, on a machine reporting 4 CPUs, the configuration creates 9 workers,
+                each with 4 threads: up to 36 worker threads across the Gunicorn worker processes.
+                This does not mean 36 requests will always execute simultaneously at full speed;
+                application behavior, Python execution, I/O, database connections, resource limits,
+                and upstream dependencies all influence effective throughput.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">23 · END-TO-END PRODUCTION-STYLE STARTUP</span>
+
+            <h2 class="mt-2 fw-bold">
+                What happens when Gunicorn starts
+            </h2>
+
+            <div class="end-to-end mt-4">
+                <div>gunicorn command</div>
+                <span>→</span>
+                <div>Read gunicorn.conf.py</div>
+                <span>→</span>
+                <div>Import wsgi.py</div>
+                <span>→</span>
+                <div>load_dotenv()</div>
+                <span>→</span>
+                <div>create_app()</div>
+                <span>→</span>
+                <div>Initialize VendorGate</div>
+                <span>→</span>
+                <div>Spawn workers</div>
+                <span>→</span>
+                <div>Listen on :8000</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">24 · PORT DIFFERENCE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Port 5000 and port 8000 are not interchangeable with OIDC configuration
+            </h2>
+
+            <div class="port-grid mt-4">
+                <article>
+                    <span>FLASK DEV</span>
+                    <strong>http://localhost:5000</strong>
+                    <p>
+                        Matches the current VendorGate callback:
+                        <code>http://localhost:5000/auth/callback</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>GUNICORN</span>
+                    <strong>http://localhost:8000</strong>
+                    <p>
+                        If testing browser OIDC directly on port 8000, Keycloak and the Flask
+                        environment must be configured with a matching port-8000 callback.
+                    </p>
+                </article>
+            </div>
+
+            <div class="warning-card mt-3">
+                OAuth2 redirect URI matching is intentional security behavior. Starting Gunicorn on
+                port 8000 while Keycloak only allows a port-5000 callback will cause the browser login
+                flow to fail unless the redirect configuration is updated.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">25 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    These files separate development convenience from production process management.
+                </h2>
+
+                <p>
+                    <code>run_dev.sh</code> optimizes the developer workflow: editable installation,
+                    development configuration, automatic reload, and port 5000.
+                    <code>wsgi.py</code> provides the stable WSGI application object.
+                    <code>gunicorn.conf.py</code> defines how Gunicorn hosts that object using worker
+                    processes, threads, timeouts, and stream-based logging.
+                </p>
+
+                <p class="mb-0">
+                    Together they show an important enterprise application pattern:
+                    <strong>the Flask application code remains the same while the runtime hosting
+                    model changes according to the environment.</strong>
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

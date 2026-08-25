@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Run Locally | Keycloak Ecommerce Resource Server</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-ecommerce-run-locally.css}">
+</head>
+
+<body class="run-local-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+<section class="rl-hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-8">
+                <span class="page-badge">
+                    KEYCLOAK ECOMMERCE · LOCAL DEVELOPMENT GUIDE
+                </span>
+
+                <h1 class="display-5 fw-bold mt-3">
+                    Run the Complete Keycloak-Secured Spring Boot Application Locally
+                </h1>
+
+                <p class="lead mt-3">
+                    Follow one repeatable sequence to clone the source,
+                    prepare MySQL 8, import the Keycloak realm, build the
+                    Spring Boot application, start the executable JAR, and
+                    test the secured REST API from Postman.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <span class="tech-chip">Keycloak 26+</span>
+                    <span class="tech-chip">JDK 21</span>
+                    <span class="tech-chip">MySQL 8.x</span>
+                    <span class="tech-chip">Maven</span>
+                    <span class="tech-chip">IntelliJ IDEA</span>
+                    <span class="tech-chip">Postman</span>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <article class="hero-card">
+                    <span class="hero-label">LOCAL RUNTIME</span>
+
+                    <div class="runtime-stack mt-3">
+                        <div><strong>Keycloak</strong><small>localhost:8080</small></div>
+                        <span>↓</span>
+                        <div><strong>Spring Boot API</strong><small>localhost:8093</small></div>
+                        <span>↓</span>
+                        <div><strong>MySQL 8</strong><small>localhost:3306</small></div>
+                    </div>
+                </article>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+
+<section class="guide-section">
+    <span class="section-kicker">01 · Purpose</span>
+
+    <h2 class="mt-2 fw-bold">
+        What will be running when this guide is complete?
+    </h2>
+
+    <p class="section-intro">
+        You will have the <code>keycloak-ecommerce-resource-server</code>
+        project cloned locally, the <code>keycloak_ecommerce</code> MySQL
+        database populated, the <code>keycloak-ecommerce</code> Keycloak
+        realm imported, and the executable Spring Boot Resource Server
+        running on port 8093.
+    </p>
+
+    <div class="success-path mt-4">
+        <div>Git Repository</div><span>→</span>
+        <div>IntelliJ</div><span>→</span>
+        <div>MySQL</div><span>→</span>
+        <div>Keycloak</div><span>→</span>
+        <div>Maven Build</div><span>→</span>
+        <div>Postman Test</div>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">02 · Tools You Need</span>
+
+    <h2 class="mt-2 fw-bold">
+        Install these tools before starting the lab.
+    </h2>
+
+    <div class="tool-grid mt-4">
+
+        <article>
+            <span class="tool-number">01</span>
+            <h3>Keycloak 26 or Later</h3>
+            <p>
+                Runs the local IAM server and hosts the ecommerce realm,
+                clients, roles, users, service account, and OAuth2/OIDC endpoints.
+            </p>
+        </article>
+
+        <article>
+            <span class="tool-number">02</span>
+            <h3>JDK 21</h3>
+            <p>
+                Java compiler and runtime required by the Spring Boot application.
+            </p>
+        </article>
+
+        <article>
+            <span class="tool-number">03</span>
+            <h3>MySQL 8.x</h3>
+            <p>
+                Hosts the application's local relational database.
+            </p>
+        </article>
+
+        <article>
+            <span class="tool-number">04</span>
+            <h3>MySQL Workbench</h3>
+            <p>
+                Used to create the schema and execute the seed-data SQL.
+            </p>
+        </article>
+
+        <article>
+            <span class="tool-number">05</span>
+            <h3>Git SCM Client</h3>
+            <p>
+                Clones the GitHub source repository and supports normal source control.
+            </p>
+        </article>
+
+        <article>
+            <span class="tool-number">06</span>
+            <h3>IntelliJ IDEA Community Edition</h3>
+            <p>
+                Opens and develops the Java/Maven project and provides the integrated terminal.
+            </p>
+        </article>
+
+        <article>
+            <span class="tool-number">07</span>
+            <h3>Postman REST Client</h3>
+            <p>
+                Obtains Keycloak tokens and exercises public, CUSTOMER, and ADMIN API flows.
+            </p>
+        </article>
+
+    </div>
+
+    <div class="important-note mt-4">
+        <strong>Maven:</strong> this project is built with
+        <code>mvn clean install</code>. Confirm that the <code>mvn</code>
+        command is available before continuing.
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">03 · Verify Your Toolchain</span>
+
+    <h2 class="mt-2 fw-bold">
+        Check Java, Maven, Git, and MySQL from a terminal.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Quick prerequisite check</div>
+        <pre th:inline="none"><code>java -version
+mvn -version
+git --version
+mysql --version</code></pre>
+    </div>
+
+    <p class="section-intro mt-3">
+        Java should report JDK 21. Resolve any missing command before proceeding.
+    </p>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">04 · Visit the Git Repository</span>
+
+    <h2 class="mt-2 fw-bold">
+        Start from the source repository used by the training application.
+    </h2>
+
+    <article class="repo-card mt-4">
+        <div>
+            <span>GITHUB</span>
+            <h3>keycloak-sample-application-repository</h3>
+            <p>
+                This repository contains the ecommerce Resource Server,
+                Keycloak realm JSON, database scripts, and Postman test assets.
+            </p>
+        </div>
+
+        <a href="https://github.com/binitdatta/keycloak-sample-application-repository"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="repo-button">
+            Open Git Repository
+        </a>
+    </article>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Repository URL</div>
+        <pre th:inline="none"><code>https://github.com/binitdatta/keycloak-sample-application-repository</code></pre>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">05 · Clone the Repository</span>
+
+    <h2 class="mt-2 fw-bold">
+        Clone the repository and enter the ecommerce project directory.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Git clone</div>
+        <pre th:inline="none"><code>git clone https://github.com/binitdatta/keycloak-sample-application-repository.git
+
+cd keycloak-sample-application-repository/keycloak-ecommerce-resource-server</code></pre>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">06 · Open the Project in IntelliJ</span>
+
+    <h2 class="mt-2 fw-bold">
+        Open <code>keycloak-ecommerce-resource-server</code>.
+    </h2>
+
+    <div class="step-list mt-4">
+        <article><span>1</span><p>Launch <strong>IntelliJ IDEA Community Edition</strong>.</p></article>
+        <article><span>2</span><p>Select <strong>File → Open</strong>.</p></article>
+        <article><span>3</span><p>Select the cloned <code>keycloak-ecommerce-resource-server</code> folder.</p></article>
+        <article><span>4</span><p>Allow IntelliJ to recognize and import the Maven <code>pom.xml</code>.</p></article>
+        <article><span>5</span><p>Confirm the project SDK is <strong>JDK 21</strong>.</p></article>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">07 · Locate the Setup Files</span>
+
+    <h2 class="mt-2 fw-bold">
+        Identify the database, Keycloak, and Postman assets.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Relevant project structure</div>
+        <pre th:inline="none"><code>keycloak-ecommerce-resource-server/
+│
+├── keycloak/
+│   └── keycloak-ecommerce-realm.json
+│
+├── postman/
+│   └── ...
+│
+├── src/
+│   └── main/
+│       └── resources/
+│           ├── db/
+│           │   ├── schema.sql
+│           │   └── seed.sql / seed-data.sql
+│           └── application.yml
+│
+├── pom.xml
+└── README.md</code></pre>
+    </div>
+
+    <div class="important-note mt-4">
+        <strong>Seed filename:</strong> run the seed SQL file that exists
+        in the repository revision you cloned. It may be named
+        <code>seed.sql</code> or <code>seed-data.sql</code>.
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">08 · Create the MySQL 8 Schema</span>
+
+    <h2 class="mt-2 fw-bold">
+        Run the schema script first and the seed script second.
+    </h2>
+
+    <div class="sequence-card mt-4">
+
+        <article>
+            <span>STEP A</span>
+            <h3>Start MySQL 8.x</h3>
+            <p>Ensure the local database server is running.</p>
+        </article>
+
+        <article>
+            <span>STEP B</span>
+            <h3>Open MySQL Workbench</h3>
+            <p>Connect to your local MySQL instance.</p>
+        </article>
+
+        <article>
+            <span>STEP C</span>
+            <h3>Execute schema.sql</h3>
+            <p>
+                Open <code>src/main/resources/db/schema.sql</code>
+                and execute the entire script.
+            </p>
+        </article>
+
+        <article>
+            <span>STEP D</span>
+            <h3>Execute the Seed Script</h3>
+            <p>
+                Run <code>seed.sql</code> or <code>seed-data.sql</code>
+                only after the schema has been created.
+            </p>
+        </article>
+
+    </div>
+
+    <div class="warning-note mt-4">
+        The application uses <code>ddl-auto=validate</code> and
+        <code>spring.sql.init.mode=never</code>. Spring Boot does not
+        create this database automatically.
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">09 · Verify the Database</span>
+
+    <h2 class="mt-2 fw-bold">
+        Make sure the schema and sample data exist.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Workbench / MySQL verification</div>
+        <pre th:inline="none"><code>USE keycloak_ecommerce;
+
+SHOW TABLES;
+
+SELECT * FROM customers LIMIT 10;
+SELECT * FROM products LIMIT 10;</code></pre>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">10 · Start Keycloak 26+</span>
+
+    <h2 class="mt-2 fw-bold">
+        Start the local IAM server on port 8080.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Example Keycloak startup</div>
+        <pre th:inline="none"><code>cd /path/to/keycloak-26.x/bin
+
+./kc.sh start-dev --http-port=8080</code></pre>
+    </div>
+
+    <p class="section-intro mt-3">
+        The Resource Server's default issuer is
+        <code>http://localhost:8080/realms/keycloak-ecommerce</code>.
+    </p>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">11 · Create the Realm with the Keycloak UI</span>
+
+    <h2 class="mt-2 fw-bold">
+        Import <code>keycloak-ecommerce-realm.json</code> through the Admin Console.
+    </h2>
+
+    <div class="step-list mt-4">
+        <article><span>1</span><p>Open the Keycloak Admin Console.</p></article>
+        <article><span>2</span><p>Sign in as an administrator in the <code>master</code> realm.</p></article>
+        <article><span>3</span><p>Open the realm selector and choose <strong>Create realm</strong>.</p></article>
+        <article><span>4</span><p>Use <strong>Resource file → Browse</strong>.</p></article>
+        <article><span>5</span><p>Select <code>keycloak/keycloak-ecommerce-realm.json</code>.</p></article>
+        <article><span>6</span><p>Confirm the imported realm name is <code>keycloak-ecommerce</code>.</p></article>
+        <article><span>7</span><p>Click <strong>Create</strong>.</p></article>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">12 · Alternative: Create the Realm with kcadm.sh</span>
+
+    <h2 class="mt-2 fw-bold">
+        Use Keycloak's Admin CLI instead of the browser.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">kcadm.sh</div>
+        <pre th:inline="none"><code>KC_HOME="/path/to/keycloak-26.x"
+
+cd "$KC_HOME/bin"
+
+./kcadm.sh config credentials \
+  --server http://localhost:8080 \
+  --realm master \
+  --user admin
+
+./kcadm.sh create realms \
+  -f /absolute/path/to/keycloak-ecommerce-resource-server/keycloak/keycloak-ecommerce-realm.json</code></pre>
+    </div>
+
+    <div class="important-note mt-4">
+        Choose either the UI import or <code>kcadm.sh</code> creation path.
+        Do not attempt to create the same realm twice.
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">13 · Verify the Keycloak Realm</span>
+
+    <h2 class="mt-2 fw-bold">
+        Confirm the imported IAM model.
+    </h2>
+
+    <div class="check-grid mt-4">
+        <div>✓ Realm <code>keycloak-ecommerce</code> exists</div>
+        <div>✓ ADMIN, CUSTOMER, MANAGER roles exist</div>
+        <div>✓ <code>keycloak-ecommerce-api</code> client exists</div>
+        <div>✓ <code>keycloak-ecommerce-service</code> client exists</div>
+        <div>✓ <code>keycloak-ecommerce-webapp</code> client exists</div>
+        <div>✓ <code>ecommerce-audience</code> client scope exists</div>
+        <div>✓ Test users are present</div>
+        <div>✓ Realm issuer is reachable on port 8080</div>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">14 · Build in the IntelliJ Terminal</span>
+
+    <h2 class="mt-2 fw-bold">
+        Build the Spring Boot project with Maven.
+    </h2>
+
+    <p class="section-intro">
+        Open IntelliJ's integrated Terminal and confirm the current directory
+        contains the application's <code>pom.xml</code>.
+    </p>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Build</div>
+        <pre th:inline="none"><code>mvn clean install</code></pre>
+    </div>
+
+    <p class="section-intro mt-3">
+        The successful Maven build creates the executable JAR in
+        <code>target/</code>.
+    </p>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">15 · Run the Application</span>
+
+    <h2 class="mt-2 fw-bold">
+        Start the packaged Spring Boot JAR.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Run</div>
+        <pre th:inline="none"><code>java -jar target/ecommerce-resource-server-1.0.0.jar</code></pre>
+    </div>
+
+    <div class="runtime-order mt-4">
+        <article><span>1</span><strong>MySQL</strong><small>Running on 3306</small></article>
+        <div>→</div>
+        <article><span>2</span><strong>Keycloak</strong><small>Running on 8080</small></article>
+        <div>→</div>
+        <article><span>3</span><strong>Spring Boot</strong><small>Running on 8093</small></article>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">16 · Verify the Running API</span>
+
+    <h2 class="mt-2 fw-bold">
+        Check health and a public endpoint before testing OAuth2.
+    </h2>
+
+    <div class="code-panel mt-4">
+        <div class="code-panel-title">Verification</div>
+        <pre th:inline="none"><code>curl -i http://localhost:8093/actuator/health
+
+curl -i http://localhost:8093/api/v1/categories</code></pre>
+    </div>
+
+    <div class="endpoint-grid mt-4">
+        <article><span>HEALTH</span><strong>http://localhost:8093/actuator/health</strong></article>
+        <article><span>SWAGGER UI</span><strong>http://localhost:8093/swagger-ui.html</strong></article>
+        <article><span>OPENAPI</span><strong>http://localhost:8093/v3/api-docs</strong></article>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">17 · Test with Postman</span>
+
+    <h2 class="mt-2 fw-bold">
+        Import the collection and exercise the security flows.
+    </h2>
+
+    <div class="step-list mt-4">
+        <article><span>1</span><p>Open <strong>Postman</strong>.</p></article>
+        <article><span>2</span><p>Choose <strong>Import</strong>.</p></article>
+        <article><span>3</span><p>Select the collection from the repository's <code>postman/</code> folder.</p></article>
+        <article><span>4</span><p>Confirm <code>baseUrl = http://localhost:8093</code>.</p></article>
+        <article><span>5</span><p>Confirm <code>keycloakUrl = http://localhost:8080</code>.</p></article>
+        <article><span>6</span><p>Run the Auth requests first to populate the token variables.</p></article>
+        <article><span>7</span><p>Test public, CUSTOMER, and ADMIN endpoints.</p></article>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">18 · Common Problems</span>
+
+    <h2 class="mt-2 fw-bold">
+        Diagnose the environment in dependency order.
+    </h2>
+
+    <div class="table-responsive mt-4">
+        <table class="table rl-table align-middle">
+            <thead>
+            <tr>
+                <th>Symptom</th>
+                <th>Likely Area</th>
+                <th>What to Check</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Database connection failure</td>
+                <td>MySQL</td>
+                <td>MySQL is running, credentials are correct, schema exists.</td>
+            </tr>
+            <tr>
+                <td>Hibernate validation failure</td>
+                <td>Database schema</td>
+                <td>Execute the complete <code>schema.sql</code>.</td>
+            </tr>
+            <tr>
+                <td>Issuer/discovery failure</td>
+                <td>Keycloak</td>
+                <td>Keycloak is on 8080 and the realm was imported.</td>
+            </tr>
+            <tr>
+                <td>401</td>
+                <td>Authentication</td>
+                <td>Bearer token, issuer, expiration, signature.</td>
+            </tr>
+            <tr>
+                <td>403</td>
+                <td>Authorization</td>
+                <td>Keycloak role mapping and required Spring authority.</td>
+            </tr>
+            <tr>
+                <td>JAR not found</td>
+                <td>Maven</td>
+                <td>Run <code>mvn clean install</code> successfully.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="guide-section mt-5">
+    <span class="section-kicker">19 · Final Checklist</span>
+
+    <h2 class="mt-2 fw-bold">
+        The local lab is ready when every dependency is green.
+    </h2>
+
+    <div class="check-grid mt-4">
+        <div>✓ Repository cloned</div>
+        <div>✓ Project open in IntelliJ</div>
+        <div>✓ JDK 21 configured</div>
+        <div>✓ MySQL 8 running</div>
+        <div>✓ Schema created</div>
+        <div>✓ Seed data loaded</div>
+        <div>✓ Keycloak 26+ running</div>
+        <div>✓ Realm imported</div>
+        <div>✓ Maven build succeeds</div>
+        <div>✓ JAR runs on 8093</div>
+        <div>✓ Health endpoint works</div>
+        <div>✓ Postman can obtain tokens and call APIs</div>
+    </div>
+</section>
+
+<section class="guide-section mt-5 mb-5">
+    <div class="takeaway-card">
+        <span class="section-kicker">Run-Locally Takeaway</span>
+
+        <h2 class="mt-2 fw-bold">
+            The application depends on database, IAM, build, and test infrastructure working together.
+        </h2>
+
+        <p class="mb-0">
+            The repeatable sequence is: clone the repository, open the project,
+            prepare MySQL, import the Keycloak realm, build with Maven, run the
+            executable JAR, verify the API, and then use Postman to exercise
+            OAuth2 authentication and authorization.
+        </p>
+    </div>
+</section>
+
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

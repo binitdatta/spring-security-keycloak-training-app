@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC 1 & SOC 2 | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-soc-1-soc-2.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 18</span><span class="hero-pill">SOC 1 & SOC 2</span></div>
+<h1 class="hero-title mt-4">SOC Reports Are Assurance Evidence — Not a Substitute for Architecture Review</h1><p class="hero-copy mt-4">SOC 1 and SOC 2 reports help customers understand controls at service organizations, but the reports have different purposes and scopes. Enterprise Architecture should interpret the evidence in the context of actual IAM, data, integration, continuity and business risk.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Read the scope. Read the exceptions. Read the customer responsibilities.</h2><div class="mental-stack mt-4"><div class="m1">Report Scope</div><span>↓</span><div class="m2">Control Evidence</div><span>↓</span><div class="m3">Exceptions</div><span>↓</span><div class="m4">Architecture Decision</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of soc 1 & soc 2</h2><div class="roadmap mt-4"><article><span>1</span><h3>Identify the Report</h3><p>SOC 1 vs SOC 2</p></article><b>→</b><article><span>2</span><h3>Check Scope & Period</h3><p>Systems, criteria and dates</p></article><b>→</b><article><span>3</span><h3>Review Exceptions</h3><p>Control failures and remediation</p></article><b>→</b><article><span>4</span><h3>Map Customer Controls</h3><p>Your responsibilities</p></article><b>→</b><article><span>5</span><h3>Make the Decision</h3><p>Accept, mitigate or reject</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">SOC REPORTS</span><h2 class="section-heading">SOC 1 and SOC 2 answer different assurance questions</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>SOC 1</span><h3>Controls relevant to financial reporting</h3><p>Used when a service organization's controls may affect a user organization's internal control over financial reporting.</p></article>
+<article><span>SOC 2</span><h3>Controls related to Trust Services Criteria</h3><p>Focuses on security and, when included, availability, processing integrity, confidentiality and privacy.</p></article>
+</div><div class="warning mt-4"><strong>Training note:</strong> SOC reports are assurance reports, not universal certifications that prove every security control is strong for every use case.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">TYPE I VS TYPE II</span><h2 class="section-heading">Point-in-time design vs operating effectiveness over a period</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>TYPE I</span><h3>Design at a specified date</h3><p>Evaluates whether controls are suitably designed as of a point in time.</p></article>
+<article><span>TYPE II</span><h3>Operating effectiveness over a period</h3><p>Evaluates design and whether controls operated effectively during the review period.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">SOC 2 TRUST SERVICES</span><h2 class="section-heading">Security is required; other categories may be included based on scope</h2></div></div>
+<div class="matrix mt-4">
+<div>Security</div><div>Availability</div><div>Processing Integrity</div><div>Confidentiality</div><div>Privacy</div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">ARCHITECTURE EVIDENCE</span><h2 class="section-heading">Controls should leave observable evidence</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>IDENTITY</span><strong>User Provisioning · MFA · Privileged Access · Reviews</strong></div>
+<div class="layer l2"><span>CHANGE</span><strong>Code Review · CI/CD · Approval · Deployment Records</strong></div>
+<div class="layer l3"><span>SECURITY</span><strong>Vulnerability · Logging · Incident Response · Secrets</strong></div>
+<div class="layer l4"><span>AVAILABILITY</span><strong>Monitoring · Backup · DR · Capacity</strong></div>
+<div class="layer l5"><span>GOVERNANCE</span><strong>Policies · Risk · Vendor Management · Evidence Retention</strong></div>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">COMPLEMENTARY CONTROLS</span><h2 class="section-heading">Read what the service provider assumes the customer will do</h2></div></div>
+<p class="section-intro mt-4">SOC reports often identify complementary user entity controls. These are controls the service organization assumes its customers will operate. Architecture teams should map those assumptions to actual enterprise controls rather than treating the provider report as self-contained assurance.</p></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">EXCEPTIONS</span><h2 class="section-heading">Audit exceptions need architectural interpretation</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>CONTROL</span><h3>Which control failed?</h3><p>Understand exactly what was tested and what evidence was missing or ineffective.</p></article>
+<article><span>IMPACT</span><h3>Does it affect your use case?</h3><p>Map the exception to data, IAM, availability or business dependency.</p></article>
+<article><span>RESPONSE</span><h3>What compensating control exists?</h3><p>Ask for remediation, timeline and customer-side mitigations.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">SAAS ASSESSMENT</span><h2 class="section-heading">Use SOC reports as one source in a broader architecture review</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>SOC REPORT</span><strong>Assurance Evidence</strong></div><b>→</b>
+<div class="flow-node f2"><span>ARCHITECTURE</span><strong>IAM · Data · Integration</strong></div><b>→</b>
+<div class="flow-node f3"><span>RISK</span><strong>Exceptions · Gaps</strong></div><b>→</b>
+<div class="flow-node f4"><span>DECISION</span><strong>Accept · Mitigate · Reject</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">What organizations get wrong about SOC reports</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>“SOC 2 means secure”</h3><p>Scope and control implementation still need review.</p></article>
+<article><span>02</span><h3>Ignoring exceptions</h3><p>Known control failures are buried in an executive summary.</p></article>
+<article><span>03</span><h3>Ignoring report period</h3><p>Evidence may be stale relative to current platform changes.</p></article>
+<article><span>04</span><h3>Ignoring subservice organizations</h3><p>Critical controls may depend on other providers.</p></article>
+<article><span>05</span><h3>Ignoring customer responsibilities</h3><p>Complementary controls remain unimplemented.</p></article>
+<article><span>06</span><h3>Using SOC 1 for security assurance</h3><p>SOC 1 has a different financial-reporting purpose.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>SOC Review Summary</strong><p>Scope, period, auditor opinion and relevant controls.</p></article>
+<article><span>02</span><strong>Exception Analysis</strong><p>Control failures mapped to enterprise risk.</p></article>
+<article><span>03</span><strong>Customer-Control Map</strong><p>Complementary user entity controls and owners.</p></article>
+<article><span>04</span><strong>Subservice Dependency Map</strong><p>Critical third-party dependencies.</p></article>
+<article><span>05</span><strong>Evidence Expiry</strong><p>Review cycle and next report date.</p></article>
+<article><span>06</span><strong>Architecture Decision</strong><p>Accepted controls, mitigations and residual risk.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Use SOC evidence as input to risk decisions, not as a marketing checkbox</h2>
+<p class="mt-3">The architecture question is whether the provider's actual controls, exceptions and customer assumptions are appropriate for your specific workload and data — not whether the vendor can display a SOC logo.</p><div class="final-flow mt-4"><div>Scope</div><b>→</b><div>Evidence</div><b>→</b><div>Exceptions</div><b>→</b><div>Customer Controls</div><b>→</b><div>Decision</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

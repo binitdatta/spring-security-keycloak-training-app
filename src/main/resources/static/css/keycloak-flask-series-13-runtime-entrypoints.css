@@ -1,0 +1,529 @@
+/* ==========================================================================
+   Python Flask + Keycloak Series
+   Episode 13 - Runtime Entry Points
+   ========================================================================== */
+
+:root {
+    --rt-navy: #071a3d;
+    --rt-blue: #0d6efd;
+    --rt-blue-dark: #075fc8;
+    --rt-cyan: #20bfe7;
+    --rt-muted: #526987;
+    --rt-surface: #f4f8ff;
+    --rt-border: #cfe0f8;
+    --rt-green: #198754;
+    --rt-orange: #fd7e14;
+    --rt-red: #dc3545;
+}
+
+.runtime-page {
+    background: var(--rt-surface);
+    color: var(--rt-navy);
+}
+
+.runtime-hero {
+    color: #fff;
+    background:
+        radial-gradient(circle at 86% 18%, rgba(32,191,231,.25), transparent 28%),
+        linear-gradient(135deg, #063e96 0%, #0d6efd 58%, #28a9f4 100%);
+}
+
+.runtime-hero code { color: #dff8ff; }
+
+.episode-badge,
+.section-kicker,
+.hero-card-title {
+    display: inline-block;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: .12em;
+    font-size: .78rem;
+}
+
+.episode-badge { color: #d9f5ff; }
+.section-kicker { color: var(--rt-blue-dark); }
+
+.hero-card {
+    background: rgba(4,31,75,.88);
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 22px;
+    padding: 1.5rem;
+    box-shadow: 0 24px 60px rgba(0,0,0,.22);
+}
+
+.hero-card-title { color: #8fe8ff; }
+
+.hero-flow {
+    display: grid;
+    gap: .55rem;
+    text-align: center;
+}
+
+.hero-flow div {
+    padding: .72rem;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.hero-flow span {
+    color: #8fe8ff;
+    font-weight: 900;
+}
+
+.hero-divider {
+    height: 1px !important;
+    padding: 0 !important;
+    margin: .25rem 0;
+    background: rgba(255,255,255,.25) !important;
+    border: none !important;
+}
+
+.section-intro {
+    max-width: 1120px;
+    color: var(--rt-muted);
+    font-size: 1.06rem;
+    line-height: 1.75;
+}
+
+.three-file-grid,
+.strict-grid,
+.default-grid,
+.install-grid,
+.command-grid,
+.log-grid,
+.port-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.three-file-grid,
+.strict-grid,
+.command-grid {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+}
+
+.default-grid,
+.log-grid,
+.port-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+}
+
+.install-grid {
+    grid-template-columns: repeat(4, minmax(0,1fr));
+}
+
+.three-file-grid article,
+.strict-grid article,
+.default-grid article,
+.install-grid article,
+.command-grid article,
+.log-grid article,
+.port-grid article,
+.detail-card,
+.explain-card {
+    background: #fff;
+    border: 1px solid var(--rt-border);
+    border-radius: 18px;
+    padding: 1.25rem;
+    box-shadow: 0 12px 30px rgba(28,65,117,.06);
+}
+
+.three-file-grid h3,
+.strict-grid h3,
+.command-grid h3,
+.log-grid h3,
+.detail-card h3 {
+    margin: .55rem 0 .4rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.three-file-grid p,
+.strict-grid p,
+.default-grid p,
+.install-grid p,
+.command-grid p,
+.log-grid p,
+.port-grid p,
+.detail-card p,
+.explain-card p {
+    color: var(--rt-muted);
+    line-height: 1.62;
+    margin-bottom: 0;
+}
+
+.file-badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: .35rem .65rem;
+    background: #eaf3ff;
+    color: var(--rt-blue-dark);
+    font-size: .76rem;
+    font-weight: 900;
+}
+
+.runtime-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 1rem;
+}
+
+.runtime-comparison article {
+    background: #fff;
+    border: 1px solid var(--rt-border);
+    border-radius: 18px;
+    padding: 1.3rem;
+}
+
+.runtime-comparison article > span {
+    color: var(--rt-blue-dark);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.dev-card { border-top: 4px solid var(--rt-blue) !important; }
+.prod-card { border-top: 4px solid var(--rt-green) !important; }
+
+.runtime-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    align-items: center;
+    margin-top: .8rem;
+}
+
+.runtime-flow div {
+    background: #eef6ff;
+    padding: .55rem .7rem;
+    border-radius: 9px;
+    color: #355986;
+    font-weight: 700;
+}
+
+.runtime-flow span {
+    color: var(--rt-blue);
+    font-weight: 900;
+}
+
+.code-card {
+    overflow: hidden;
+    border-radius: 18px;
+    background: #061a38;
+    box-shadow: 0 16px 40px rgba(4,25,58,.14);
+}
+
+.code-title {
+    background: #0c2b59;
+    color: #bedcff;
+    padding: .8rem 1rem;
+    font-weight: 800;
+    font-size: .85rem;
+}
+
+.code-card pre {
+    margin: 0;
+    padding: 1.3rem;
+    color: #eef6ff;
+    overflow-x: auto;
+    line-height: 1.6;
+}
+
+.security-note,
+.accuracy-note,
+.warning-card {
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+}
+
+.security-note {
+    border-left: 5px solid var(--rt-blue);
+    background: #eef6ff;
+    color: #3f5f85;
+}
+
+.accuracy-note,
+.warning-card {
+    border-left: 5px solid var(--rt-orange);
+    background: #fff8ed;
+    color: #745126;
+}
+
+.explain-card > code {
+    display: inline-block;
+    margin-bottom: .75rem;
+    font-size: 1rem;
+}
+
+.strict-grid article > span,
+.default-grid article > span,
+.command-grid article > span,
+.log-grid article > span,
+.port-grid article > span {
+    color: var(--rt-blue-dark);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.strict-grid article > span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eaf3ff;
+    color: var(--rt-blue);
+    font-size: .9rem;
+}
+
+.factory-notation,
+.wsgi-target,
+.worker-example,
+.formula-card {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+}
+
+.factory-notation > div:not(.notation-symbol),
+.wsgi-target > div:not(.notation-symbol),
+.worker-example > div:not(.worker-symbol),
+.formula-card > div:not(.formula-symbol) {
+    background: #fff;
+    border: 1px solid var(--rt-border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+}
+
+.factory-notation span,
+.factory-notation strong,
+.wsgi-target span,
+.wsgi-target strong,
+.worker-example span,
+.worker-example strong,
+.formula-card span,
+.formula-card strong {
+    display: block;
+}
+
+.factory-notation span,
+.wsgi-target span,
+.worker-example span,
+.formula-card span {
+    color: var(--rt-blue-dark);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.factory-notation strong,
+.wsgi-target strong,
+.worker-example strong,
+.formula-card strong {
+    margin-top: .4rem;
+    font-size: 1.1rem;
+}
+
+.notation-symbol,
+.worker-symbol,
+.formula-symbol {
+    color: var(--rt-blue);
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.install-grid article > span {
+    color: var(--rt-blue-dark);
+    font-weight: 900;
+}
+
+.load-flow,
+.oidc-flow,
+.timeout-flow,
+.shutdown-flow,
+.end-to-end {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+    background: #fff;
+    border: 1px solid var(--rt-border);
+    border-radius: 18px;
+    padding: 1.25rem;
+}
+
+.load-flow div,
+.timeout-flow div,
+.shutdown-flow div,
+.end-to-end div {
+    background: #eef6ff;
+    padding: .72rem .9rem;
+    border-radius: 11px;
+    color: #355986;
+    font-weight: 800;
+    text-align: center;
+}
+
+.load-flow span,
+.timeout-flow span,
+.shutdown-flow span,
+.end-to-end span {
+    color: var(--rt-blue);
+    font-size: 1.2rem;
+    font-weight: 900;
+}
+
+.network-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 1rem;
+}
+
+.network-card > div {
+    background: #fff;
+    border: 1px solid var(--rt-border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+}
+
+.network-card span,
+.network-card strong,
+.network-card small {
+    display: block;
+}
+
+.network-card span {
+    color: var(--rt-blue-dark);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.network-card strong {
+    font-size: 1.4rem;
+    margin-top: .35rem;
+}
+
+.network-card small {
+    margin-top: .25rem;
+    color: var(--rt-muted);
+}
+
+.thread-diagram {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 1rem;
+}
+
+.worker-box {
+    background: #fff;
+    border: 1px solid var(--rt-border);
+    border-radius: 16px;
+    padding: 1rem;
+}
+
+.worker-box > span {
+    display: block;
+    color: var(--rt-blue-dark);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.threads {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: .45rem;
+    margin-top: .8rem;
+}
+
+.threads strong {
+    background: #eef6ff;
+    color: #355986;
+    padding: .55rem;
+    border-radius: 9px;
+    text-align: center;
+    font-size: .82rem;
+}
+
+.worker-box.faded {
+    display: grid;
+    place-items: center;
+    color: var(--rt-muted);
+}
+
+.level-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+
+.level-line span {
+    background: #fff;
+    border: 1px solid var(--rt-border);
+    border-radius: 999px;
+    padding: .5rem .85rem;
+    color: var(--rt-muted);
+    font-weight: 800;
+}
+
+.level-line .active {
+    background: #eaf3ff;
+    color: var(--rt-blue-dark);
+    border-color: #9fc8ff;
+}
+
+.takeaway-card {
+    border: 1px solid #a8cdfd;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #fff 0%, #edf6ff 100%);
+    padding: 1.75rem;
+    box-shadow: 0 16px 35px rgba(28,65,117,.07);
+}
+
+.takeaway-card p {
+    color: var(--rt-muted);
+    line-height: 1.75;
+}
+
+@media (max-width: 1199.98px) {
+    .install-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .three-file-grid,
+    .strict-grid,
+    .default-grid,
+    .install-grid,
+    .command-grid,
+    .log-grid,
+    .port-grid,
+    .runtime-comparison,
+    .network-card,
+    .thread-diagram {
+        grid-template-columns: 1fr;
+    }
+
+    .factory-notation,
+    .wsgi-target,
+    .worker-example,
+    .formula-card {
+        grid-template-columns: 1fr;
+    }
+
+    .notation-symbol,
+    .worker-symbol,
+    .formula-symbol {
+        transform: rotate(90deg);
+    }
+}

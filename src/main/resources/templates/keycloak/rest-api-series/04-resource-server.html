@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 04 - OAuth2 Resource Server | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-04-resource-server.css}">
+</head>
+
+<body class="resource-server-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="rs-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+
+                    <span class="episode-badge">
+                        EPISODE 04 · SPRING BOOT OAUTH2 RESOURCE SERVER
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Configure the Real Ecommerce API as a Keycloak-Secured Resource Server
+                    </h1>
+
+                    <p class="lead mt-3">
+                        This episode uses the actual application configuration
+                        from the ecommerce-resource-server project. The API runs
+                        on port 8093, validates JWT access tokens issued by the
+                        <code>keycloak-ecommerce</code> realm, maps Keycloak
+                        realm/client roles into Spring Security
+                        <code>ROLE_*</code> authorities, and enforces endpoint
+                        authorization through Spring Security 6.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Spring Boot 3.5.9</span>
+                        <span class="tech-chip">Spring Security 6</span>
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">Java 21</span>
+                        <span class="tech-chip">JWT / JWKS</span>
+                        <span class="tech-chip">MySQL 8</span>
+                        <span class="tech-chip">HikariCP</span>
+                        <span class="tech-chip">Stateless REST API</span>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="hero-card">
+                        <span class="hero-label">REAL RUNTIME</span>
+
+                        <div class="hero-contract mt-3">
+                            <div>Keycloak :8080</div>
+                            <span>↓</span>
+                            <div>Realm: keycloak-ecommerce</div>
+                            <span>↓</span>
+                            <div>Spring Boot API :8093</div>
+                            <span>↓</span>
+                            <div>MySQL: keycloak_ecommerce</div>
+                        </div>
+                    </article>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+
+            <span class="section-kicker">01 · Real Application Runtime</span>
+
+            <h2 class="mt-2 fw-bold">
+                The Resource Server is one layer in a larger secured application.
+            </h2>
+
+            <div class="responsibility-grid mt-4">
+
+                <article class="kc-card">
+                    <span>KEYCLOAK 26</span>
+                    <h3>Identity &amp; Token Issuance</h3>
+                    <p>
+                        Realm <code>keycloak-ecommerce</code> authenticates
+                        callers and issues signed OAuth2 access tokens.
+                    </p>
+                </article>
+
+                <article class="api-card">
+                    <span>SPRING BOOT :8093</span>
+                    <h3>OAuth2 Resource Server</h3>
+                    <p>
+                        Application <code>ecommerce-resource-server</code>
+                        validates Bearer JWTs and applies role-aware API policy.
+                    </p>
+                </article>
+
+                <article class="client-card">
+                    <span>MYSQL 8</span>
+                    <h3>Application Data</h3>
+                    <p>
+                        Business data resides in the
+                        <code>keycloak_ecommerce</code> schema and is accessed
+                        through JPA/Hibernate.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">02 · Complete application.yml</span>
+
+            <h2 class="mt-2 fw-bold">
+                The real configuration combines runtime, database, ORM, IAM, management, OpenAPI, and logging concerns.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">
+                    src/main/resources/application.yml
+                </div>
+                <pre th:inline="none"><code>server:
+  port: 8093
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: ecommerce-resource-server
+
+  # --- MySQL 8 datasource -----------------------------------------------
+  datasource:
+    url: jdbc:mysql://localhost:3306/keycloak_ecommerce
+    username: root
+    password: localroot
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: keycloak-ecommerce-hikari
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      connection-timeout: 20000
+      max-lifetime: 1200000
+
+  # --- JPA / Hibernate ---------------------------------------------------
+  # IMPORTANT: Spring/Hibernate NEVER creates or drops schema objects.
+  # schema.sql / seed-data.sql under src/main/resources/db are run manually
+  # by the DBA via the mysql client (see README). ddl-auto=validate makes
+  # Hibernate fail fast at boot if the entities and the physical schema drift.
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+        default_schema: keycloak_ecommerce
+
+  # Never let Spring Boot auto-run schema/data scripts on startup either.
+  sql:
+    init:
+      mode: never
+
+  # --- OAuth2 Resource Server: validates JWTs issued by Keycloak 26 -------
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/keycloak-ecommerce}
+          # jwk-set-uri is auto-derived from issuer-uri
+          # (/protocol/openid-connect/certs), but can be pinned explicitly if
+          # Keycloak sits behind a different internal vs external hostname:
+          # jwk-set-uri: http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/certs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+
+logging:
+  level:
+    root: INFO
+    com.keycloak.ecommerce: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+</code></pre>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">03 · Server &amp; Application Identity</span>
+
+            <h2 class="mt-2 fw-bold">
+                The API has its own runtime identity and network endpoint.
+            </h2>
+
+            <div class="config-grid mt-4">
+
+                <article>
+                    <span>PORT</span>
+                    <strong>8093</strong>
+                    <p>
+                        The ecommerce Resource Server listens on
+                        <code>http://localhost:8093</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>CONTEXT PATH</span>
+                    <strong>/</strong>
+                    <p>
+                        REST endpoints are exposed directly from the root context.
+                    </p>
+                </article>
+
+                <article>
+                    <span>APPLICATION NAME</span>
+                    <strong>ecommerce-resource-server</strong>
+                    <p>
+                        Spring's logical application name for logs, diagnostics,
+                        and platform integration.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SECURITY MODEL</span>
+                    <strong>Stateless Bearer JWT</strong>
+                    <p>
+                        No form login and no application-side authenticated
+                        HTTP session.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">04 · MySQL &amp; HikariCP</span>
+
+            <h2 class="mt-2 fw-bold">
+                Database connectivity is explicitly configured for the ecommerce schema.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table rs-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Configuration</th>
+                        <th>Actual Value</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>JDBC URL</td>
+                        <td><code>jdbc:mysql://localhost:3306/keycloak_ecommerce</code></td>
+                        <td>Connects the API to the local MySQL 8 database.</td>
+                    </tr>
+                    <tr>
+                        <td>Driver</td>
+                        <td><code>com.mysql.cj.jdbc.Driver</code></td>
+                        <td>MySQL Connector/J JDBC driver.</td>
+                    </tr>
+                    <tr>
+                        <td>Pool</td>
+                        <td><code>keycloak-ecommerce-hikari</code></td>
+                        <td>Named HikariCP connection pool.</td>
+                    </tr>
+                    <tr>
+                        <td>Minimum Idle</td>
+                        <td>5</td>
+                        <td>Maintains a small pool of ready database connections.</td>
+                    </tr>
+                    <tr>
+                        <td>Maximum Pool Size</td>
+                        <td>20</td>
+                        <td>Caps concurrent pooled database connections.</td>
+                    </tr>
+                    <tr>
+                        <td>Connection Timeout</td>
+                        <td>20 seconds</td>
+                        <td>Maximum wait for a connection before failure.</td>
+                    </tr>
+                    <tr>
+                        <td>Max Lifetime</td>
+                        <td>20 minutes</td>
+                        <td>Retires older pooled connections.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">05 · JPA / Hibernate Safety Model</span>
+
+            <h2 class="mt-2 fw-bold">
+                Hibernate validates the schema but is not allowed to create or destroy it.
+            </h2>
+
+            <div class="validation-grid mt-4">
+
+                <article>
+                    <span>01</span>
+                    <strong>ddl-auto = validate</strong>
+                    <p>
+                        Application startup fails if entity mappings and the
+                        physical schema drift apart.
+                    </p>
+                </article>
+
+                <article>
+                    <span>02</span>
+                    <strong>sql.init.mode = never</strong>
+                    <p>
+                        Spring Boot does not automatically run
+                        <code>schema.sql</code> or <code>seed-data.sql</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>03</span>
+                    <strong>DBA-controlled SQL</strong>
+                    <p>
+                        Schema and seed scripts under
+                        <code>src/main/resources/db</code> are executed manually.
+                    </p>
+                </article>
+
+                <article>
+                    <span>04</span>
+                    <strong>open-in-view = false</strong>
+                    <p>
+                        Persistence work remains inside deliberate service /
+                        transaction boundaries instead of leaking into web rendering.
+                    </p>
+                </article>
+
+                <article>
+                    <span>05</span>
+                    <strong>UTC JDBC timezone</strong>
+                    <p>
+                        Database timestamp behavior is normalized to UTC.
+                    </p>
+                </article>
+
+                <article>
+                    <span>06</span>
+                    <strong>Hibernate batching</strong>
+                    <p>
+                        Batch size 25 plus ordered inserts/updates improves
+                        persistence efficiency.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">06 · OAuth2 Resource Server Configuration</span>
+
+            <h2 class="mt-2 fw-bold">
+                The issuer URI defines which Keycloak realm the API trusts.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">
+                    Actual issuer configuration
+                </div>
+                <pre th:inline="none"><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/keycloak-ecommerce}</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Environment-aware configuration:</strong>
+                local development defaults to
+                <code>http://localhost:8080/realms/keycloak-ecommerce</code>.
+                In another environment, the
+                <code>KEYCLOAK_ISSUER_URI</code> environment variable can replace
+                that default without changing source-controlled YAML.
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">07 · JWKS Discovery</span>
+
+            <h2 class="mt-2 fw-bold">
+                Spring derives Keycloak's signing-key endpoint from the issuer.
+            </h2>
+
+            <div class="discovery-flow mt-4">
+                <div>issuer-uri</div>
+                <span>→</span>
+                <div>OIDC Provider Metadata</div>
+                <span>→</span>
+                <div>jwk-set-uri</div>
+                <span>→</span>
+                <div>Keycloak Public Keys</div>
+                <span>→</span>
+                <div>JWT Signature Validation</div>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Derived Keycloak JWKS endpoint</div>
+                <pre th:inline="none"><code>http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/certs</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                The YAML intentionally leaves <code>jwk-set-uri</code>
+                commented because it can normally be derived from the issuer.
+                The explicit property remains documented for deployments where
+                Keycloak's externally visible issuer hostname and internally
+                reachable JWKS hostname differ.
+            </p>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">08 · Real Keycloak Role Converter</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak role claims are converted into Spring Security ROLE_* authorities.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">
+                    KeycloakRealmRoleConverter.java
+                </div>
+                <pre th:inline="none"><code>package com.keycloak.ecommerce.config;
+
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Extracts Keycloak realm roles from the "realm_access.roles" claim (and,
+ * optionally, resource/client roles from "resource_access.{client}.roles")
+ * and maps them to Spring Security authorities prefixed with ROLE_, so
+ * hasRole("CUSTOMER") etc. work directly in @PreAuthorize / SecurityConfig.
+ */
+public class KeycloakRealmRoleConverter
+        implements Converter&lt;Jwt, Collection&lt;GrantedAuthority&gt;&gt; {
+
+    private static final String CLIENT_ID = "keycloak-ecommerce-api";
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Collection&lt;GrantedAuthority&gt; convert(Jwt jwt) {
+
+        Set&lt;GrantedAuthority&gt; authorities = new java.util.HashSet&lt;&gt;();
+
+        Map&lt;String, Object&gt; realmAccess = jwt.getClaim("realm_access");
+
+        if (realmAccess != null
+                &amp;&amp; realmAccess.get("roles") instanceof List&lt;?&gt; roles) {
+
+            roles.forEach(role -&gt;
+                    authorities.add(
+                            new SimpleGrantedAuthority("ROLE_" + role)
+                    )
+            );
+        }
+
+        Map&lt;String, Object&gt; resourceAccess = jwt.getClaim("resource_access");
+
+        if (resourceAccess != null
+                &amp;&amp; resourceAccess.get(CLIENT_ID) instanceof Map&lt;?, ?&gt; clientAccess) {
+
+            Object clientRoles = clientAccess.get("roles");
+
+            if (clientRoles instanceof List&lt;?&gt; roles) {
+
+                roles.forEach(role -&gt;
+                        authorities.add(
+                                new SimpleGrantedAuthority("ROLE_" + role)
+                        )
+                );
+            }
+        }
+
+        return authorities;
+    }
+}
+</code></pre>
+            </div>
+
+            <div class="context-card mt-4">
+
+                <div>
+                    <span>KEYCLOAK REALM CLAIM</span>
+                    <strong>realm_access.roles</strong>
+                </div>
+
+                <span class="context-arrow">→</span>
+
+                <div>
+                    <span>CONVERTER</span>
+                    <strong>KeycloakRealmRoleConverter</strong>
+                </div>
+
+                <span class="context-arrow">→</span>
+
+                <div>
+                    <span>SPRING AUTHORITY</span>
+                    <strong>ROLE_CUSTOMER / ROLE_ADMIN</strong>
+                </div>
+
+            </div>
+
+            <p class="section-intro mt-3">
+                The converter reads both realm roles and, when present, client
+                roles under
+                <code>resource_access.keycloak-ecommerce-api.roles</code>.
+                Adding the <code>ROLE_</code> prefix makes those authorities
+                compatible with Spring Security expressions such as
+                <code>hasRole("ADMIN")</code>.
+            </p>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">09 · Real SecurityConfig</span>
+
+            <h2 class="mt-2 fw-bold">
+                The SecurityFilterChain expresses the actual ecommerce authorization policy.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">
+                    SecurityConfig.java
+                </div>
+                <pre th:inline="none"><code>package com.keycloak.ecommerce.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+
+/**
+ * Spring Security 6 OAuth2 Resource Server configuration.
+ * Stateless — every request must carry a Bearer JWT issued by Keycloak 26
+ * (realm "keycloak-ecommerce"). No server-side sessions, no form login.
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true)
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+        http
+            .cors(Customizer.withDefaults())
+
+            .csrf(csrf -&gt; csrf.disable())
+
+            .sessionManagement(sm -&gt;
+                sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+
+            .authorizeHttpRequests(auth -&gt; auth
+
+                // Public / infra endpoints
+                .requestMatchers(
+                    "/actuator/health/**",
+                    "/actuator/info",
+                    "/v3/api-docs/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html"
+                ).permitAll()
+
+                // Catalog browsing is public read-only; mutation requires ADMIN
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/products/**",
+                    "/api/v1/categories/**",
+                    "/api/v1/tags/**"
+                ).permitAll()
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/products/**",
+                    "/api/v1/categories/**",
+                    "/api/v1/tags/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                    HttpMethod.PUT,
+                    "/api/v1/products/**",
+                    "/api/v1/categories/**",
+                    "/api/v1/tags/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                    HttpMethod.DELETE,
+                    "/api/v1/products/**",
+                    "/api/v1/categories/**",
+                    "/api/v1/tags/**"
+                ).hasRole("ADMIN")
+
+                // Everything else (customers, carts, orders, shipments, checkouts)
+                // requires an authenticated principal with CUSTOMER or ADMIN role.
+                .requestMatchers("/api/v1/**")
+                .hasAnyRole("CUSTOMER", "ADMIN")
+
+                .anyRequest().authenticated()
+            )
+
+            .oauth2ResourceServer(oauth2 -&gt;
+                oauth2.jwt(jwt -&gt;
+                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
+                )
+            );
+
+        return http.build();
+    }
+
+    /**
+     * Maps Keycloak realm_access / resource_access role claims onto
+     * Spring Security ROLE_* authorities.
+     */
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+
+        JwtAuthenticationConverter converter =
+                new JwtAuthenticationConverter();
+
+        converter.setJwtGrantedAuthoritiesConverter(
+                new KeycloakRealmRoleConverter()
+        );
+
+        return converter;
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration configuration =
+                new CorsConfiguration();
+
+        configuration.setAllowedOriginPatterns(
+                List.of("http://localhost:*")
+        );
+
+        configuration.setAllowedMethods(
+                List.of(
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "PATCH",
+                    "DELETE",
+                    "OPTIONS"
+                )
+        );
+
+        configuration.setAllowedHeaders(
+                List.of(
+                    "Authorization",
+                    "Content-Type",
+                    "Idempotency-Key"
+                )
+        );
+
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration(
+                "/**",
+                configuration
+        );
+
+        return source;
+    }
+}
+</code></pre>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">10 · SecurityFilterChain Behavior</span>
+
+            <h2 class="mt-2 fw-bold">
+                The configuration establishes stateless Bearer-token security.
+            </h2>
+
+            <div class="security-config-grid mt-4">
+
+                <article>
+                    <span>CORS</span>
+                    <strong>Enabled</strong>
+                    <p>
+                        Delegates browser cross-origin behavior to the explicit
+                        <code>CorsConfigurationSource</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>CSRF</span>
+                    <strong>Disabled</strong>
+                    <p>
+                        The API authenticates using Bearer tokens rather than a
+                        server-side cookie login session.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SESSION</span>
+                    <strong>STATELESS</strong>
+                    <p>
+                        Each protected request must independently present an
+                        access token.
+                    </p>
+                </article>
+
+                <article>
+                    <span>JWT CONVERTER</span>
+                    <strong>Custom Keycloak role mapping</strong>
+                    <p>
+                        A <code>JwtAuthenticationConverter</code> delegates
+                        authority extraction to
+                        <code>KeycloakRealmRoleConverter</code>.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">11 · Actual Endpoint Authorization Matrix</span>
+
+            <h2 class="mt-2 fw-bold">
+                HTTP method and URL pattern together determine access.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table rs-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Endpoint / Method</th>
+                        <th>Required Access</th>
+                        <th>Business Meaning</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <tr>
+                        <td>
+                            <code>/actuator/health/**</code><br>
+                            <code>/actuator/info</code><br>
+                            <code>/v3/api-docs/**</code><br>
+                            <code>/swagger-ui/**</code>
+                        </td>
+                        <td>
+                            <span class="policy-pill public">PERMIT ALL</span>
+                        </td>
+                        <td>
+                            Infrastructure health and local API documentation.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>GET /api/v1/products/**</code><br>
+                            <code>GET /api/v1/categories/**</code><br>
+                            <code>GET /api/v1/tags/**</code>
+                        </td>
+                        <td>
+                            <span class="policy-pill public">PERMIT ALL</span>
+                        </td>
+                        <td>
+                            Public read-only catalog browsing.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>POST / PUT / DELETE</code><br>
+                            products / categories / tags
+                        </td>
+                        <td>
+                            <span class="policy-pill role">ADMIN</span>
+                        </td>
+                        <td>
+                            Catalog mutation is restricted to administrators.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <code>/api/v1/**</code><br>
+                            customers / carts / orders / shipments / checkouts
+                        </td>
+                        <td>
+                            <span class="policy-pill auth">CUSTOMER or ADMIN</span>
+                        </td>
+                        <td>
+                            Authenticated ecommerce business operations.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Any remaining request</td>
+                        <td>
+                            <span class="policy-pill auth">AUTHENTICATED</span>
+                        </td>
+                        <td>
+                            Secure-by-default fallback policy.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">12 · CORS Configuration</span>
+
+            <h2 class="mt-2 fw-bold">
+                Local browser clients are allowed to call the API with specific methods and headers.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table rs-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Concern</th>
+                        <th>Actual Configuration</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>Allowed Origins</td>
+                        <td><code>http://localhost:*</code></td>
+                    </tr>
+                    <tr>
+                        <td>Methods</td>
+                        <td>GET, POST, PUT, PATCH, DELETE, OPTIONS</td>
+                    </tr>
+                    <tr>
+                        <td>Headers</td>
+                        <td>Authorization, Content-Type, Idempotency-Key</td>
+                    </tr>
+                    <tr>
+                        <td>Credentials</td>
+                        <td><code>true</code></td>
+                    </tr>
+                    <tr>
+                        <td>Path</td>
+                        <td><code>/**</code></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warning-note mt-4">
+                <strong>Local-development scope:</strong>
+                <code>http://localhost:*</code> intentionally supports multiple
+                local frontend ports. Production origins should be explicitly
+                restricted to approved HTTPS origins.
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">13 · Runtime JWT Processing</span>
+
+            <h2 class="mt-2 fw-bold">
+                Follow a protected request through the actual security design.
+            </h2>
+
+            <div class="pipeline mt-4">
+
+                <article>
+                    <span>1</span>
+                    <strong>Bearer Request</strong>
+                    <small>Client calls :8093</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>2</span>
+                    <strong>Token Extraction</strong>
+                    <small>Spring Security reads Authorization header</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>3</span>
+                    <strong>JwtDecoder</strong>
+                    <small>Signature / issuer / time validation</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>4</span>
+                    <strong>Role Converter</strong>
+                    <small>realm_access + resource_access</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>5</span>
+                    <strong>SecurityContext</strong>
+                    <small>Authenticated principal + ROLE_*</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>6</span>
+                    <strong>Authorization Rules</strong>
+                    <small>permitAll / ADMIN / CUSTOMER</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>7</span>
+                    <strong>REST Controller</strong>
+                    <small>Business logic only after authorization</small>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">14 · Method Security</span>
+
+            <h2 class="mt-2 fw-bold">
+                URL authorization can be reinforced inside the service/controller layer.
+            </h2>
+
+            <div class="important-note mt-4">
+                <strong><code>@EnableMethodSecurity(prePostEnabled = true)</code></strong>
+                enables annotations such as
+                <code>@PreAuthorize("hasRole('ADMIN')")</code>.
+                Because the custom role converter emits
+                <code>ROLE_ADMIN</code> and <code>ROLE_CUSTOMER</code>,
+                Spring's <code>hasRole(...)</code> semantics work directly with
+                Keycloak roles.
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">15 · Management, OpenAPI &amp; Logging</span>
+
+            <h2 class="mt-2 fw-bold">
+                Security exists alongside production operations and diagnostics.
+            </h2>
+
+            <div class="config-grid mt-4">
+
+                <article>
+                    <span>ACTUATOR</span>
+                    <strong>health · info · metrics</strong>
+                    <p>
+                        Exposes selected management endpoints rather than the
+                        complete actuator surface.
+                    </p>
+                </article>
+
+                <article>
+                    <span>HEALTH DETAILS</span>
+                    <strong>when-authorized</strong>
+                    <p>
+                        Detailed health information is not automatically shown to
+                        every unauthenticated caller.
+                    </p>
+                </article>
+
+                <article>
+                    <span>OPENAPI</span>
+                    <strong>/v3/api-docs</strong>
+                    <p>
+                        Machine-readable OpenAPI contract.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SWAGGER UI</span>
+                    <strong>/swagger-ui.html</strong>
+                    <p>
+                        Interactive API documentation for development/testing.
+                    </p>
+                </article>
+
+                <article>
+                    <span>APP LOGGING</span>
+                    <strong>DEBUG</strong>
+                    <p>
+                        <code>com.keycloak.ecommerce</code> logs at DEBUG for
+                        local development visibility.
+                    </p>
+                </article>
+
+                <article>
+                    <span>SECURITY LOGGING</span>
+                    <strong>INFO</strong>
+                    <p>
+                        Spring Security remains at INFO to avoid excessively noisy
+                        local logs.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">16 · What This Configuration Does Not Do</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keep the current implementation distinct from future hardening.
+            </h2>
+
+            <div class="validation-grid mt-4">
+
+                <article>
+                    <span>01</span>
+                    <strong>No explicit audience validator yet</strong>
+                    <p>
+                        The current Java configuration maps roles but does not
+                        explicitly reject a JWT based on the
+                        <code>aud</code> claim.
+                    </p>
+                </article>
+
+                <article>
+                    <span>02</span>
+                    <strong>No form login</strong>
+                    <p>
+                        This application is a REST Resource Server rather than a
+                        browser-session OAuth2 client.
+                    </p>
+                </article>
+
+                <article>
+                    <span>03</span>
+                    <strong>No server-side auth session</strong>
+                    <p>
+                        <code>SessionCreationPolicy.STATELESS</code> means Bearer
+                        authentication is evaluated per request.
+                    </p>
+                </article>
+
+                <article>
+                    <span>04</span>
+                    <strong>No automatic schema mutation</strong>
+                    <p>
+                        Hibernate validates schema compatibility; it does not own
+                        DDL lifecycle.
+                    </p>
+                </article>
+
+                <article>
+                    <span>05</span>
+                    <strong>No unrestricted production CORS</strong>
+                    <p>
+                        Current localhost origin patterns are explicitly a
+                        development configuration.
+                    </p>
+                </article>
+
+                <article>
+                    <span>06</span>
+                    <strong>No Keycloak-specific adapter dependency</strong>
+                    <p>
+                        The API uses standard Spring Security OAuth2 Resource
+                        Server support and JWT claims.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">17 · Test Matrix</span>
+
+            <h2 class="mt-2 fw-bold">
+                Validate policy using both anonymous and authenticated callers.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table rs-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Caller</th>
+                        <th>Expected Result</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>GET catalog</td>
+                        <td>No token</td>
+                        <td><span class="policy-pill public">Allowed</span></td>
+                    </tr>
+                    <tr>
+                        <td>POST product</td>
+                        <td>No token</td>
+                        <td><span class="policy-pill role">401</span></td>
+                    </tr>
+                    <tr>
+                        <td>POST product</td>
+                        <td>CUSTOMER token</td>
+                        <td><span class="policy-pill role">403</span></td>
+                    </tr>
+                    <tr>
+                        <td>POST product</td>
+                        <td>ADMIN token</td>
+                        <td><span class="policy-pill public">Allowed</span></td>
+                    </tr>
+                    <tr>
+                        <td>Customer/cart/order API</td>
+                        <td>CUSTOMER token</td>
+                        <td><span class="policy-pill public">Allowed</span></td>
+                    </tr>
+                    <tr>
+                        <td>Customer/cart/order API</td>
+                        <td>Invalid/expired token</td>
+                        <td><span class="policy-pill role">401</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+
+                <span class="section-kicker">Episode 04 Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    The real Resource Server configuration combines token trust, Keycloak role mapping, HTTP policy, CORS, statelessness, persistence safety, and operational controls.
+                </h2>
+
+                <p class="mb-0">
+                    Keycloak owns authentication and token issuance. The
+                    ecommerce Resource Server owns API-side JWT validation and
+                    authorization. The custom
+                    <code>KeycloakRealmRoleConverter</code> bridges Keycloak's
+                    role claims into Spring Security authorities, while the
+                    <code>SecurityFilterChain</code> expresses concrete
+                    ecommerce rules such as public catalog reads, ADMIN-only
+                    catalog mutation, and CUSTOMER/ADMIN access to protected
+                    business workflows.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

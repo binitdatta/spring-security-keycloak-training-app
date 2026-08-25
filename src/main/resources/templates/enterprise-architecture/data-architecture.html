@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Data Architecture | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-data-architecture.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="hero-shell"><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8"><div class="eyebrow-row"><span class="ea-index">EA 11</span><span class="hero-pill">DATA ARCHITECTURE</span></div>
+<h1 class="hero-title mt-4">Data Architecture Connects Operational Truth to Analytics, AI and Enterprise Decisions</h1><p class="hero-copy mt-4">Enterprise data architecture establishes common meaning, authoritative ownership, governed flows, quality, protection and traceability so operational systems, analytics, automation and AI can consume trustworthy information.</p></div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span><h2 class="mental-title mt-3">Data should have clear meaning, clear ownership and a traceable path to every consumer.</h2><div class="mental-stack mt-4"><div class="m1">Business Data</div><span>↓</span><div class="m2">Authoritative Sources</div><span>↓</span><div class="m3">Governed Flows</div><span>↓</span><div class="m4">Analytics & AI</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span><h2 class="section-heading mt-2">A structured walkthrough of data architecture</h2><div class="roadmap mt-4"><article><span>1</span><h3>Define the Domains</h3><p>Entities, semantics and owners</p></article><b>→</b><article><span>2</span><h3>Locate Authority</h3><p>Systems of record and replicas</p></article><b>→</b><article><span>3</span><h3>Design the Flows</h3><p>Batch, CDC, events and APIs</p></article><b>→</b><article><span>4</span><h3>Govern Trust</h3><p>Quality, security and lineage</p></article><b>→</b><article><span>5</span><h3>Enable Consumption</h3><p>BI, ML, GenAI and operational use</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY DATA ARCHITECTURE</span><h2 class="section-heading">Data is a shared enterprise asset and a distributed responsibility</h2></div></div>
+<p class="section-intro mt-4">Data architecture defines how business information is modeled, owned, created, integrated, governed, protected, shared and consumed across operational, analytical and AI use cases.</p>
+<div class="grid4 mt-4">
+<article><span>SEMANTICS</span><h3>Common meaning</h3><p>Agree on business entities, definitions and authoritative sources.</p></article>
+<article><span>OWNERSHIP</span><h3>Accountable stewardship</h3><p>Know who owns quality, access and lifecycle.</p></article>
+<article><span>FLOW</span><h3>Trace how data moves</h3><p>Understand producers, consumers, transformations and lineage.</p></article>
+<article><span>TRUST</span><h3>Quality and protection</h3><p>Data must be accurate enough, timely enough and protected according to classification.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">HORIZONTAL DATA LAYERS</span><h2 class="section-heading">Separate operational creation from analytical consumption</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>SOURCES</span><strong>ERP · CRM · SaaS · APIs · Files · IoT</strong></div>
+<div class="layer l2"><span>INGESTION &amp; INTEGRATION</span><strong>Batch · CDC · Events · ETL/ELT · API</strong></div>
+<div class="layer l3"><span>STORAGE &amp; PROCESSING</span><strong>Operational DB · Lakehouse · Warehouse · Stream Processing</strong></div>
+<div class="layer l4"><span>CURATED DATA PRODUCTS</span><strong>Master Data · Semantic Models · Gold Tables · Features</strong></div>
+<div class="layer l5"><span>CONSUMPTION</span><strong>BI · Analytics · ML · GenAI · APIs · Operational Decisions</strong></div>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">DATA DOMAINS</span><h2 class="section-heading">Organize information around business concepts</h2></div></div>
+<div class="matrix mt-4">
+<div>Customer</div><div>Product</div><div>Supplier</div><div>Order</div><div>Shipment</div>
+<div>Inventory</div><div>Invoice</div><div>Employee</div><div>Finance</div><div>Location</div>
+</div><div class="note mt-4">A data domain should have clear semantics, ownership and authoritative sources. Technology platforms should not define the business meaning of the data.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">SYSTEM OF RECORD</span><h2 class="section-heading">Authority must be explicit</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>AUTHORITATIVE SOURCE</span><h3>Who owns the business truth?</h3><p>Define the system responsible for creating and maintaining each critical entity.</p></article>
+<article><span>REPLICAS</span><h3>Copies are not new authority</h3><p>Warehouses, lakes and caches may replicate data without becoming the operational source.</p></article>
+<article><span>CONFLICT</span><h3>Resolve competing truths</h3><p>If two platforms can update the same concept, define synchronization and conflict rules explicitly.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">INTEGRATION PATTERNS</span><h2 class="section-heading">Choose data movement according to latency and purpose</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>BATCH</span><h3>Scheduled movement</h3><p>Efficient for large periodic datasets where latency is acceptable.</p></article>
+<article><span>CDC</span><h3>Change Data Capture</h3><p>Propagate database changes with lower latency.</p></article>
+<article><span>EVENTS</span><h3>Business state change</h3><p>Publish domain facts for decoupled consumers.</p></article>
+<article><span>API</span><h3>On-demand access</h3><p>Retrieve current data through an owned service contract.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">MEDALLION / CURATION</span><h2 class="section-heading">Progress from raw capture to trusted consumption</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>BRONZE</span><strong>Raw / Landed</strong></div><b>→</b>
+<div class="flow-node f2"><span>SILVER</span><strong>Cleaned / Conformed</strong></div><b>→</b>
+<div class="flow-node f3"><span>GOLD</span><strong>Business-Ready</strong></div><b>→</b>
+<div class="flow-node f4"><span>CONSUMPTION</span><strong>BI · AI · APIs</strong></div>
+</div><div class="note mt-4">Layer names are implementation conventions. The architectural objective is traceable progression from source data to governed, quality-controlled business information.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">DATA QUALITY</span><h2 class="section-heading">Quality must be measured against business use</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>ACCURACY</span><h3>Is the value correct?</h3><p>Matches the real-world business fact.</p></article>
+<article><span>COMPLETENESS</span><h3>Are required fields present?</h3><p>Missing data may make downstream decisions invalid.</p></article>
+<article><span>TIMELINESS</span><h3>Is it fresh enough?</h3><p>Latency requirements depend on the consuming capability.</p></article>
+<article><span>CONSISTENCY</span><h3>Do systems agree?</h3><p>Conformed definitions reduce conflicting reports and AI outputs.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">GOVERNANCE & SECURITY</span><h2 class="section-heading">Classification should drive access and protection</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>CLASSIFICATION</span><h3>Know sensitivity</h3><p>Public, internal, confidential, regulated or highly restricted.</p></article>
+<article><span>ACCESS</span><h3>Least privilege</h3><p>Grant users and workloads only the data needed for their purpose.</p></article>
+<article><span>ENCRYPTION</span><h3>Protect at rest and in transit</h3><p>Apply controls consistent with platform and regulatory requirements.</p></article>
+<article><span>RETENTION</span><h3>Keep data only as long as justified</h3><p>Balance business, legal, analytics and privacy requirements.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">LINEAGE</span><h2 class="section-heading">A trusted answer should be traceable to its origin</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>SOURCE</span><strong>ERP Table</strong></div><b>→</b>
+<div class="flow-node f2"><span>PIPELINE</span><strong>Transform</strong></div><b>→</b>
+<div class="flow-node f3"><span>CURATED</span><strong>Business Dataset</strong></div><b>→</b>
+<div class="flow-node f4"><span>CONSUMER</span><strong>Dashboard / AI</strong></div>
+</div><div class="good-note mt-4">Lineage helps answer where data came from, what transformed it, which systems depend on it, and what would break if a source or rule changes.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">AI & DATA</span><h2 class="section-heading">Enterprise AI quality is constrained by enterprise data quality</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>GROUNDING</span><h3>Use governed enterprise sources</h3><p>RAG and agent tools should retrieve authoritative information.</p></article>
+<article><span>SECURITY</span><h3>Preserve data access controls</h3><p>An LLM should not become a bypass around row-, role- or domain-level authorization.</p></article>
+<article><span>OBSERVABILITY</span><h3>Trace data used in decisions</h3><p>Record sources, tool calls, transformations and outputs where auditability matters.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">11</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common data architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Every report has its own definition</h3><p>Metrics become politically contested instead of governed.</p></article>
+<article><span>02</span><h3>Lake as dumping ground</h3><p>Raw storage grows without ownership, quality or lifecycle.</p></article>
+<article><span>03</span><h3>Analytics queries production directly</h3><p>Operational systems become coupled to reporting load.</p></article>
+<article><span>04</span><h3>No authoritative source</h3><p>Different systems update the same entity independently.</p></article>
+<article><span>05</span><h3>PII replicated everywhere</h3><p>Risk and deletion obligations multiply unnecessarily.</p></article>
+<article><span>06</span><h3>AI before governance</h3><p>Automation amplifies inconsistent, stale or unauthorized data.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">12</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Data Domain Model</strong><p>Business entities, definitions and owners.</p></article>
+<article><span>02</span><strong>System-of-Record Map</strong><p>Authoritative sources and replicas.</p></article>
+<article><span>03</span><strong>Data Flow Architecture</strong><p>Sources, pipelines, events, APIs and consumers.</p></article>
+<article><span>04</span><strong>Classification Model</strong><p>Sensitivity, access, encryption and retention.</p></article>
+<article><span>05</span><strong>Quality & Lineage Model</strong><p>Rules, metrics and traceability.</p></article>
+<article><span>06</span><strong>Analytics / AI Architecture</strong><p>Curated consumption and governed AI grounding.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway"><span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Data architecture is the enterprise contract for trustworthy information</h2><p class="mt-3">The goal is not one giant data platform. The goal is clear semantics, ownership, authority, quality, security, lineage and fit-for-purpose movement from operational creation to analytical and AI consumption.</p><div class="final-flow mt-4"><div>Meaning</div><b>→</b><div>Ownership</div><b>→</b><div>Flow</div><b>→</b><div>Trust</div><b>→</b><div>Consumption</div></div></div></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

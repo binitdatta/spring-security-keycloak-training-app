@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDPR Architecture | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-gdpr.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 20</span><span class="hero-pill">GDPR</span></div>
+<h1 class="hero-title mt-4">GDPR Requires Privacy to Be Designed into Data Flows, Retention and User Rights</h1><p class="hero-copy mt-4">GDPR-aware architecture makes personal-data purpose, ownership, processors, transfers, retention, protection and data-subject rights operationally visible and executable.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Know the data. Know the purpose. Minimize it. Honor rights.</h2><div class="mental-stack mt-4"><div class="m1">Personal Data</div><span>↓</span><div class="m2">Purpose & Lawful Processing</div><span>↓</span><div class="m3">Rights</div><span>↓</span><div class="m4">Lifecycle</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of gdpr</h2><div class="roadmap mt-4"><article><span>1</span><h3>Inventory Personal Data</h3><p>Systems and categories</p></article><b>→</b><article><span>2</span><h3>Define Purpose</h3><p>Processing and owners</p></article><b>→</b><article><span>3</span><h3>Control Sharing</h3><p>Processors and transfers</p></article><b>→</b><article><span>4</span><h3>Operationalize Rights</h3><p>Access, deletion and portability</p></article><b>→</b><article><span>5</span><h3>Govern Lifecycle</h3><p>Retention, incidents and evidence</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">SCOPE</span><h2 class="section-heading">GDPR architecture starts with personal-data processing, not with geography alone</h2></div></div>
+<p class="section-intro mt-4">GDPR governs defined processing of personal data and gives data subjects rights over that processing. Architecture teams should identify personal-data categories, purposes, lawful basis, processors, transfers, retention and rights-handling mechanisms.</p>
+<div class="warning mt-4"><strong>Training note:</strong> this page is architecture guidance, not legal advice. Applicability, lawful basis, transfer mechanisms and rights obligations should be validated with qualified privacy counsel.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">PRIVACY PRINCIPLES</span><h2 class="section-heading">Design systems around minimization, purpose and accountability</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>PURPOSE</span><h3>Use data for defined purposes</h3><p>Collection and downstream reuse should align with documented purposes.</p></article>
+<article><span>MINIMIZATION</span><h3>Collect only what is needed</h3><p>Reduce exposure, breach impact and deletion complexity.</p></article>
+<article><span>ACCURACY</span><h3>Keep personal data correct</h3><p>Support correction and authoritative updates.</p></article>
+<article><span>STORAGE LIMITATION</span><h3>Retain only as justified</h3><p>Automate lifecycle and deletion where feasible.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">PRIVACY ARCHITECTURE LAYERS</span><h2 class="section-heading">Map personal data horizontally across the stack</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>COLLECTION</span><strong>Purpose · Consent Where Applicable · Notice · Minimization</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Access · Rights Handling · Audit · Preference Management</strong></div>
+<div class="layer l3"><span>DATA</span><strong>Classification · Encryption · Retention · Deletion</strong></div>
+<div class="layer l4"><span>INTEGRATION</span><strong>Processors · Transfers · APIs · Analytics</strong></div>
+<div class="layer l5"><span>GOVERNANCE</span><strong>Records · DPIA · Incidents · Evidence</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">DATA SUBJECT RIGHTS</span><h2 class="section-heading">Architecture must make rights operationally executable</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>ACCESS</span><h3>Find the person's data</h3><p>Search across systems and processors.</p></article>
+<article><span>RECTIFICATION</span><h3>Correct inaccurate data</h3><p>Propagate updates to authoritative and replicated systems.</p></article>
+<article><span>ERASURE</span><h3>Delete where required</h3><p>Handle primary stores, caches, analytics and processors.</p></article>
+<article><span>PORTABILITY</span><h3>Export usable data</h3><p>Support structured extraction where applicable.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">PROCESSOR GOVERNANCE</span><h2 class="section-heading">Know every third party that processes personal data</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>PROCESSOR</span><h3>Contract and instructions</h3><p>Define processing purpose, security obligations and deletion.</p></article>
+<article><span>SUBPROCESSOR</span><h3>Downstream dependency</h3><p>Track who else receives or supports the data.</p></article>
+<article><span>TRANSFER</span><h3>Cross-border processing</h3><p>Evaluate applicable transfer mechanisms and location requirements.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">PRIVACY BY DESIGN</span><h2 class="section-heading">Minimize risk before data enters the platform</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>MINIMIZE</span><h3>Do not collect unnecessary fields</h3><p>Simplifies security and rights fulfillment.</p></article>
+<article><span>PSEUDONYMIZE</span><h3>Separate identifiers where useful</h3><p>Reduce direct exposure while preserving processing utility.</p></article>
+<article><span>SEGMENT</span><h3>Limit access paths</h3><p>Personal data should not be broadly available to every application.</p></article>
+<article><span>AUTOMATE</span><h3>Retention and deletion</h3><p>Lifecycle should not rely only on manual cleanup.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">BREACH RESPONSE</span><h2 class="section-heading">Privacy incidents need fast scope analysis</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>DETECT</span><strong>Security Event</strong></div><b>→</b>
+<div class="flow-node f2"><span>SCOPE</span><strong>Which Personal Data?</strong></div><b>→</b>
+<div class="flow-node f3"><span>ASSESS</span><strong>Risk to Individuals</strong></div><b>→</b>
+<div class="flow-node f4"><span>RESPOND</span><strong>Contain · Notify · Remediate</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common privacy architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>No data inventory</h3><p>Rights requests become manual archaeology.</p></article>
+<article><span>02</span><h3>“Keep everything forever”</h3><p>Retention obligations are ignored.</p></article>
+<article><span>03</span><h3>PII copied into logs and analytics</h3><p>Deletion and access scope expand uncontrollably.</p></article>
+<article><span>04</span><h3>Unknown subprocessors</h3><p>Data leaves the expected processing chain.</p></article>
+<article><span>05</span><h3>No deletion propagation</h3><p>Primary record is deleted but downstream copies remain.</p></article>
+<article><span>06</span><h3>Privacy reviewed only at launch</h3><p>New features quietly expand processing scope.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Personal Data Inventory</strong><p>Categories, purposes, owners and systems.</p></article>
+<article><span>02</span><strong>Data Flow Map</strong><p>Processors, subprocessors and transfers.</p></article>
+<article><span>03</span><strong>Rights Architecture</strong><p>Access, correction, deletion and export.</p></article>
+<article><span>04</span><strong>Retention Model</strong><p>Policies and automated deletion paths.</p></article>
+<article><span>05</span><strong>Privacy-by-Design Controls</strong><p>Minimization, pseudonymization and access.</p></article>
+<article><span>06</span><strong>DPIA / Risk Inputs</strong><p>High-risk processing architecture evidence.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Privacy architecture is strongest when data rights can be executed by design</h2>
+<p class="mt-3">The enterprise should be able to locate personal data, explain why it is processed, control who receives it, minimize unnecessary copies, enforce retention and respond to data-subject rights without manual guesswork.</p><div class="final-flow mt-4"><div>Inventory</div><b>→</b><div>Purpose</div><b>→</b><div>Protection</div><b>→</b><div>Rights</div><b>→</b><div>Lifecycle</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

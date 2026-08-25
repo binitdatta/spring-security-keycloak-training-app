@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Episode 17 - Session, Token & Refresh Lifecycle | Spring Security Lab</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-17-session-token-refresh-lifecycle.css}">
+</head>
+<body class="advanced-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="advanced-hero">
+  <div class="container py-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="episode-badge">EPISODE 17 · SESSION, TOKEN & REFRESH LIFECYCLE</span>
+        <h1 class="display-5 fw-bold mt-3">Flask Session ≠ Keycloak SSO ≠ Access Token</h1>
+        <p class="lead mt-3 mb-0">This episode separates the four lifecycles that are often incorrectly collapsed into one: the Flask application session, the Keycloak SSO session, the OAuth2 access token, and the refresh token.</p>
+      </div>
+      <div class="col-lg-4">
+        <div class="hero-card">
+          <div class="hero-card-title">Independent Clocks</div>
+          <div class="hero-flow mt-3"><div>Flask Session</div><span>≠</span><div>Keycloak SSO</div><span>≠</span><div>Access Token</div><span>≠</span><div>Refresh Token</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="container py-5">
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">01 · FOUR DIFFERENT LIFECYCLES</span>
+  <h2 class="mt-2 fw-bold">Do not treat every token and session as the same thing</h2>
+  
+<div class="four-grid mt-4">
+<article><span>KEYCLOAK SSO</span><h3>Identity-provider session</h3><p>Lets Keycloak recognize an already authenticated browser across OIDC requests.</p></article>
+<article><span>FLASK SESSION</span><h3>Application session</h3><p>Stores VendorGate's browser login context after the OIDC callback.</p></article>
+<article><span>ACCESS TOKEN</span><h3>API credential</h3><p>Short-lived bearer token presented to <code>/api/*</code>.</p></article>
+<article><span>REFRESH TOKEN</span><h3>Token-renewal credential</h3><p>Used by an OAuth2 client to obtain a new access token when its authorization remains valid.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">02 · CURRENT KEYCLOAK LIFETIMES</span>
+  <h2 class="mt-2 fw-bold">The supplied realm uses short access tokens and longer SSO sessions</h2>
+  
+<div class="three-grid mt-4">
+<article><span>ACCESS TOKEN</span><h3>300 seconds</h3><p>5-minute access-token lifetime.</p></article>
+<article><span>SSO IDLE</span><h3>1800 seconds</h3><p>30-minute idle timeout.</p></article>
+<article><span>SSO MAX</span><h3>28800 seconds</h3><p>8-hour maximum SSO session lifespan.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">03 · LOGIN CREATES TWO DIFFERENT STATES</span>
+  <h2 class="mt-2 fw-bold">Keycloak SSO state and VendorGate application state coexist</h2>
+  <div class="flow mt-4">
+<div>/auth/login</div>
+<span>→</span>
+<div>Keycloak authentication</div>
+<span>→</span>
+<div>/auth/callback</div>
+<span>→</span>
+<div>VendorContact provisioning</div>
+<span>→</span>
+<div>session['user'] created</div>
+<span>→</span>
+<div>Browser continues in VendorGate</div>
+</div><p class="section-intro mt-3">After callback processing, Keycloak may still have its own SSO session while VendorGate maintains its own application session. Clearing one does not automatically clear the other.</p>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">04 · ACCESS TOKEN LIFECYCLE</span>
+  <h2 class="mt-2 fw-bold">A bearer token is independently validated on every API request</h2>
+  <div class="flow mt-4">
+<div>Access token issued</div>
+<span>→</span>
+<div>Client stores token</div>
+<span>→</span>
+<div>Authorization: Bearer ...</div>
+<span>→</span>
+<div>JWKS signature + iss + aud + exp</div>
+<span>→</span>
+<div>API accepts or rejects</div>
+</div><div class="security-note">The Flask resource server does not extend an expired access token. Once <code>exp</code> is past, the caller needs a new valid token.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">05 · WHAT THE CURRENT FLASK CALLBACK STORES</span>
+  <h2 class="mt-2 fw-bold">The supplied browser login code does not retain a refresh token</h2>
+  
+<div class="code-card mt-4">
+  <div class="code-title">Current session writes</div>
+  <pre><code>session["user"] = {
+    "sub": subject,
+    "email": email,
+    "name": name,
+    "roles": realm_roles,
+    "vendor_id": contact.vendor_id,
+    "contact_id": contact.contact_id,
+    "portal_role": contact.portal_role,
+}
+
+session["id_token"] = token.get("id_token")</code></pre>
+</div>
+<div class="accuracy-note">Although the OIDC token response may contain an access token and refresh token, the supplied callback code only retains normalized user state and the ID token used for logout. It does not persist <code>access_token</code> or <code>refresh_token</code> for later use.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">06 · WHY THE SERVER-RENDERED UI DOES NOT NEED ACCESS-TOKEN REFRESH</span>
+  <h2 class="mt-2 fw-bold">Browser pages authorize from the Flask session</h2>
+  
+<div class="two-grid mt-4">
+<article><span>SERVER-RENDERED PAGE</span><h3>/dashboard</h3><p>Protected by <code>@login_required</code>; database queries use application session identity.</p></article>
+<article><span>REST API</span><h3>/api/*</h3><p>Protected by <code>@jwt_required</code>; callers must present a currently valid access token.</p></article>
+</div>
+<div class="success-note">Therefore expiration of an API access token does not automatically terminate an already-established Flask/Jinja session. They are separate security mechanisms.</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">07 · REFRESH TOKEN MODEL</span>
+  <h2 class="mt-2 fw-bold">Refresh belongs to the OAuth2 client that owns the token set</h2>
+  <div class="flow mt-4">
+<div>Access token expires</div>
+<span>→</span>
+<div>OAuth2 client holds refresh token</div>
+<span>→</span>
+<div>Client calls token endpoint</div>
+<span>→</span>
+<div>Keycloak validates refresh grant</div>
+<span>→</span>
+<div>New access token issued</div>
+</div><p class="section-intro mt-3">For an SPA/API architecture, the client-side OIDC library normally manages access-token renewal according to the client type and security model. For a server-side confidential client, the server can manage the refresh token if it deliberately stores it in a protected server-side credential store.</p>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">08 · CURRENT REALM SETTING</span>
+  <h2 class="mt-2 fw-bold">The client asks Keycloak to use refresh tokens</h2>
+  
+<div class="code-card mt-4">
+  <div class="code-title">Realm client attribute</div>
+  <pre><code>"attributes": {
+  "use.refresh.tokens": "true"
+}</code></pre>
+</div>
+<div class="security-note">This indicates refresh-token usage is enabled for the client configuration, but application code still has to retain and use a refresh token if it wants server-managed refresh behavior.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">09 · FLASK SESSION LIFETIME</span>
+  <h2 class="mt-2 fw-bold">VendorGate config sets an 8-hour permanent-session lifetime</h2>
+  
+<div class="code-card mt-4">
+  <div class="code-title">Application configuration</div>
+  <pre><code>PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+
+...
+
+session.permanent = True</code></pre>
+</div>
+<p class="section-intro mt-3">That governs the Flask application session lifetime. It is conceptually separate from the Keycloak access-token lifetime and Keycloak SSO timeout values.</p>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">10 · LOGOUT</span>
+  <h2 class="mt-2 fw-bold">VendorGate clears local state and then ends the Keycloak SSO session</h2>
+  <div class="flow mt-4">
+<div>Read user + id_token</div>
+<span>→</span>
+<div>Audit LOGOUT</div>
+<span>→</span>
+<div>session.clear()</div>
+<span>→</span>
+<div>Keycloak logout endpoint</div>
+<span>→</span>
+<div>id_token_hint when available</div>
+<span>→</span>
+<div>post_logout_redirect_uri</div>
+</div><div class="success-note">This is stronger than clearing only the Flask session because it also attempts to terminate the identity-provider SSO state.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">11 · WHAT IF ONLY THE FLASK SESSION IS LOST?</span>
+  <h2 class="mt-2 fw-bold">Keycloak may silently authenticate again</h2>
+  <p class="section-intro mt-3">If VendorGate restarts or the local application session disappears while the Keycloak SSO session remains valid, the next OIDC login can complete quickly because Keycloak already recognizes the browser. This can look like “instant re-login” even though the application created a new local session.</p>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">12 · WHAT IF ONLY THE ACCESS TOKEN EXPIRES?</span>
+  <h2 class="mt-2 fw-bold">API calls fail while the Flask UI may remain usable</h2>
+  
+<div class="two-grid mt-4">
+<article><span>FLASK UI</span><h3>May remain logged in</h3><p>The application session can still be within its own lifetime.</p></article>
+<article><span>JWT API</span><h3>401 token_expired</h3><p>The API rejects the expired bearer token until the OAuth2 client obtains a new one.</p></article>
+</div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">13 · STORAGE WARNING</span>
+  <h2 class="mt-2 fw-bold">Do not casually put refresh tokens into browser-readable storage</h2>
+  <div class="warning-card">Refresh tokens are high-value credentials. If a future Angular implementation uses refresh capability, use an established OIDC client library and choose a client architecture appropriate for browser security. Avoid inventing ad hoc localStorage token handling.</div>
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">14 · LIFECYCLE SUMMARY</span>
+  <h2 class="mt-2 fw-bold">Think in independent clocks</h2>
+  
+<div class="table-wrap mt-4"><table class="table training-table mb-0">
+<thead><tr><th>State</th><th>Owner</th><th>What ends it?</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Flask session</td><td>VendorGate</td><td>App lifetime / clear / cookie loss</td><td>Browser UI needs a new app session</td></tr>
+<tr><td>Keycloak SSO session</td><td>Keycloak</td><td>Idle/max timeout or logout</td><td>Next OIDC login may require credentials</td></tr>
+<tr><td>Access token</td><td>OAuth2 client</td><td><code>exp</code></td><td>/api/* rejects it</td></tr>
+<tr><td>Refresh token</td><td>OAuth2 client</td><td>Expiry/revocation/session policy</td><td>Cannot obtain new access tokens</td></tr>
+</tbody></table></div>
+
+</section>
+
+<section class="episode-section mt-5">
+  <span class="section-kicker">15 · TAKEAWAY</span>
+  <h2 class="mt-2 fw-bold">Session lifetime and token lifetime are deliberately not one thing</h2>
+  <div class="takeaway-card mt-3"><p>VendorGate's browser UI, Keycloak SSO state, and JWT-secured API operate on separate lifecycle mechanisms. Understanding those boundaries explains why a browser can remain signed into the UI after an API access token expires, why a restarted app may reauthenticate quickly through existing Keycloak SSO, and why proper logout has to address both local and IdP state.</p></div>
+</section>
+
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

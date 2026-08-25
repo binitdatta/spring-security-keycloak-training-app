@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Cloud Computing | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-cloud-computing.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="hero-shell"><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8"><div class="eyebrow-row"><span class="ea-index">EA 07</span><span class="hero-pill">CLOUD COMPUTING</span></div>
+<h1 class="hero-title mt-4">Cloud Architecture Must Balance Agility, Security, Resilience and Economics</h1><p class="hero-copy mt-4">Cloud computing changes more than hosting. It changes provisioning, operational responsibility, cost models, security boundaries, resilience options, global deployment, and the speed at which architecture decisions can be implemented.</p></div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span><h2 class="mental-title mt-3">Cloud is a platform operating model — not only rented infrastructure.</h2><div class="mental-stack mt-4"><div class="m1">Business Outcomes</div><span>↓</span><div class="m2">Landing Zone</div><span>↓</span><div class="m3">Cloud Services</div><span>↓</span><div class="m4">Operations & FinOps</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span><h2 class="section-heading mt-2">A structured walkthrough of cloud computing</h2><div class="roadmap mt-4"><article><span>1</span><h3>Define the Strategy</h3><p>Why cloud and for which workloads</p></article><b>→</b><article><span>2</span><h3>Build the Foundation</h3><p>Identity, network and policy</p></article><b>→</b><article><span>3</span><h3>Choose Service Models</h3><p>IaaS, PaaS, SaaS and managed services</p></article><b>→</b><article><span>4</span><h3>Engineer Resilience</h3><p>Zones, regions, backup and recovery</p></article><b>→</b><article><span>5</span><h3>Govern Economics</h3><p>FinOps, ownership and lifecycle</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY CLOUD</span><h2 class="section-heading">Cloud is an operating model, not merely someone else's data center</h2></div></div>
+<p class="section-intro mt-4">Cloud architecture combines elastic infrastructure, managed services, API-driven provisioning, automation, consumption economics, global reach, and shared-responsibility security.</p>
+<div class="grid4 mt-4">
+<article><span>ELASTICITY</span><h3>Scale with demand</h3><p>Increase or reduce capacity without rebuilding physical infrastructure.</p></article>
+<article><span>MANAGED SERVICES</span><h3>Consume higher-level capabilities</h3><p>Use managed databases, queues, identity, analytics and AI services where appropriate.</p></article>
+<article><span>AUTOMATION</span><h3>Infrastructure as software</h3><p>Provision repeatably using APIs, templates, CI/CD and policy.</p></article>
+<article><span>GLOBAL REACH</span><h3>Regions and edge</h3><p>Place workloads according to latency, resilience, sovereignty and customer requirements.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">SERVICE MODELS</span><h2 class="section-heading">Different abstraction levels shift responsibility</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>IaaS</span><h3>Infrastructure as a Service</h3><p>Customer manages OS, runtime and application while provider manages physical infrastructure.</p></article>
+<article><span>PaaS</span><h3>Platform as a Service</h3><p>Provider manages more of the runtime platform so teams focus on application and data.</p></article>
+<article><span>SaaS</span><h3>Software as a Service</h3><p>Provider operates the application; customer focuses on configuration, identity, data governance and integration.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">CLOUD ARCHITECTURE LAYERS</span><h2 class="section-heading">Build the cloud foundation horizontally</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>EDGE &amp; ACCESS</span><strong>DNS · CDN · WAF · Load Balancing · API Gateway</strong></div>
+<div class="layer l2"><span>APPLICATION PLATFORM</span><strong>VMs · Containers · Kubernetes · App Services · Serverless</strong></div>
+<div class="layer l3"><span>DATA &amp; INTEGRATION</span><strong>Databases · Object Storage · Messaging · Streaming · Analytics</strong></div>
+<div class="layer l4"><span>SECURITY</span><strong>IAM · Secrets · Keys · Network Segmentation · Policy</strong></div>
+<div class="layer l5"><span>OPERATIONS</span><strong>IaC · CI/CD · Monitoring · Logging · Backup · DR · FinOps</strong></div>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">SHARED RESPONSIBILITY</span><h2 class="section-heading">Know what the provider secures and what you still own</h2></div></div>
+<div class="grid2 mt-4">
+<article><span>CLOUD PROVIDER</span><h3>Security of the cloud</h3><p>Physical facilities, hardware, core infrastructure and the managed-service layers defined by the service model.</p></article>
+<article><span>CUSTOMER</span><h3>Security in the cloud</h3><p>Identity, access, data classification, configuration, application security, secrets, network policy and workload governance.</p></article>
+</div><div class="warning mt-4">Moving to cloud does not transfer accountability for insecure application design, excessive IAM privileges, exposed secrets, weak data governance or misconfigured services.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">LANDING ZONE</span><h2 class="section-heading">Establish the enterprise foundation before scaling adoption</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>ORGANIZATION</span><h3>Accounts / subscriptions / projects</h3><p>Separate workloads, environments, billing and ownership.</p></article>
+<article><span>NETWORK</span><h3>Connectivity and segmentation</h3><p>Hub/spoke or equivalent, private connectivity, DNS and egress governance.</p></article>
+<article><span>IDENTITY</span><h3>Federation and least privilege</h3><p>Central identity, privileged access and workload identity.</p></article>
+<article><span>POLICY</span><h3>Guardrails</h3><p>Allowed regions, encryption, logging, tagging, public exposure and approved services.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">CLOUD-NATIVE DESIGN</span><h2 class="section-heading">Use managed capabilities intentionally</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>USER</span><strong>Global Entry</strong></div><b>→</b>
+<div class="flow-node f2"><span>APP</span><strong>Managed Runtime</strong></div><b>→</b>
+<div class="flow-node f3"><span>DATA</span><strong>Managed Database</strong></div><b>→</b>
+<div class="flow-node f4"><span>OPS</span><strong>Observability + Automation</strong></div>
+</div><div class="note mt-4">Cloud-native does not mean “use every managed service.” Prefer services that simplify operations without creating unacceptable lock-in, cost, latency, compliance or portability risk.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">RESILIENCE</span><h2 class="section-heading">Design across failure domains</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>ZONE</span><h3>High availability</h3><p>Spread critical components across independent availability zones where the service supports it.</p></article>
+<article><span>REGION</span><h3>Disaster recovery</h3><p>Use secondary-region recovery when business RTO/RPO justify the cost and complexity.</p></article>
+<article><span>DEPENDENCY</span><h3>Managed-service failure</h3><p>Understand regionality, quotas, SLA, backup, failover and restoration behavior for every critical dependency.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">FINOPS</span><h2 class="section-heading">Cloud cost is an architecture signal</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>RIGHTSIZE</span><h3>Match capacity to demand</h3><p>Oversized compute and databases are recurring architecture waste.</p></article>
+<article><span>ELASTICITY</span><h3>Turn off what is not needed</h3><p>Dev/test and batch workloads should exploit schedule-based or demand-based scaling.</p></article>
+<article><span>UNIT COST</span><h3>Measure cost per business outcome</h3><p>Connect spend to customers, transactions, workloads or capabilities.</p></article>
+<article><span>LOCK-IN</span><h3>Price portability honestly</h3><p>Balance managed-service productivity against migration complexity and exit cost.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">MULTI-CLOUD</span><h2 class="section-heading">Use multiple clouds for business reasons, not architecture theater</h2></div></div>
+<p class="section-intro mt-4">Multi-cloud may be justified by acquisitions, customer requirements, regulatory constraints, specialized services or concentration risk. It also multiplies IAM, networking, observability, skills, policy, contracts and operating complexity.</p>
+<div class="warning mt-4">“We must be cloud agnostic” is not a design by itself. Define exactly which workloads need portability and which provider-native capabilities create justified business value.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">10</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common cloud architecture failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Lift-and-shift forever</h3><p>Migration completes but operating model, automation and resilience never modernize.</p></article>
+<article><span>02</span><h3>Public-by-default networking</h3><p>Convenience creates unnecessary exposure.</p></article>
+<article><span>03</span><h3>Long-lived access keys</h3><p>Static credentials replace workload identity and strong federation.</p></article>
+<article><span>04</span><h3>No tagging or ownership</h3><p>Cost, accountability and lifecycle become opaque.</p></article>
+<article><span>05</span><h3>No quotas or guardrails</h3><p>Teams can create expensive or insecure resources without controls.</p></article>
+<article><span>06</span><h3>Assuming managed means resilient</h3><p>Teams fail to understand backup, region, failover and recovery characteristics.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">11</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Cloud Strategy</strong><p>Workload placement, provider strategy and sourcing principles.</p></article>
+<article><span>02</span><strong>Landing Zone Architecture</strong><p>Identity, network, policy, logging and account structure.</p></article>
+<article><span>03</span><strong>Cloud Standards</strong><p>Approved services, regions, patterns and guardrails.</p></article>
+<article><span>04</span><strong>Reference Architectures</strong><p>Web, API, data, AI, integration and DR patterns.</p></article>
+<article><span>05</span><strong>FinOps Model</strong><p>Ownership, tagging, budgets, optimization and unit economics.</p></article>
+<article><span>06</span><strong>Exit / Portability View</strong><p>Critical dependencies and realistic migration options.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway"><span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">The strongest cloud architecture makes safe, resilient delivery faster</h2><p class="mt-3">Cloud value comes from combining automation, managed services, elastic capacity and global infrastructure with disciplined identity, network, data, resilience, cost and lifecycle governance.</p><div class="final-flow mt-4"><div>Strategy</div><b>→</b><div>Foundation</div><b>→</b><div>Workloads</div><b>→</b><div>Operations</div><b>→</b><div>Measured Value</div></div></div></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 08 - JWT Secured REST API | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-08-jwt-secured-rest-api.css}">
+</head>
+
+<body class="api-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="api-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 08 · JWT-SECURED REST API
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding VendorGate <code>api/</code>
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        The <code>api</code> package turns VendorGate into an OAuth2 resource server.
+                        It defines the <code>/api</code> blueprint, validates Keycloak access tokens
+                        against JWKS, enforces issuer/audience/expiry checks, maps the JWT subject to
+                        a provisioned vendor contact, and exposes tenant-scoped REST endpoints for
+                        the Angular SPA.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">API Security Pipeline</div>
+                        <div class="hero-flow mt-3">
+                            <div>Angular SPA</div>
+                            <span>↓</span>
+                            <div>Bearer Access Token</div>
+                            <span>↓</span>
+                            <div>JWT Verification</div>
+                            <span>↓</span>
+                            <div>Vendor Identity Resolution</div>
+                            <span>↓</span>
+                            <div>Vendor-Scoped REST Data</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · PACKAGE STRUCTURE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Three files define the VendorGate REST API layer
+            </h2>
+
+            <div class="package-grid mt-4">
+                <article>
+                    <span class="file-badge">__init__.py</span>
+                    <h3>Blueprint Registration</h3>
+                    <p>
+                        Creates the <code>api_bp</code> Flask Blueprint with the
+                        <code>/api</code> URL prefix and imports the route module so route handlers
+                        are registered.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">jwt_auth.py</span>
+                    <h3>Bearer Token Verification</h3>
+                    <p>
+                        Retrieves Keycloak signing keys, validates JWT signature and claims,
+                        and resolves the authenticated subject to an active
+                        <code>VendorContact</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">routes.py</span>
+                    <h3>Protected REST Endpoints</h3>
+                    <p>
+                        Exposes identity, vendor, PO, invoice, and admin-contact APIs protected by
+                        <code>@jwt_required</code> or <code>@jwt_roles_required</code>.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · BLUEPRINT REGISTRATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>api/__init__.py</code> creates the REST API namespace
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">vendorgate/api/__init__.py</div>
+<pre><code>from flask import Blueprint
+
+api_bp = Blueprint(
+    "api",
+    __name__,
+    url_prefix="/api"
+)
+
+from vendorgate.api import routes  # noqa: E402,F401</code></pre>
+            </div>
+
+            <div class="blueprint-flow mt-4">
+                <div>Flask Application</div>
+                <span>→</span>
+                <div><code>api_bp</code></div>
+                <span>→</span>
+                <div><code>/api</code> URL Prefix</div>
+                <span>→</span>
+                <div>Imported Route Handlers</div>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why import <code>routes</code> at the bottom?</h3>
+                <p class="mb-0">
+                    The Blueprint object must exist before decorators inside <code>routes.py</code>
+                    can attach endpoints to it. Importing the route module after creating
+                    <code>api_bp</code> avoids that initialization-order problem.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · RESOURCE SERVER RESPONSIBILITY</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>jwt_auth.py</code> validates access tokens — it does not trust them blindly
+            </h2>
+
+            <p class="section-intro">
+                A JWT is only useful as a security credential after the resource server validates
+                its cryptographic signature and required claims. VendorGate checks the Keycloak
+                signature using JWKS and also verifies issuer, audience, expiry, issued-at time,
+                and subject presence.
+            </p>
+
+            <div class="validation-grid mt-4">
+                <article>
+                    <span>01</span>
+                    <strong>Signature</strong>
+                    <p>Must verify using a Keycloak public key obtained from JWKS.</p>
+                </article>
+                <article>
+                    <span>02</span>
+                    <strong>Algorithm</strong>
+                    <p>Restricted to <code>RS256</code>.</p>
+                </article>
+                <article>
+                    <span>03</span>
+                    <strong>Issuer</strong>
+                    <p>Must match the configured VendorGate Keycloak realm issuer.</p>
+                </article>
+                <article>
+                    <span>04</span>
+                    <strong>Audience</strong>
+                    <p>Must target the configured <code>vendorgate-api</code> resource.</p>
+                </article>
+                <article>
+                    <span>05</span>
+                    <strong>Expiry</strong>
+                    <p><code>exp</code> must be present and the token must still be valid.</p>
+                </article>
+                <article>
+                    <span>06</span>
+                    <strong>Subject</strong>
+                    <p><code>sub</code> must be present so the identity can be resolved.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · JWKS CLIENT</span>
+
+            <h2 class="mt-2 fw-bold">
+                Obtaining the Keycloak public signing key
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">JWKS client</div>
+<pre><code>_jwks_client: PyJWKClient | None = None
+
+
+def _get_jwks_client() -> PyJWKClient:
+    global _jwks_client
+
+    if _jwks_client is None:
+        _jwks_client = PyJWKClient(
+            current_app.config["OIDC_JWKS_URL"]
+        )
+
+    return _jwks_client</code></pre>
+            </div>
+
+            <div class="jwks-flow mt-4">
+                <div>JWT Header</div>
+                <span>→</span>
+                <div><code>kid</code></div>
+                <span>→</span>
+                <div>Keycloak JWKS Endpoint</div>
+                <span>→</span>
+                <div>Matching Public Key</div>
+                <span>→</span>
+                <div>Signature Verification</div>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why keep a module-level <code>PyJWKClient</code>?</h3>
+                <p class="mb-0">
+                    The module reuses one client object rather than constructing a new
+                    <code>PyJWKClient</code> for every API request. Key retrieval and caching behavior
+                    remain encapsulated inside the JWT library's JWK client.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · TOKEN VERIFICATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                The exact claims contract enforced by <code>verify_access_token()</code>
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">verify_access_token</div>
+<pre><code>def verify_access_token(token: str) -> dict:
+
+    signing_key = (
+        _get_jwks_client()
+        .get_signing_key_from_jwt(token)
+    )
+
+    return jwt.decode(
+        token,
+        signing_key.key,
+        algorithms=["RS256"],
+        audience=current_app.config["OIDC_API_AUDIENCE"],
+        issuer=current_app.config["OIDC_ISSUER"],
+        options={"require": ["exp", "iat", "sub"]},
+    )</code></pre>
+            </div>
+
+            <div class="claim-table-wrap mt-4">
+                <table class="table claim-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Validation</th>
+                        <th>Configuration / Claim</th>
+                        <th>Security purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>Signature</td>
+                        <td>JWKS public key</td>
+                        <td>Proves the token was signed by a trusted issuer key.</td>
+                    </tr>
+                    <tr>
+                        <td>Algorithm</td>
+                        <td><code>RS256</code></td>
+                        <td>Restricts accepted signing algorithms.</td>
+                    </tr>
+                    <tr>
+                        <td>Audience</td>
+                        <td><code>OIDC_API_AUDIENCE</code></td>
+                        <td>Ensures the token was intended for this API.</td>
+                    </tr>
+                    <tr>
+                        <td>Issuer</td>
+                        <td><code>OIDC_ISSUER</code></td>
+                        <td>Ensures the token came from the expected Keycloak realm.</td>
+                    </tr>
+                    <tr>
+                        <td>Required claims</td>
+                        <td><code>exp</code>, <code>iat</code>, <code>sub</code></td>
+                        <td>Requires expiration, issued-at time, and principal identity.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · IDENTITY RESOLUTION</span>
+
+            <h2 class="mt-2 fw-bold">
+                A valid JWT is necessary — but not sufficient
+            </h2>
+
+            <p class="section-intro">
+                VendorGate adds an application-provisioning check after cryptographic token
+                validation. The verified Keycloak <code>sub</code> must map to an active
+                <code>VendorContact</code> record.
+            </p>
+
+            <div class="identity-flow mt-4">
+                <div>Valid Access Token</div>
+                <span>→</span>
+                <div><code>sub</code></div>
+                <span>→</span>
+                <div>VendorContact Lookup</div>
+                <span>→</span>
+                <div>Active?</div>
+                <span>→</span>
+                <div>Authorized Application Identity</div>
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">resolve_bearer_identity</div>
+<pre><code>def resolve_bearer_identity(
+    token: str
+) -> tuple[dict | None, str | None]:
+
+    try:
+        claims = verify_access_token(token)
+
+    except jwt.ExpiredSignatureError:
+        return None, "token_expired"
+
+    except jwt.PyJWTError as exc:
+        current_app.logger.warning(
+            "Bearer token rejected: %s",
+            exc
+        )
+        return None, "invalid_token"
+
+    subject = claims.get("sub")
+
+    contact = (
+        db.session.query(VendorContact)
+        .filter_by(keycloak_subject=subject)
+        .one_or_none()
+    )
+
+    if contact is None or not contact.is_active:
+        return None, "not_provisioned"
+
+    return {
+        "token_claims": claims,
+        "contact": contact
+    }, None</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · AUTHENTICATION FAILURE MODES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Distinguishing token failure from provisioning failure
+            </h2>
+
+            <div class="error-grid mt-4">
+                <article>
+                    <span class="error-code">token_expired</span>
+                    <h3>Expired JWT</h3>
+                    <p>
+                        Signature may be valid, but the token's lifetime has ended.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="error-code">invalid_token</span>
+                    <h3>JWT Validation Failure</h3>
+                    <p>
+                        Covers invalid signature, issuer, audience, required claims, malformed JWT,
+                        or other PyJWT validation failures.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="error-code">not_provisioned</span>
+                    <h3>Identity Not Allowed in VendorGate</h3>
+                    <p>
+                        Keycloak knows the user, but VendorGate has no active
+                        <code>VendorContact</code> for that subject.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · ROUTE LAYER</span>
+
+            <h2 class="mt-2 fw-bold">
+                <code>routes.py</code> exposes the secured business API
+            </h2>
+
+            <p class="section-intro">
+                The route module consumes the decorators explained in Episode 07. Most endpoints
+                require a valid bearer token; the administrative contact endpoint additionally
+                requires the <code>vendor_admin</code> role.
+            </p>
+
+            <div class="endpoint-table-wrap mt-4">
+                <table class="table endpoint-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Decorator</th>
+                        <th>Purpose</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>GET /api/me</code></td>
+                        <td><code>@jwt_required</code></td>
+                        <td>Returns current authenticated user/vendor context.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /api/vendor</code></td>
+                        <td><code>@jwt_required</code></td>
+                        <td>Returns the authenticated user's vendor organization.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /api/purchase-orders</code></td>
+                        <td><code>@jwt_required</code></td>
+                        <td>Returns purchase orders belonging to the authenticated vendor.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /api/invoices</code></td>
+                        <td><code>@jwt_required</code></td>
+                        <td>Returns invoices belonging to the authenticated vendor.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /api/admin/contacts</code></td>
+                        <td><code>@jwt_roles_required("vendor_admin")</code></td>
+                        <td>Returns contacts for the vendor, but only to vendor admins.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · REQUEST-SCOPED SECURITY CONTEXT</span>
+
+            <h2 class="mt-2 fw-bold">
+                Routes consume <code>g.jwt_claims</code> and <code>g.vendor_contact</code>
+            </h2>
+
+            <p class="section-intro">
+                Episode 07 showed that <code>@jwt_required</code> places validated security context
+                into Flask's request-local <code>g</code>. The REST routes use that context directly
+                rather than re-parsing the JWT.
+            </p>
+
+            <div class="g-context mt-4">
+                <div>
+                    <span>JWT CLAIMS</span>
+                    <strong><code>g.jwt_claims</code></strong>
+                    <small>sub, realm_access.roles, issuer, audience, expiry, etc.</small>
+                </div>
+                <div class="context-arrow">+</div>
+                <div>
+                    <span>BUSINESS IDENTITY</span>
+                    <strong><code>g.vendor_contact</code></strong>
+                    <small>contact_id, vendor_id, portal role, active state</small>
+                </div>
+                <div class="context-arrow">→</div>
+                <div>
+                    <span>SCOPED QUERY</span>
+                    <strong>Vendor-owned data only</strong>
+                    <small>POs, invoices, contacts</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · MULTI-TENANT / VENDOR SCOPING</span>
+
+            <h2 class="mt-2 fw-bold">
+                The authenticated business identity determines which rows are queried
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Purchase order scoping</div>
+<pre><code>pos = (
+    db.session.query(PurchaseOrder)
+    .filter_by(
+        vendor_id=g.vendor_contact.vendor_id
+    )
+    .order_by(
+        PurchaseOrder.issued_date.desc()
+    )
+    .all()
+)</code></pre>
+            </div>
+
+            <div class="scope-flow mt-4">
+                <div>Authenticated Contact</div>
+                <span>→</span>
+                <div><code>vendor_id</code></div>
+                <span>→</span>
+                <div>Database Filter</div>
+                <span>→</span>
+                <div>Only That Vendor's Rows</div>
+            </div>
+
+            <div class="separation-note mt-3">
+                This is a crucial enterprise pattern: authorization is not only about route access.
+                It also constrains the business data returned by the route.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · /api/me</span>
+
+            <h2 class="mt-2 fw-bold">
+                Combining Keycloak claims with VendorGate business identity
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">GET /api/me</div>
+<pre><code>@api_bp.route("/me")
+@jwt_required
+def me():
+
+    contact = g.vendor_contact
+
+    return jsonify(
+        {
+            "sub": g.jwt_claims.get("sub"),
+            "email": contact.email,
+            "fullName": contact.full_name,
+            "portalRole": contact.portal_role,
+            "vendorId": contact.vendor_id,
+            "roles": (
+                g.jwt_claims.get("realm_access") or {}
+            ).get("roles", []),
+        }
+    )</code></pre>
+            </div>
+
+            <div class="identity-merge mt-4">
+                <article>
+                    <span>KEYCLOAK IDENTITY</span>
+                    <p><code>sub</code></p>
+                    <p><code>realm_access.roles</code></p>
+                </article>
+                <div class="merge-symbol">+</div>
+                <article>
+                    <span>VENDORGATE IDENTITY</span>
+                    <p>Email / full name</p>
+                    <p>Portal role / vendor ID</p>
+                </article>
+                <div class="merge-symbol">=</div>
+                <article>
+                    <span>API USER CONTEXT</span>
+                    <p>Authenticated IAM identity</p>
+                    <p>Resolved business identity</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · RESPONSE SERIALIZATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                ORM objects are converted into API-safe JSON shapes
+            </h2>
+
+            <p class="section-intro">
+                Helper functions such as <code>_po_json</code>, <code>_invoice_json</code>, and
+                <code>_contact_json</code> control exactly which model fields leave the server.
+            </p>
+
+            <div class="serializer-grid mt-4">
+                <article>
+                    <span>PurchaseOrder</span>
+                    <code>_po_json(...)</code>
+                    <p>PO ID, number, description, amount, status, issued date.</p>
+                </article>
+                <article>
+                    <span>Invoice</span>
+                    <code>_invoice_json(...)</code>
+                    <p>Invoice ID, number, PO ID, amount, status, submitted/paid timestamps.</p>
+                </article>
+                <article>
+                    <span>VendorContact</span>
+                    <code>_contact_json(...)</code>
+                    <p>Contact ID, name, email, portal role, active state, last login.</p>
+                </article>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Why convert <code>DECIMAL</code> to string?</h3>
+                <p class="mb-0">
+                    <code>PurchaseOrder.total_amount</code> and <code>Invoice.amount</code> are exact
+                    decimal values. Converting them to strings avoids introducing floating-point
+                    rounding behavior during JSON serialization.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · ADMIN AUTHORIZATION</span>
+
+            <h2 class="mt-2 fw-bold">
+                Valid token + required role + vendor scope
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">GET /api/admin/contacts</div>
+<pre><code>@api_bp.route("/admin/contacts")
+@jwt_roles_required("vendor_admin")
+def admin_contacts():
+
+    contacts = (
+        db.session.query(VendorContact)
+        .filter_by(
+            vendor_id=g.vendor_contact.vendor_id
+        )
+        .order_by(VendorContact.full_name)
+        .all()
+    )
+
+    return jsonify(
+        [_contact_json(c) for c in contacts]
+    )</code></pre>
+            </div>
+
+            <div class="admin-flow mt-4">
+                <div>Valid JWT?</div>
+                <span>→</span>
+                <div>vendor_admin Role?</div>
+                <span>→</span>
+                <div>Resolve Vendor ID</div>
+                <span>→</span>
+                <div>Query Only Same Vendor Contacts</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · END-TO-END SECURITY FLOW</span>
+
+            <h2 class="mt-2 fw-bold">
+                From Angular request to vendor-scoped JSON response
+            </h2>
+
+            <div class="end-to-end mt-4">
+                <div>Angular SPA</div>
+                <span>→</span>
+                <div>Authorization: Bearer JWT</div>
+                <span>→</span>
+                <div>@jwt_required</div>
+                <span>→</span>
+                <div>JWKS Signature Validation</div>
+                <span>→</span>
+                <div>iss + aud + exp + iat + sub</div>
+                <span>→</span>
+                <div>VendorContact Lookup</div>
+                <span>→</span>
+                <div>Vendor-Scoped SQLAlchemy Query</div>
+                <span>→</span>
+                <div>JSON Response</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">15 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    The <code>api</code> package is where Keycloak identity becomes business-safe REST access.
+                </h2>
+
+                <p>
+                    VendorGate does not merely decode a JWT. It verifies the token cryptographically,
+                    validates issuer, audience and lifetime, requires a stable subject, maps that subject
+                    to an active application identity, and then scopes database queries to the associated vendor.
+                </p>
+
+                <p class="mb-0">
+                    The resulting security model is layered: <strong>token trust</strong>,
+                    <strong>application provisioning</strong>, <strong>role authorization</strong>,
+                    and <strong>business-data scoping</strong> all have to succeed before protected
+                    vendor data is returned.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observability & SRE | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/enterprise-architecture-observability-sre.css}">
+</head>
+<body class="ea-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero-panel"><div class="row align-items-center g-5">
+<div class="col-lg-8">
+<div class="eyebrow-row"><span class="ea-index">EA 13</span><span class="hero-pill">OBSERVABILITY & SRE</span></div>
+<h1 class="hero-title mt-4">Observability Makes Distributed Systems Explainable; SRE Makes Reliability Operable</h1><p class="hero-copy mt-4">Metrics, logs and traces are only useful when they help teams understand user impact, detect failure, diagnose dependencies, meet reliability objectives, and continuously improve the system.</p>
+</div>
+<div class="col-lg-4"><div class="mental-card"><span class="mental-label">CORE MENTAL MODEL</span>
+<h2 class="mental-title mt-3">Measure user impact. Trace causality. Engineer reliability.</h2><div class="mental-stack mt-4"><div class="m1">Telemetry</div><span>↓</span><div class="m2">SLOs</div><span>↓</span><div class="m3">Incident Response</div><span>↓</span><div class="m4">Continuous Improvement</div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+<h2 class="section-heading mt-2">A structured walkthrough of observability & sre</h2><div class="roadmap mt-4"><article><span>1</span><h3>Instrument the Stack</h3><p>Metrics, logs and traces</p></article><b>→</b><article><span>2</span><h3>Define Reliability</h3><p>SLIs and SLOs</p></article><b>→</b><article><span>3</span><h3>Alert on Impact</h3><p>Actionable signals</p></article><b>→</b><article><span>4</span><h3>Respond & Recover</h3><p>Runbooks and incident command</p></article><b>→</b><article><span>5</span><h3>Learn & Improve</h3><p>Error budgets and postmortems</p></article></div></section>
+<section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">01</span><div><span class="section-eyebrow">WHY OBSERVABILITY</span><h2 class="section-heading">Operating distributed systems requires evidence, not guesswork</h2></div></div>
+<p class="section-intro mt-4">Observability combines telemetry and engineering practice so teams can understand system behavior from outputs. SRE turns that evidence into reliability objectives, incident response, capacity planning, automation and continuous improvement.</p>
+<div class="grid4 mt-4">
+<article><span>METRICS</span><h3>Measure behavior</h3><p>Latency, errors, traffic, saturation, business KPIs and SLO indicators.</p></article>
+<article><span>LOGS</span><h3>Explain events</h3><p>Structured diagnostic, security and business-event records.</p></article>
+<article><span>TRACES</span><h3>Follow requests</h3><p>End-to-end paths across services and dependencies.</p></article>
+<article><span>SRE</span><h3>Engineer reliability</h3><p>SLOs, error budgets, automation, incident response and learning.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">02</span><div><span class="section-eyebrow">OBSERVABILITY LAYERS</span><h2 class="section-heading">Collect telemetry horizontally across the stack</h2></div></div>
+<div class="layer-stack mt-4">
+<div class="layer l1"><span>USER EXPERIENCE</span><strong>Availability · Page / API Latency · Synthetic Tests</strong></div>
+<div class="layer l2"><span>APPLICATION</span><strong>Requests · Errors · Traces · Business Events</strong></div>
+<div class="layer l3"><span>PLATFORM</span><strong>Containers · Kubernetes · Runtime · Queues · Databases</strong></div>
+<div class="layer l4"><span>INFRASTRUCTURE</span><strong>Compute · Network · Storage · Cloud Services</strong></div>
+<div class="layer l5"><span>SECURITY &amp; AUDIT</span><strong>Authentication · Authorization · Admin Actions · Threat Signals</strong></div>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">03</span><div><span class="section-eyebrow">SLI / SLO / SLA</span><h2 class="section-heading">Reliability objectives need precise language</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>SLI</span><h3>Service Level Indicator</h3><p>A measured signal such as successful-request ratio or latency percentile.</p></article>
+<article><span>SLO</span><h3>Service Level Objective</h3><p>Internal reliability target for an SLI over a defined window.</p></article>
+<article><span>SLA</span><h3>Service Level Agreement</h3><p>Contractual commitment that may include remedies or credits.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">04</span><div><span class="section-eyebrow">GOLDEN SIGNALS</span><h2 class="section-heading">Start with signals that reveal user impact</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>LATENCY</span><h3>How long?</h3><p>Distribution and percentiles matter more than averages.</p></article>
+<article><span>TRAFFIC</span><h3>How much demand?</h3><p>Requests, transactions, messages or throughput.</p></article>
+<article><span>ERRORS</span><h3>How often does work fail?</h3><p>HTTP errors, exceptions, failed jobs and business failures.</p></article>
+<article><span>SATURATION</span><h3>How close to capacity?</h3><p>CPU, memory, thread pools, queue depth, database connections.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">05</span><div><span class="section-eyebrow">DISTRIBUTED TRACING</span><h2 class="section-heading">Correlate one business transaction across services</h2></div></div>
+<div class="flow mt-4">
+<div class="flow-node f1"><span>EDGE</span><strong>Trace / Correlation ID</strong></div><b>→</b>
+<div class="flow-node f2"><span>ORDER</span><strong>Span</strong></div><b>→</b>
+<div class="flow-node f3"><span>INVENTORY</span><strong>Span</strong></div><b>→</b>
+<div class="flow-node f4"><span>PAYMENT</span><strong>Span</strong></div>
+</div><div class="note mt-4">Tracing is most useful when service names, operation names, errors, latency and business identifiers are consistently instrumented.</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">06</span><div><span class="section-eyebrow">ERROR BUDGETS</span><h2 class="section-heading">Balance reliability investment with delivery velocity</h2></div></div>
+<p class="section-intro mt-4">If an SLO allows a small amount of unreliability, the error budget represents how much failure can occur before reliability work should take priority over additional change.</p>
+<div class="good-note mt-4">Error budgets are governance mechanisms: they convert abstract reliability goals into operational decisions about release speed, risk and remediation.</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">07</span><div><span class="section-eyebrow">INCIDENT MANAGEMENT</span><h2 class="section-heading">Detection is only the beginning</h2></div></div>
+<div class="grid4 mt-4">
+<article><span>DETECT</span><h3>Alert on user impact</h3><p>Avoid noisy infrastructure alerts with no action.</p></article>
+<article><span>RESPOND</span><h3>Clear ownership</h3><p>On-call, escalation, incident command and communications.</p></article>
+<article><span>RECOVER</span><h3>Restore service safely</h3><p>Rollback, failover, capacity, feature disablement or dependency isolation.</p></article>
+<article><span>LEARN</span><h3>Post-incident review</h3><p>Capture contributing factors and systemic improvements.</p></article>
+</div></div></section><section class="ea-section alt"><div class="container">
+<div class="section-title-row"><span class="num">08</span><div><span class="section-eyebrow">ANTI-PATTERNS</span><h2 class="section-heading">Common observability failures</h2></div></div>
+<div class="grid3 mt-4">
+<article><span>01</span><h3>Logs without structure</h3><p>Free text prevents reliable search, correlation and analytics.</p></article>
+<article><span>02</span><h3>Alert on every metric</h3><p>Noise trains teams to ignore alerts.</p></article>
+<article><span>03</span><h3>No business context</h3><p>Healthy CPU does not prove orders can be placed.</p></article>
+<article><span>04</span><h3>No tracing across boundaries</h3><p>Teams see isolated service health but not end-user paths.</p></article>
+<article><span>05</span><h3>Dashboards nobody owns</h3><p>Telemetry exists but no operational decision is tied to it.</p></article>
+<article><span>06</span><h3>Postmortem blame</h3><p>People hide mistakes instead of exposing system weaknesses.</p></article>
+</div></div></section><section class="ea-section"><div class="container">
+<div class="section-title-row"><span class="num">09</span><div><span class="section-eyebrow">DELIVERABLES</span><h2 class="section-heading">What Enterprise Architecture and SRE should maintain</h2></div></div>
+<div class="deliverables mt-4">
+<article><span>01</span><strong>Observability Reference Architecture</strong><p>Metrics, logs, traces, collectors and platforms.</p></article>
+<article><span>02</span><strong>Telemetry Standards</strong><p>Naming, labels, correlation and retention.</p></article>
+<article><span>03</span><strong>SLO Catalog</strong><p>Service objectives and owners.</p></article>
+<article><span>04</span><strong>Alerting Standards</strong><p>Actionable conditions and escalation.</p></article>
+<article><span>05</span><strong>Incident Runbooks</strong><p>Detection, response and recovery actions.</p></article>
+<article><span>06</span><strong>Reliability Backlog</strong><p>Post-incident and error-budget improvements.</p></article>
+</div></div></section>
+<section class="ea-section final"><div class="container"><div class="takeaway">
+<span class="section-eyebrow">EXECUTIVE TAKEAWAY</span><h2 class="section-heading mt-2">Observability should shorten the distance between user impact and engineering action</h2>
+<p class="mt-3">The strongest SRE model connects business-facing SLOs to telemetry, incident response, capacity and continuous improvement. Observability becomes valuable when it changes operational decisions.</p><div class="final-flow mt-4"><div>User Impact</div><b>→</b><div>Telemetry</div><b>→</b><div>SLO</div><b>→</b><div>Response</div><b>→</b><div>Improvement</div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

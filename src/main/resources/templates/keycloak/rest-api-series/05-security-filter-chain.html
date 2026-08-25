@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SecurityFilterChain | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-05-security-filter-chain.css}">
+</head>
+
+<body class="episode05-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="e05-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="page-badge">EPISODE 05 · SPRING SECURITY FILTER CHAIN</span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        How Spring Security Intercepts Every REST Request Before Your Controller Sees It
+                    </h1>
+
+                    <p class="lead mt-3">
+                        A Spring Boot Resource Server does not normally validate Keycloak JWTs
+                        inside controller methods. Spring Security places a chain of security
+                        filters in front of the application and evaluates the HTTP request before
+                        business code is allowed to execute.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">Spring Security 6</span>
+                        <span class="tech-chip">SecurityFilterChain</span>
+                        <span class="tech-chip">Bearer JWT</span>
+                        <span class="tech-chip">Keycloak 26</span>
+                        <span class="tech-chip">Stateless API</span>
+                        <span class="tech-chip">Role Authorization</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="hero-label">CORE IDEA</span>
+                        <div class="hero-flow mt-3">
+                            <div>HTTP Request</div>
+                            <span>↓</span>
+                            <div>Spring Security Filters</div>
+                            <span>↓</span>
+                            <div>JWT Authentication</div>
+                            <span>↓</span>
+                            <div>Authorization Decision</div>
+                            <span>↓</span>
+                            <div>Controller / 401 / 403</div>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- WHAT IT IS                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section">
+
+            <span class="section-kicker">01 · The Big Picture</span>
+
+            <h2 class="mt-2 fw-bold">
+                Think of the SecurityFilterChain as a security checkpoint in front of the REST API.
+            </h2>
+
+            <p class="section-intro">
+                When a request reaches the Spring Boot application, it passes through
+                Spring Security before it reaches a controller. The filter chain can handle
+                cross-origin policy, extract a Bearer token, validate the JWT, create the
+                authenticated Spring Security principal, map Keycloak roles into authorities,
+                and decide whether the requested URL and HTTP method are permitted.
+            </p>
+
+            <div class="concept-grid mt-4">
+                <article>
+                    <span>1</span>
+                    <strong>Intercept</strong>
+                    <p>The request enters Spring Security before application controller code.</p>
+                </article>
+                <article>
+                    <span>2</span>
+                    <strong>Authenticate</strong>
+                    <p>If a Bearer JWT is present, Spring Security validates the token and establishes identity.</p>
+                </article>
+                <article>
+                    <span>3</span>
+                    <strong>Authorize</strong>
+                    <p>The request path, HTTP method, and caller authorities are evaluated against policy.</p>
+                </article>
+                <article>
+                    <span>4</span>
+                    <strong>Continue or Reject</strong>
+                    <p>Allowed requests reach the controller. Security failures become HTTP 401 or 403.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ARCH PLACEHOLDER                                           -->
+        <!-- ========================================================= -->
+
+<!--        <section class="episode-section mt-5">-->
+
+<!--            <span class="section-kicker">02 · Architecture Diagram</span>-->
+
+<!--            <h2 class="mt-2 fw-bold">-->
+<!--                HTTP request interception and JWT validation flow-->
+<!--            </h2>-->
+
+<!--            <p class="section-intro">-->
+<!--                Replace this placeholder with the final horizontal architecture diagram-->
+<!--                for the video. The diagram should emphasize that the filters sit in front-->
+<!--                of the Resource Server controllers.-->
+<!--            </p>-->
+
+<!--            <div class="architecture-placeholder mt-4">-->
+
+<!--                <div class="placeholder-icon">＋</div>-->
+
+<!--                <h3>Spring Security Filter Chain Architecture Placeholder</h3>-->
+
+<!--                <p class="placeholder-flow">-->
+<!--                    Client / Postman-->
+<!--                    <strong>→</strong>-->
+<!--                    HTTP Request-->
+<!--                    <strong>→</strong>-->
+<!--                    SecurityFilterChain-->
+<!--                    <strong>→</strong>-->
+<!--                    Bearer Token Extraction-->
+<!--                    <strong>→</strong>-->
+<!--                    JWT Decoder + JWKS Validation-->
+<!--                    <strong>→</strong>-->
+<!--                    Role Conversion-->
+<!--                    <strong>→</strong>-->
+<!--                    Authorization-->
+<!--                    <strong>→</strong>-->
+<!--                    Controller-->
+<!--                </p>-->
+
+<!--                <small>-->
+<!--                    Suggested visual: horizontal 16:9 diagram with the filter chain drawn as-->
+<!--                    a guarded gateway in front of Controller → Service → Repository → MySQL.-->
+<!--                </small>-->
+
+<!--            </div>-->
+
+<!--        </section>-->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">02 · Architecture Diagram</span>
+
+            <h2 class="mt-2 fw-bold">
+                HTTP request interception and JWT validation flow
+            </h2>
+
+            <p class="section-intro">
+                This architecture shows how Spring Security sits in front of the
+                Resource Server and evaluates every incoming HTTP request before
+                controller code is allowed to execute.
+            </p>
+
+            <div class="architecture-diagram-card mt-4">
+
+                <a th:href="@{/images/filter-chain-training.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/filter-chain-training.png}"
+                         class="img-fluid architecture-diagram-image"
+                         alt="Spring Security Filter Chain architecture showing HTTP request interception, Bearer token extraction, JWT validation using Keycloak JWKS, role conversion, authorization, controller, service, repository and MySQL">
+
+                </a>
+
+                <div class="architecture-diagram-caption">
+
+                    <h3 class="fw-bold">
+                        Spring Security Filter Chain in front of the Resource Server
+                    </h3>
+
+                    <p class="mb-2">
+                        The request first enters the Spring Security filter chain.
+                        For protected endpoints, the Bearer token is extracted,
+                        the JWT is validated against the trusted Keycloak realm,
+                        Keycloak roles are converted into Spring Security authorities,
+                        and authorization rules are evaluated.
+                    </p>
+
+                    <p class="mb-0">
+                        Only an allowed request proceeds to
+                        <strong>Controller → Service → Repository → MySQL</strong>.
+                        Authentication failures typically result in
+                        <code>401 Unauthorized</code>, while authenticated callers
+                        without sufficient authority typically receive
+                        <code>403 Forbidden</code>.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CONCEPTUAL FILTERS                                         -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">03 · Filters Relevant to This Resource Server</span>
+
+            <h2 class="mt-2 fw-bold">
+                You do not manually call these filters — Spring Security assembles the chain.
+            </h2>
+
+            <p class="section-intro">
+                The exact filter list and order can vary with Spring Security configuration.
+                The following is the conceptual path most relevant to this application.
+            </p>
+
+            <div class="filter-flow mt-4">
+
+                <article>
+                    <div class="filter-number">01</div>
+                    <div>
+                        <strong>CORS processing</strong>
+                        <p>
+                            Evaluates whether browser cross-origin requests are permitted using
+                            the configured <code>CorsConfigurationSource</code>.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="filter-number">02</div>
+                    <div>
+                        <strong>Security context infrastructure</strong>
+                        <p>
+                            Prepares the request-scoped Spring Security context in which an
+                            authenticated principal can later be stored.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="highlight-filter">
+                    <div class="filter-number">03</div>
+                    <div>
+                        <strong>BearerTokenAuthenticationFilter</strong>
+                        <p>
+                            Looks for <code>Authorization: Bearer &lt;token&gt;</code>.
+                            If present, the Bearer token is sent into Spring Security's
+                            authentication machinery.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="filter-number">04</div>
+                    <div>
+                        <strong>JWT authentication provider / decoder</strong>
+                        <p>
+                            Validates the JWT cryptographically and semantically. With
+                            <code>issuer-uri</code>, Spring Security can discover the Keycloak
+                            realm metadata and its JWK Set used to verify signatures.
+                        </p>
+                    </div>
+                </article>
+
+                <article>
+                    <div class="filter-number">05</div>
+                    <div>
+                        <strong>JwtAuthenticationConverter</strong>
+                        <p>
+                            Turns validated JWT claims into a Spring Security
+                            <code>Authentication</code>. Your custom
+                            <code>KeycloakRealmRoleConverter</code> maps Keycloak roles into
+                            <code>ROLE_*</code> authorities.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="highlight-filter">
+                    <div class="filter-number">06</div>
+                    <div>
+                        <strong>AuthorizationFilter</strong>
+                        <p>
+                            Enforces the request rules declared by
+                            <code>authorizeHttpRequests</code>: public endpoints,
+                            ADMIN-only mutations, CUSTOMER/ADMIN business APIs, and the
+                            authenticated fallback rule.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- JWT VALIDATION                                             -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">04 · What “Validate the JWT” Means</span>
+
+            <h2 class="mt-2 fw-bold">
+                A Bearer token is not trusted merely because it looks like a JWT.
+            </h2>
+
+            <div class="validation-grid mt-4">
+
+                <article>
+                    <span>Signature</span>
+                    <strong>Was this token signed by the trusted Keycloak realm?</strong>
+                    <p>
+                        Spring Security verifies the JWT signature with the public key
+                        published by Keycloak through its JWK Set endpoint.
+                    </p>
+                </article>
+
+                <article>
+                    <span>Issuer</span>
+                    <strong>Did the token come from the expected realm?</strong>
+                    <p>
+                        The <code>iss</code> claim is validated against the configured
+                        <code>issuer-uri</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>Time</span>
+                    <strong>Is the token still valid now?</strong>
+                    <p>
+                        Time-based claims such as expiration are evaluated so an expired
+                        access token is not accepted.
+                    </p>
+                </article>
+
+                <article>
+                    <span>Authorities</span>
+                    <strong>What is this caller allowed to do?</strong>
+                    <p>
+                        Keycloak realm/client role claims are converted to Spring authorities,
+                        such as <code>ROLE_CUSTOMER</code> and <code>ROLE_ADMIN</code>.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="important-note mt-4">
+                JWT validation proves that the token is acceptable. Authorization is a
+                separate step that determines whether the authenticated caller may perform
+                the requested operation.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CONFIG CLASS                                               -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">05 · The SecurityConfig Class</span>
+
+            <h2 class="mt-2 fw-bold">
+                This class defines the security behavior of the Resource Server.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">SecurityConfig.java</div>
+                <pre th:inline="none"><code>package com.keycloak.ecommerce.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+
+/**
+ * Spring Security 6 OAuth2 Resource Server configuration.
+ * Stateless — every request must carry a Bearer JWT issued by Keycloak 26
+ * (realm "keycloak-ecommerce"). No server-side sessions, no form login.
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true)
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .cors(Customizer.withDefaults())
+            .csrf(csrf -&gt; csrf.disable()) // stateless bearer-token API; no cookies involved
+            .sessionManagement(sm -&gt; sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                // Public / infra endpoints
+                .requestMatchers(
+                        "/actuator/health/**", "/actuator/info",
+                        "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
+                ).permitAll()
+
+                // Catalog browsing is public read-only; mutation requires ADMIN
+                .requestMatchers(HttpMethod.GET, "/api/v1/products/**", "/api/v1/categories/**", "/api/v1/tags/**").permitAll()
+                .requestMatchers(HttpMethod.POST,   "/api/v1/products/**", "/api/v1/categories/**", "/api/v1/tags/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,    "/api/v1/products/**", "/api/v1/categories/**", "/api/v1/tags/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/products/**", "/api/v1/categories/**", "/api/v1/tags/**").hasRole("ADMIN")
+
+                // Everything else (customers, carts, orders, shipments, checkouts)
+                // requires an authenticated principal with CUSTOMER or ADMIN role.
+                .requestMatchers("/api/v1/**").hasAnyRole("CUSTOMER", "ADMIN")
+
+                .anyRequest().authenticated()
+            )
+            .oauth2ResourceServer(oauth2 -&gt; oauth2
+                .jwt(jwt -&gt; jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+            );
+
+        return http.build();
+    }
+
+    /** Maps Keycloak realm_access / resource_access role claims onto Spring Security ROLE_* authorities. */
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(new KeycloakRealmRoleConverter());
+        return converter;
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOriginPatterns(List.of("http://localhost:*"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+        configuration.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+}</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ANNOTATIONS                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">06 · Class-Level Annotations</span>
+
+            <h2 class="mt-2 fw-bold">
+                Three annotations activate the configuration and authorization model.
+            </h2>
+
+            <div class="annotation-grid mt-4">
+
+                <article>
+                    <code>@Configuration</code>
+                    <strong>Registers Spring configuration</strong>
+                    <p>
+                        Tells Spring that this class contains bean definitions such as
+                        <code>SecurityFilterChain</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <code>@EnableWebSecurity</code>
+                    <strong>Enables Spring Security web integration</strong>
+                    <p>
+                        Activates the web-security infrastructure used to protect incoming
+                        HTTP requests.
+                    </p>
+                </article>
+
+                <article>
+                    <code>@EnableMethodSecurity(prePostEnabled = true)</code>
+                    <strong>Enables method-level authorization</strong>
+                    <p>
+                        Allows annotations such as <code>@PreAuthorize</code> to protect
+                        service/controller methods in addition to URL-level rules.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HTTP SECURITY DSL                                          -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">07 · HttpSecurity DSL</span>
+
+            <h2 class="mt-2 fw-bold">
+                Each line contributes one part of the runtime filter chain.
+            </h2>
+
+            <div class="config-breakdown mt-4">
+
+                <article>
+                    <div>
+                        <span>01</span>
+                        <strong><code>.cors(Customizer.withDefaults())</code></strong>
+                    </div>
+                    <p>
+                        Enables CORS handling and uses the
+                        <code>CorsConfigurationSource</code> bean defined later in the class.
+                    </p>
+                </article>
+
+                <article>
+                    <div>
+                        <span>02</span>
+                        <strong><code>.csrf(csrf -&gt; csrf.disable())</code></strong>
+                    </div>
+                    <p>
+                        This REST API is using Bearer tokens rather than browser session
+                        cookies for authentication, so CSRF protection for cookie-backed
+                        state-changing requests is intentionally disabled here.
+                    </p>
+                </article>
+
+                <article>
+                    <div>
+                        <span>03</span>
+                        <strong><code>SessionCreationPolicy.STATELESS</code></strong>
+                    </div>
+                    <p>
+                        Spring Security does not use a server-side login session to remember
+                        the caller. Each protected request is independently authenticated
+                        from its Bearer token.
+                    </p>
+                </article>
+
+                <article>
+                    <div>
+                        <span>04</span>
+                        <strong><code>.authorizeHttpRequests(...)</code></strong>
+                    </div>
+                    <p>
+                        Defines URL- and HTTP-method-based authorization rules. These are
+                        evaluated after identity has been established when authentication is required.
+                    </p>
+                </article>
+
+                <article>
+                    <div>
+                        <span>05</span>
+                        <strong><code>.oauth2ResourceServer(...).jwt(...)</code></strong>
+                    </div>
+                    <p>
+                        Turns the application into an OAuth2 Resource Server that accepts
+                        JWT Bearer access tokens.
+                    </p>
+                </article>
+
+                <article>
+                    <div>
+                        <span>06</span>
+                        <strong><code>jwtAuthenticationConverter(...)</code></strong>
+                    </div>
+                    <p>
+                        Customizes how claims in the validated Keycloak JWT become Spring
+                        Security authorities.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- AUTH POLICY                                                -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">08 · Authorization Rules</span>
+
+            <h2 class="mt-2 fw-bold">
+                The filter chain enforces different policies for different HTTP requests.
+            </h2>
+
+            <div class="policy-table-wrap mt-4">
+                <table class="table policy-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Policy</th>
+                        <th>Typical Caller</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>Actuator health/info, OpenAPI, Swagger UI</td>
+                        <td><span class="policy-public">permitAll()</span></td>
+                        <td>Monitoring / developer tooling</td>
+                    </tr>
+                    <tr>
+                        <td>GET products/categories/tags</td>
+                        <td><span class="policy-public">permitAll()</span></td>
+                        <td>Anonymous shopper</td>
+                    </tr>
+                    <tr>
+                        <td>POST/PUT/DELETE products/categories/tags</td>
+                        <td><span class="policy-admin">hasRole("ADMIN")</span></td>
+                        <td>Administrator</td>
+                    </tr>
+                    <tr>
+                        <td>Other <code>/api/v1/**</code></td>
+                        <td><span class="policy-auth">CUSTOMER or ADMIN</span></td>
+                        <td>Authenticated business user</td>
+                    </tr>
+                    <tr>
+                        <td>Any unmatched request</td>
+                        <td><span class="policy-auth">authenticated()</span></td>
+                        <td>Any valid authenticated principal</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="important-note mt-4">
+                Request matcher order matters. More specific rules should appear before the
+                broader <code>/api/v1/**</code> and <code>anyRequest()</code> fallbacks.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ROLE CONVERSION                                            -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">09 · Keycloak Roles Become Spring Authorities</span>
+
+            <h2 class="mt-2 fw-bold">
+                Keycloak and Spring Security use different claim/authority conventions.
+            </h2>
+
+            <div class="role-flow mt-4">
+                <div>
+                    <span>KEYCLOAK JWT</span>
+                    <strong>realm_access.roles</strong>
+                    <small>ADMIN, CUSTOMER, ...</small>
+                </div>
+                <div class="role-arrow">→</div>
+                <div>
+                    <span>CUSTOM CONVERTER</span>
+                    <strong>KeycloakRealmRoleConverter</strong>
+                    <small>Adds the Spring <code>ROLE_</code> prefix</small>
+                </div>
+                <div class="role-arrow">→</div>
+                <div>
+                    <span>SPRING SECURITY</span>
+                    <strong>GrantedAuthority</strong>
+                    <small>ROLE_ADMIN, ROLE_CUSTOMER</small>
+                </div>
+            </div>
+
+            <p class="section-intro mt-4">
+                This is why <code>hasRole("ADMIN")</code> works. Spring's
+                <code>hasRole</code> convention expects an authority named
+                <code>ROLE_ADMIN</code>, and the custom converter creates that authority
+                from the Keycloak role claim.
+            </p>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- REQUEST WALKTHROUGHS                                       -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">10 · Three Request Walkthroughs</span>
+
+            <h2 class="mt-2 fw-bold">
+                The same filter chain can permit, authenticate, or deny depending on the request.
+            </h2>
+
+            <div class="scenario-grid mt-4">
+
+                <article>
+                    <span class="scenario-label public">PUBLIC</span>
+                    <h3>GET /api/v1/products</h3>
+                    <ol>
+                        <li>Request enters the chain.</li>
+                        <li>The catalog GET matcher is <code>permitAll()</code>.</li>
+                        <li>No JWT is required.</li>
+                        <li>Request reaches the controller.</li>
+                    </ol>
+                    <strong class="result ok">Typical result: 200</strong>
+                </article>
+
+                <article>
+                    <span class="scenario-label customer">CUSTOMER</span>
+                    <h3>GET /api/v1/orders/me</h3>
+                    <ol>
+                        <li>Bearer token is extracted.</li>
+                        <li>JWT is validated.</li>
+                        <li>CUSTOMER role becomes <code>ROLE_CUSTOMER</code>.</li>
+                        <li>The <code>/api/v1/**</code> rule allows CUSTOMER.</li>
+                    </ol>
+                    <strong class="result ok">Typical result: 200</strong>
+                </article>
+
+                <article>
+                    <span class="scenario-label admin">ADMIN REQUIRED</span>
+                    <h3>POST /api/v1/products</h3>
+                    <ol>
+                        <li>Bearer token is extracted and validated.</li>
+                        <li>If caller has only CUSTOMER, authentication succeeds.</li>
+                        <li>The POST catalog rule requires ADMIN.</li>
+                        <li>Authorization is denied.</li>
+                    </ol>
+                    <strong class="result denied">Typical result: 403</strong>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 401 VS 403                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">11 · Where 401 and 403 Come From</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication failure and authorization failure happen at different points.
+            </h2>
+
+            <div class="http-grid mt-4">
+                <article class="http-401">
+                    <span>HTTP 401</span>
+                    <strong>Authentication was not established.</strong>
+                    <p>
+                        Examples include a missing token on a protected endpoint, an invalid
+                        signature, an expired token, or a token that cannot be accepted as
+                        a trusted authentication credential.
+                    </p>
+                </article>
+
+                <article class="http-403">
+                    <span>HTTP 403</span>
+                    <strong>The caller is authenticated but not authorized.</strong>
+                    <p>
+                        Example: a valid CUSTOMER token attempts
+                        <code>POST /api/v1/products</code>, which requires ADMIN.
+                    </p>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CORS                                                       -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">12 · CORS Configuration</span>
+
+            <h2 class="mt-2 fw-bold">
+                CORS is a browser access policy, not a replacement for OAuth2 security.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Configured CORS Policy</div>
+                <pre th:inline="none"><code>configuration.setAllowedOriginPatterns(List.of("http://localhost:*"));
+configuration.setAllowedMethods(
+    List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+);
+configuration.setAllowedHeaders(
+    List.of("Authorization", "Content-Type", "Idempotency-Key")
+);
+configuration.setAllowCredentials(true);</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                This local-development policy allows browser applications running on
+                localhost to call the API using the listed methods and headers. The
+                <code>Authorization</code> header is explicitly allowed so browser clients
+                can send Bearer tokens.
+            </p>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STATELESS                                                  -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">13 · Why Stateless Matters</span>
+
+            <h2 class="mt-2 fw-bold">
+                The Resource Server does not “log the user in” with a JSESSIONID.
+            </h2>
+
+            <div class="stateless-comparison mt-4">
+
+                <article>
+                    <span>TRADITIONAL SESSION APP</span>
+                    <strong>Login once → server session → session cookie</strong>
+                    <p>
+                        The server remembers authenticated state between browser requests.
+                    </p>
+                </article>
+
+                <article class="preferred">
+                    <span>THIS RESOURCE SERVER</span>
+                    <strong>Every protected request → Bearer JWT → validation</strong>
+                    <p>
+                        The caller sends its credential with each request. The API does not
+                        maintain a login session for the user.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- END TO END                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">14 · End-to-End Runtime Sequence</span>
+
+            <h2 class="mt-2 fw-bold">
+                From Postman to Controller in twelve conceptual steps.
+            </h2>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><p>Postman sends an HTTP request to the Spring Boot Resource Server.</p></article>
+                <article><span>2</span><p>The servlet container routes the request through Spring Security's configured filter chain.</p></article>
+                <article><span>3</span><p>CORS policy is evaluated where applicable.</p></article>
+                <article><span>4</span><p>For protected calls, the Bearer token is extracted from the Authorization header.</p></article>
+                <article><span>5</span><p>The JWT decoder validates the token against the trusted Keycloak realm configuration.</p></article>
+                <article><span>6</span><p>Keycloak role claims are converted into Spring Security GrantedAuthorities.</p></article>
+                <article><span>7</span><p>An authenticated principal is represented in Spring Security's request security context.</p></article>
+                <article><span>8</span><p>Authorization rules compare the HTTP method/path with the caller's authorities.</p></article>
+                <article><span>9</span><p>If authentication is missing/invalid, Spring Security returns 401.</p></article>
+                <article><span>10</span><p>If authenticated but unauthorized, Spring Security returns 403.</p></article>
+                <article><span>11</span><p>If permitted, processing continues to Controller → Service → Repository.</p></article>
+                <article><span>12</span><p>The application returns its business response, which may still include domain errors such as HTTP 409.</p></article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAKEAWAY                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+                <span class="section-kicker">Episode 05 Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    Controllers should receive requests only after the security infrastructure has done its job.
+                </h2>
+
+                <p class="mb-0">
+                    In this architecture, Keycloak issues identity-bearing access tokens.
+                    Spring Security's filter chain intercepts incoming traffic, validates
+                    JWTs, converts Keycloak roles, and enforces URL/method authorization.
+                    The controller and service layers can then focus on business behavior
+                    rather than duplicating token-validation logic throughout the codebase.
+                </p>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

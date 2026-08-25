@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 14 - Jinja + Bootstrap 5 UI | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-14-jinja-bootstrap-ui.css}">
+</head>
+
+<body class="jinja-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="jinja-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <span class="episode-badge">
+                        EPISODE 14 · JINJA + BOOTSTRAP 5 UI
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Understanding the VendorGate Server-Rendered UI
+                    </h1>
+
+                    <p class="lead mt-3 mb-0">
+                        VendorGate uses Flask's Jinja template engine for server-side HTML rendering
+                        and Bootstrap 5.3.3 for responsive layout and visual components. The five
+                        templates in this episode show layout inheritance, dynamic navigation,
+                        conditional rendering, loops, formatting, flash messages, route generation,
+                        and role-aware presentation.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="hero-card">
+                        <div class="hero-card-title">UI Rendering Path</div>
+                        <div class="hero-flow mt-3">
+                            <div>Flask Route</div>
+                            <span>↓</span>
+                            <div>Python Objects / Session</div>
+                            <span>↓</span>
+                            <div>Jinja Template</div>
+                            <span>↓</span>
+                            <div>Bootstrap 5 HTML</div>
+                            <span>↓</span>
+                            <div>Browser</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <section class="episode-section">
+            <span class="section-kicker">01 · THE FIVE UI TEMPLATES</span>
+
+            <h2 class="mt-2 fw-bold">
+                A shared layout plus four page-specific views
+            </h2>
+
+            <div class="file-grid mt-4">
+                <article>
+                    <span class="file-badge">base.html</span>
+                    <h3>Shared Layout</h3>
+                    <p>
+                        Provides the document shell, Bootstrap imports, custom CSS, navbar, flash
+                        message area, footer, and Jinja blocks used by all child pages.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">landing.html</span>
+                    <h3>Public Landing Page</h3>
+                    <p>
+                        Presents the VendorGate business purpose, architecture, security concepts,
+                        and technology stack without requiring authentication.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">dashboard.html</span>
+                    <h3>Vendor Dashboard</h3>
+                    <p>
+                        Renders vendor details, purchase orders, and invoices supplied by the
+                        authenticated server-side route.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">profile.html</span>
+                    <h3>User Profile</h3>
+                    <p>
+                        Displays the authenticated VendorContact record plus Keycloak-derived subject
+                        and realm roles.
+                    </p>
+                </article>
+
+                <article>
+                    <span class="file-badge">admin.html</span>
+                    <h3>Vendor Administration</h3>
+                    <p>
+                        Displays the contacts belonging to the authenticated vendor and is intended
+                        for identities carrying the <code>vendor_admin</code> realm role.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">02 · WHAT JINJA DOES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Python data becomes HTML on the server
+            </h2>
+
+            <p class="section-intro">
+                Jinja is Flask's template engine. A Flask route calls
+                <code>render_template(...)</code>, passes Python values into the template context,
+                and Jinja evaluates expressions, conditionals, loops, filters, and template
+                inheritance before sending final HTML to the browser.
+            </p>
+
+            <div class="jinja-syntax-grid mt-4">
+                <article>
+                    <span>OUTPUT EXPRESSION</span>
+                    <pre><code>{{ vendor.legal_name }}</code></pre>
+                    <p>Outputs a value into HTML.</p>
+                </article>
+
+                <article>
+                    <span>CONTROL STATEMENT</span>
+                    <pre><code>{% if session.get('user') %}
+...
+{% endif %}</code></pre>
+                    <p>Controls whether markup is rendered.</p>
+                </article>
+
+                <article>
+                    <span>LOOP</span>
+                    <pre><code>{% for po in pos %}
+...
+{% endfor %}</code></pre>
+                    <p>Repeats markup for collection items.</p>
+                </article>
+
+                <article>
+                    <span>FILTER</span>
+                    <pre><code>{{ "%.2f"|format(po.total_amount) }}</code></pre>
+                    <p>Transforms a value for presentation.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">03 · base.html</span>
+
+            <h2 class="mt-2 fw-bold">
+                The layout template every page inherits
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Template shell</div>
+<pre><code>&lt;title&gt;{% block title %}VendorGate{% endblock %}&lt;/title&gt;
+
+&lt;link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+&gt;
+
+&lt;link
+    href="{{ url_for('static', filename='css/custom.css') }}"
+    rel="stylesheet"
+&gt;
+
+...
+
+{% block content %}{% endblock %}
+
+&lt;script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+&gt;&lt;/script&gt;</code></pre>
+            </div>
+
+            <div class="base-grid mt-4">
+                <article>
+                    <span>HTML SHELL</span>
+                    <strong>doctype, head, body</strong>
+                    <p>The common document structure is defined once.</p>
+                </article>
+
+                <article>
+                    <span>BOOTSTRAP</span>
+                    <strong>5.3.3</strong>
+                    <p>Provides grid, navbar, tables, buttons, alerts, badges, spacing, and responsiveness.</p>
+                </article>
+
+                <article>
+                    <span>CUSTOM CSS</span>
+                    <strong>custom.css</strong>
+                    <p>Application-specific classes such as <code>navbar-vg</code>, <code>card-vg</code>, and <code>badge-role</code> are layered over Bootstrap.</p>
+                </article>
+
+                <article>
+                    <span>SHARED UI</span>
+                    <strong>Navbar + footer + alerts</strong>
+                    <p>Every child template inherits the same application chrome.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">04 · TEMPLATE INHERITANCE</span>
+
+            <h2 class="mt-2 fw-bold">
+                Child pages extend <code>base.html</code>
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Child-template pattern</div>
+<pre><code>{% extends "base.html" %}
+
+{% block title %}
+Dashboard — VendorGate
+{% endblock %}
+
+{% block content %}
+    ...
+{% endblock %}</code></pre>
+            </div>
+
+            <div class="inheritance-flow mt-4">
+                <div>base.html</div>
+                <span>→</span>
+                <div>Shared Navbar / CSS / JS / Footer</div>
+                <span>+</span>
+                <div>Child title block</div>
+                <span>+</span>
+                <div>Child content block</div>
+                <span>→</span>
+                <div>Final HTML</div>
+            </div>
+
+            <p class="section-intro mt-3">
+                This eliminates duplicated navbar, stylesheet, footer, and script markup. A navigation
+                change can be made once in <code>base.html</code> and inherited by every page.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">05 · BOOTSTRAP 5 RESPONSIVE LAYOUT</span>
+
+            <h2 class="mt-2 fw-bold">
+                The grid system controls desktop and mobile composition
+            </h2>
+
+            <div class="bootstrap-grid mt-4">
+                <article>
+                    <code>container</code>
+                    <p>Centers content and applies responsive horizontal widths.</p>
+                </article>
+                <article>
+                    <code>row</code>
+                    <p>Creates a Bootstrap grid row.</p>
+                </article>
+                <article>
+                    <code>col-lg-6</code>
+                    <p>Uses half-width columns on large screens and stacks naturally on smaller screens.</p>
+                </article>
+                <article>
+                    <code>col-md-4</code>
+                    <p>Creates three-column layouts at medium widths and above.</p>
+                </article>
+                <article>
+                    <code>g-4</code>
+                    <p>Adds consistent gutter spacing between rows and columns.</p>
+                </article>
+                <article>
+                    <code>py-5 / mt-3 / mb-0</code>
+                    <p>Uses Bootstrap spacing utilities rather than custom margin/padding declarations everywhere.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">06 · DYNAMIC NAVBAR</span>
+
+            <h2 class="mt-2 fw-bold">
+                Navigation changes according to authentication state
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Authenticated navigation</div>
+<pre><code>{% if session.get('user') %}
+
+    &lt;a href="{{ url_for('main.dashboard') }}"&gt;
+        Dashboard
+    &lt;/a&gt;
+
+    &lt;a href="{{ url_for('main.profile') }}"&gt;
+        Profile
+    &lt;/a&gt;
+
+    ...
+
+    &lt;a href="{{ url_for('auth.logout') }}"&gt;
+        Sign out
+    &lt;/a&gt;
+
+{% else %}
+
+    &lt;a href="{{ url_for('auth.login') }}"&gt;
+        Sign in
+    &lt;/a&gt;
+
+{% endif %}</code></pre>
+            </div>
+
+            <div class="nav-state-grid mt-4">
+                <article>
+                    <span>ANONYMOUS</span>
+                    <h3>Overview + Sign in</h3>
+                    <p>The browser has no <code>session["user"]</code>.</p>
+                </article>
+
+                <article>
+                    <span>AUTHENTICATED</span>
+                    <h3>Dashboard + Profile + Sign out</h3>
+                    <p>Authenticated application session exists.</p>
+                </article>
+
+                <article>
+                    <span>VENDOR ADMIN</span>
+                    <h3>Admin menu also appears</h3>
+                    <p>The session role list contains <code>vendor_admin</code>.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">07 · ROLE-AWARE UI</span>
+
+            <h2 class="mt-2 fw-bold">
+                Jinja hides the Admin navigation item for non-admin identities
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Admin link condition</div>
+<pre><code>{% if 'vendor_admin' in session['user'].get('roles', []) %}
+
+&lt;li class="nav-item"&gt;
+    &lt;a
+        class="nav-link"
+        href="{{ url_for('main.admin') }}"
+    &gt;
+        Admin
+    &lt;/a&gt;
+&lt;/li&gt;
+
+{% endif %}</code></pre>
+            </div>
+
+            <div class="warning-card mt-3">
+                <strong>UI visibility is not authorization.</strong>
+                Hiding the Admin link improves the user experience, but the actual
+                <code>/admin</code> route must still enforce <code>@roles_required("vendor_admin")</code>.
+                Server-side authorization remains the security boundary.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">08 · url_for()</span>
+
+            <h2 class="mt-2 fw-bold">
+                Generate URLs from Flask endpoint names
+            </h2>
+
+            <div class="url-grid mt-4">
+                <article>
+                    <code>{{ url_for('main.landing') }}</code>
+                    <p>Generates the URL for the landing page.</p>
+                </article>
+                <article>
+                    <code>{{ url_for('main.dashboard') }}</code>
+                    <p>Generates the dashboard URL.</p>
+                </article>
+                <article>
+                    <code>{{ url_for('auth.login') }}</code>
+                    <p>Generates the OIDC login endpoint.</p>
+                </article>
+                <article>
+                    <code>{{ url_for('static', filename='css/custom.css') }}</code>
+                    <p>Generates the Flask static-resource URL for the application stylesheet.</p>
+                </article>
+            </div>
+
+            <p class="section-intro mt-3">
+                The endpoint notation is Blueprint-aware: <code>main.dashboard</code> means the
+                <code>dashboard</code> endpoint registered under the <code>main</code> Blueprint.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">09 · FLASH MESSAGES</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication feedback becomes Bootstrap alerts
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">base.html flash rendering</div>
+<pre><code>{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        {% for category, message in messages %}
+
+            &lt;div
+                class="alert alert-{{ category }}
+                       alert-dismissible fade show"
+                role="alert"
+            &gt;
+                {{ message }}
+
+                &lt;button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                &gt;&lt;/button&gt;
+            &lt;/div&gt;
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endwith %}</code></pre>
+            </div>
+
+            <div class="flash-flow mt-4">
+                <div>Flask Route</div>
+                <span>→</span>
+                <div><code>flash(message, "warning")</code></div>
+                <span>→</span>
+                <div>Jinja reads flashed messages</div>
+                <span>→</span>
+                <div>Bootstrap <code>alert-warning</code></div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">10 · landing.html</span>
+
+            <h2 class="mt-2 fw-bold">
+                A public architecture and business-purpose page
+            </h2>
+
+            <p class="section-intro">
+                The landing page is mostly static content, but it still inherits the common shell and
+                uses Flask URL generation for the sign-in action.
+            </p>
+
+            <div class="landing-grid mt-4">
+                <article>
+                    <span>HERO</span>
+                    <h3>Business value proposition</h3>
+                    <p>Introduces VendorGate as a secure vendor-access portal.</p>
+                </article>
+
+                <article>
+                    <span>BUSINESS PURPOSE</span>
+                    <h3>Procurement / AP / Security</h3>
+                    <p>Three Bootstrap columns explain stakeholder value.</p>
+                </article>
+
+                <article>
+                    <span>ARCHITECTURE</span>
+                    <h3>Request flow + components</h3>
+                    <p>Explains Flask, Keycloak, MySQL, PKCE, and route protection.</p>
+                </article>
+
+                <article>
+                    <span>CONCEPTS</span>
+                    <h3>OAuth2 / PKCE / Logout</h3>
+                    <p>Introduces the security mechanisms used by the application.</p>
+                </article>
+
+                <article>
+                    <span>TECH STACK</span>
+                    <h3>Technology pills</h3>
+                    <p>Lists Python, Flask, Authlib, Keycloak, SQLAlchemy, MySQL, Bootstrap, and Gunicorn.</p>
+                </article>
+            </div>
+
+            <div class="accuracy-note mt-4">
+                <strong>Accuracy note:</strong>
+                the landing-page text describes a “server-side Flask session” and an opaque browser
+                cookie. That statement is only accurate if a server-side session extension/store has
+                actually been configured. Flask's default session implementation stores signed session
+                data in the browser cookie; signing protects integrity but does not encrypt the contents.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">11 · dashboard.html</span>
+
+            <h2 class="mt-2 fw-bold">
+                Rendering vendor-scoped business collections
+            </h2>
+
+            <div class="route-context mt-4">
+                <div>
+                    <span>ROUTE SUPPLIES</span>
+                    <strong><code>vendor</code></strong>
+                </div>
+                <div>
+                    <span>ROUTE SUPPLIES</span>
+                    <strong><code>pos</code></strong>
+                </div>
+                <div>
+                    <span>ROUTE SUPPLIES</span>
+                    <strong><code>invoices</code></strong>
+                </div>
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Purchase-order loop</div>
+<pre><code>{% for po in pos %}
+&lt;tr&gt;
+    &lt;td&gt;{{ po.po_number }}&lt;/td&gt;
+    &lt;td&gt;{{ po.description }}&lt;/td&gt;
+    &lt;td&gt;${{ "%.2f"|format(po.total_amount) }}&lt;/td&gt;
+    &lt;td&gt;
+        &lt;span class="badge badge-role"&gt;
+            {{ po.status }}
+        &lt;/span&gt;
+    &lt;/td&gt;
+&lt;/tr&gt;
+{% else %}
+&lt;tr&gt;
+    &lt;td colspan="4" class="text-muted"&gt;
+        No purchase orders on file.
+    &lt;/td&gt;
+&lt;/tr&gt;
+{% endfor %}</code></pre>
+            </div>
+
+            <div class="detail-card mt-4">
+                <h3>Jinja's <code>for ... else</code></h3>
+                <p class="mb-0">
+                    The <code>else</code> branch runs when the collection is empty. This gives the
+                    dashboard a useful empty-state message without needing separate Python route logic.
+                </p>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">12 · PRESENTATION FORMATTING</span>
+
+            <h2 class="mt-2 fw-bold">
+                Currency and dates are formatted at render time
+            </h2>
+
+            <div class="format-grid mt-4">
+                <article>
+                    <span>CURRENCY</span>
+                    <pre><code>${{ "%.2f"|format(po.total_amount) }}</code></pre>
+                    <p>Renders a decimal value with two fractional digits.</p>
+                </article>
+
+                <article>
+                    <span>DATE</span>
+                    <pre><code>{{ inv.submitted_at.strftime("%Y-%m-%d") }}</code></pre>
+                    <p>Formats a Python datetime into a concise date string.</p>
+                </article>
+
+                <article>
+                    <span>OPTIONAL DATE</span>
+                    <pre><code>{{ contact.last_login_at.strftime("%Y-%m-%d %H:%M UTC")
+   if contact.last_login_at else "—" }}</code></pre>
+                    <p>Shows a formatted timestamp only when a value exists.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">13 · profile.html</span>
+
+            <h2 class="mt-2 fw-bold">
+                Combining database identity and OIDC identity
+            </h2>
+
+            <div class="profile-identity mt-4">
+                <article>
+                    <span>DATABASE</span>
+                    <strong><code>contact</code></strong>
+                    <p>Full name, email, portal role, last-login timestamp.</p>
+                </article>
+
+                <div class="profile-plus">+</div>
+
+                <article>
+                    <span>SESSION / OIDC</span>
+                    <strong><code>user</code></strong>
+                    <p>Keycloak subject and realm roles normalized during login.</p>
+                </article>
+
+                <div class="profile-plus">=</div>
+
+                <article>
+                    <span>PROFILE VIEW</span>
+                    <strong>Business + IAM identity</strong>
+                    <p>The user can see both their application profile and Keycloak-linked identity context.</p>
+                </article>
+            </div>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Realm-role badges</div>
+<pre><code>{% for r in user.roles %}
+
+&lt;span class="badge badge-role me-1"&gt;
+    {{ r }}
+&lt;/span&gt;
+
+{% endfor %}</code></pre>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">14 · admin.html</span>
+
+            <h2 class="mt-2 fw-bold">
+                Rendering the authorized vendor's contact list
+            </h2>
+
+            <div class="code-card mt-4">
+                <div class="code-title">Vendor contacts table</div>
+<pre><code>{% for c in contacts %}
+&lt;tr&gt;
+    &lt;td&gt;{{ c.full_name }}&lt;/td&gt;
+    &lt;td&gt;{{ c.email }}&lt;/td&gt;
+    &lt;td&gt;
+        &lt;span class="badge badge-role"&gt;
+            {{ c.portal_role }}
+        &lt;/span&gt;
+    &lt;/td&gt;
+    &lt;td&gt;{{ "Yes" if c.is_active else "No" }}&lt;/td&gt;
+    &lt;td&gt;
+        {{ c.last_login_at.strftime("%Y-%m-%d %H:%M")
+           if c.last_login_at else "—" }}
+    &lt;/td&gt;
+&lt;/tr&gt;
+{% endfor %}</code></pre>
+            </div>
+
+            <div class="security-note mt-3">
+                The template renders the <code>contacts</code> collection it receives. Vendor isolation
+                must therefore happen before rendering — and the corresponding Flask route does that by
+                filtering <code>VendorContact</code> rows with the authenticated session's
+                <code>vendor_id</code>.
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">15 · CUSTOM CSS + BOOTSTRAP</span>
+
+            <h2 class="mt-2 fw-bold">
+                Bootstrap provides the system; VendorGate adds its visual identity
+            </h2>
+
+            <div class="css-layer-flow mt-4">
+                <div>
+                    <span>BOOTSTRAP 5.3.3</span>
+                    <strong>Grid, buttons, tables, navbar, spacing, badges, alerts</strong>
+                </div>
+
+                <span>+</span>
+
+                <div>
+                    <span>custom.css</span>
+                    <strong>navbar-vg, hero-vg, card-vg, footer-vg, badge-role, tech-pill</strong>
+                </div>
+
+                <span>=</span>
+
+                <div>
+                    <span>VENDORGATE UI</span>
+                    <strong>Responsive enterprise-styled portal</strong>
+                </div>
+            </div>
+
+            <p class="section-intro mt-3">
+                The uploaded templates reference these VendorGate-specific CSS classes, but the
+                <code>custom.css</code> file itself was not part of this set of files. Therefore this
+                page explains how those classes are used, but it does not infer styling rules that were
+                not present in the supplied templates.
+            </p>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">16 · SERVER-SIDE RENDERING VS SPA</span>
+
+            <h2 class="mt-2 fw-bold">
+                These templates are the Flask UI, not the Angular API client
+            </h2>
+
+            <div class="plane-grid mt-4">
+                <article>
+                    <span>FLASK UI</span>
+                    <h3>Jinja + Bootstrap</h3>
+                    <p>
+                        Flask routes query SQLAlchemy and render HTML on the server using
+                        <code>render_template()</code>.
+                    </p>
+                    <code>session["user"]</code>
+                </article>
+
+                <article>
+                    <span>SPA / REST PLANE</span>
+                    <h3>Angular + /api/*</h3>
+                    <p>
+                        The separate API architecture uses JWT bearer tokens and returns JSON rather
+                        than Jinja-rendered HTML.
+                    </p>
+                    <code>Authorization: Bearer ...</code>
+                </article>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5">
+            <span class="section-kicker">17 · COMPLETE UI REQUEST FLOW</span>
+
+            <h2 class="mt-2 fw-bold">
+                From authenticated request to browser HTML
+            </h2>
+
+            <div class="end-to-end mt-4">
+                <div>Browser</div>
+                <span>→</span>
+                <div>Flask Route</div>
+                <span>→</span>
+                <div>Session + Authorization</div>
+                <span>→</span>
+                <div>SQLAlchemy Query</div>
+                <span>→</span>
+                <div>render_template()</div>
+                <span>→</span>
+                <div>Jinja Inheritance + Logic</div>
+                <span>→</span>
+                <div>Bootstrap HTML</div>
+                <span>→</span>
+                <div>Browser</div>
+            </div>
+        </section>
+
+        <section class="episode-section mt-5 mb-5">
+            <span class="section-kicker">18 · EPISODE TAKEAWAY</span>
+
+            <div class="takeaway-card mt-2">
+                <h2 class="fw-bold">
+                    Jinja and Bootstrap divide UI responsibilities cleanly.
+                </h2>
+
+                <p>
+                    Jinja handles server-side composition and dynamic data: layout inheritance,
+                    conditions, loops, route generation, session-aware navigation, formatting, and
+                    flash messages. Bootstrap handles responsive presentation: grids, navigation,
+                    tables, badges, alerts, buttons, spacing, and mobile behavior.
+                </p>
+
+                <p class="mb-0">
+                    The important security boundary remains outside the template:
+                    <strong>Jinja decides what to render, but Flask routes and decorators decide what
+                    the user is actually allowed to access.</strong>
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

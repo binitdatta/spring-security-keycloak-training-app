@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Episode 11 - HTTP 401 vs 403 | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-11-http-401-vs-403.css}">
+</head>
+
+<body class="http-status-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="hs-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+
+                    <span class="episode-badge">
+                        EPISODE 11 · HTTP 401 VS 403
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        Authentication Failed or Authorization Denied?
+                    </h1>
+
+                    <p class="lead mt-3">
+                        HTTP 401 and HTTP 403 are often confused, but they represent
+                        two different security failures. In this ecommerce Resource
+                        Server, Spring Security uses 401 when the request is not
+                        successfully authenticated and 403 when the caller is
+                        authenticated but does not have sufficient authority for the
+                        requested operation.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">HTTP 401</span>
+                        <span class="tech-chip">HTTP 403</span>
+                        <span class="tech-chip">Bearer JWT</span>
+                        <span class="tech-chip">AuthenticationEntryPoint</span>
+                        <span class="tech-chip">AccessDeniedHandler</span>
+                        <span class="tech-chip">ROLE_CUSTOMER</span>
+                        <span class="tech-chip">ROLE_ADMIN</span>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <article class="hero-card">
+                        <span class="hero-label">MEMORY AID</span>
+
+                        <div class="hero-status mt-3">
+                            <div class="s401">
+                                <strong>401</strong>
+                                <small>Who are you?</small>
+                            </div>
+
+                            <div class="s403">
+                                <strong>403</strong>
+                                <small>I know who you are, but you cannot do this.</small>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- CORE DISTINCTION                                           -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section">
+
+            <span class="section-kicker">01 · The Core Distinction</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication comes first; authorization comes second.
+            </h2>
+
+            <div class="status-compare mt-4">
+
+                <article class="status-card status-card-401">
+                    <span>HTTP 401</span>
+                    <h3>Authentication did not succeed</h3>
+                    <p>
+                        Spring Security cannot establish a trusted authenticated
+                        principal from the request.
+                    </p>
+                </article>
+
+                <article class="status-card status-card-403">
+                    <span>HTTP 403</span>
+                    <h3>Authentication succeeded, authorization failed</h3>
+                    <p>
+                        Spring Security knows who the caller is, but the caller
+                        lacks the role/authority required by the policy.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="important-note mt-4">
+                <strong>Shortcut:</strong>
+                <code>401 = not authenticated</code>.
+                <code>403 = authenticated but forbidden</code>.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- REAL APP POLICY                                            -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">02 · Real Ecommerce Security Policy</span>
+
+            <h2 class="mt-2 fw-bold">
+                Your actual SecurityFilterChain gives us concrete 401 and 403 scenarios.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">SecurityConfig.java — authorization excerpt</div>
+                <pre th:inline="none"><code>authorizeHttpRequests(auth -&gt; auth
+
+    // Public / infrastructure
+    .requestMatchers(
+        "/actuator/health/**",
+        "/actuator/info",
+        "/v3/api-docs/**",
+        "/swagger-ui/**",
+        "/swagger-ui.html"
+    ).permitAll()
+
+    // Public catalog reads
+    .requestMatchers(
+        HttpMethod.GET,
+        "/api/v1/products/**",
+        "/api/v1/categories/**",
+        "/api/v1/tags/**"
+    ).permitAll()
+
+    // Catalog mutations require ADMIN
+    .requestMatchers(
+        HttpMethod.POST,
+        "/api/v1/products/**",
+        "/api/v1/categories/**",
+        "/api/v1/tags/**"
+    ).hasRole("ADMIN")
+
+    .requestMatchers(
+        HttpMethod.PUT,
+        "/api/v1/products/**",
+        "/api/v1/categories/**",
+        "/api/v1/tags/**"
+    ).hasRole("ADMIN")
+
+    .requestMatchers(
+        HttpMethod.DELETE,
+        "/api/v1/products/**",
+        "/api/v1/categories/**",
+        "/api/v1/tags/**"
+    ).hasRole("ADMIN")
+
+    // Remaining ecommerce APIs require CUSTOMER or ADMIN
+    .requestMatchers("/api/v1/**")
+    .hasAnyRole("CUSTOMER", "ADMIN")
+
+    .anyRequest().authenticated()
+)
+</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 401 CASES                                                  -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">03 · When This API Returns 401</span>
+
+            <h2 class="mt-2 fw-bold">
+                401 means Spring Security could not establish valid authentication.
+            </h2>
+
+            <div class="reason-grid mt-4">
+
+                <article>
+                    <span>01</span>
+                    <strong>No Authorization header</strong>
+                    <p>A protected endpoint is called without a Bearer token.</p>
+                </article>
+
+                <article>
+                    <span>02</span>
+                    <strong>Malformed Bearer token</strong>
+                    <p>The value cannot be parsed as a valid JWT.</p>
+                </article>
+
+                <article>
+                    <span>03</span>
+                    <strong>Invalid JWT signature</strong>
+                    <p>The token was not signed by a trusted Keycloak signing key.</p>
+                </article>
+
+                <article>
+                    <span>04</span>
+                    <strong>Expired token</strong>
+                    <p>The JWT <code>exp</code> claim has passed.</p>
+                </article>
+
+                <article>
+                    <span>05</span>
+                    <strong>Wrong issuer</strong>
+                    <p>
+                        The JWT <code>iss</code> does not match
+                        <code>keycloak-ecommerce</code>'s configured issuer URI.
+                    </p>
+                </article>
+
+                <article>
+                    <span>06</span>
+                    <strong>Other JWT authentication failure</strong>
+                    <p>
+                        A configured token validator rejects the token before a
+                        trusted principal is created.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="warning-note mt-4">
+                <strong>Audience nuance:</strong>
+                your current Resource Server configuration does not yet contain an
+                explicit audience validator. Therefore a wrong
+                <code>aud</code> value is not automatically a 401 in the current
+                implementation unless you add audience validation.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 403 CASES                                                  -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">04 · When This API Returns 403</span>
+
+            <h2 class="mt-2 fw-bold">
+                403 means the JWT was accepted, but the caller does not satisfy the authorization rule.
+            </h2>
+
+            <div class="reason-grid mt-4">
+
+                <article>
+                    <span>01</span>
+                    <strong>CUSTOMER calls ADMIN-only mutation</strong>
+                    <p>
+                        Example: a CUSTOMER token attempts
+                        <code>POST /api/v1/products</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>02</span>
+                    <strong>Missing required role</strong>
+                    <p>
+                        JWT is valid but contains no authority that satisfies
+                        <code>hasRole("ADMIN")</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>03</span>
+                    <strong>@PreAuthorize rejects caller</strong>
+                    <p>
+                        Method security can deny an otherwise authenticated caller.
+                    </p>
+                </article>
+
+                <article>
+                    <span>04</span>
+                    <strong>Ownership/policy check fails</strong>
+                    <p>
+                        A caller has the correct broad role but is not allowed to
+                        operate on that particular business resource.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ROLE MAPPING                                               -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">05 · Why Role Mapping Matters</span>
+
+            <h2 class="mt-2 fw-bold">
+                A valid token can still produce 403 if Keycloak roles are not converted correctly.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Role conversion path</div>
+                <pre th:inline="none"><code>realm_access.roles
+        ↓
+KeycloakRealmRoleConverter
+        ↓
+ROLE_CUSTOMER / ROLE_ADMIN
+        ↓
+Spring Security authorization expressions:
+hasRole("ADMIN")
+hasAnyRole("CUSTOMER", "ADMIN")</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                If the JWT contains <code>ADMIN</code> but your converter fails to
+                produce <code>ROLE_ADMIN</code>, the caller may authenticate
+                successfully and still receive HTTP 403 from
+                <code>hasRole("ADMIN")</code>.
+            </p>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- INTERNAL FLOW                                              -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">06 · Internal Spring Security Flow</span>
+
+            <h2 class="mt-2 fw-bold">
+                401 and 403 occur at different points in the request pipeline.
+            </h2>
+
+            <div class="pipeline mt-4">
+
+                <article>
+                    <span>1</span>
+                    <strong>HTTP Request</strong>
+                    <small>Authorization header arrives</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>2</span>
+                    <strong>Bearer Token Authentication</strong>
+                    <small>Extract and validate JWT</small>
+                </article>
+
+                <div>→</div>
+
+                <article class="pipeline-401">
+                    <span>401</span>
+                    <strong>Authentication Failure</strong>
+                    <small>No trusted principal created</small>
+                </article>
+
+                <div class="pipeline-or">OR</div>
+
+                <article>
+                    <span>3</span>
+                    <strong>SecurityContext</strong>
+                    <small>Authenticated principal exists</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>4</span>
+                    <strong>Authorization</strong>
+                    <small>URL / role / method rule checked</small>
+                </article>
+
+                <div>→</div>
+
+                <article class="pipeline-403">
+                    <span>403</span>
+                    <strong>Access Denied</strong>
+                    <small>Principal lacks permission</small>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 401 HANDLER                                                -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">07 · AuthenticationEntryPoint</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authentication failures are translated into HTTP 401.
+            </h2>
+
+            <p class="section-intro">
+                In a Spring Security Resource Server, Bearer-token authentication
+                failures are handled through the Resource Server's authentication
+                entry-point path. The default response details can vary with the
+                failure and framework version, so test the status code and
+                <code>WWW-Authenticate</code> behavior rather than assuming one
+                custom JSON body unless your application explicitly defines one.
+            </p>
+
+            <div class="status-process mt-4">
+                <div>Missing / bad / expired JWT</div>
+                <span>→</span>
+                <div>Authentication fails</div>
+                <span>→</span>
+                <div>AuthenticationEntryPoint</div>
+                <span>→</span>
+                <div class="outcome-401">HTTP 401</div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 403 HANDLER                                                -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">08 · AccessDeniedHandler</span>
+
+            <h2 class="mt-2 fw-bold">
+                Authorization failures are translated into HTTP 403.
+            </h2>
+
+            <div class="status-process mt-4">
+                <div>Valid authenticated principal</div>
+                <span>→</span>
+                <div>Role / method check</div>
+                <span>→</span>
+                <div>Access denied</div>
+                <span>→</span>
+                <div class="outcome-403">HTTP 403</div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- REAL TEST MATRIX                                           -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">09 · Real Test Matrix</span>
+
+            <h2 class="mt-2 fw-bold">
+                Use real ecommerce endpoints to demonstrate the distinction.
+            </h2>
+
+            <div class="table-responsive mt-4">
+                <table class="table hs-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Caller</th>
+                        <th>Expected</th>
+                        <th>Reason</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>GET /api/v1/products</code></td>
+                        <td>No token</td>
+                        <td><span class="result ok">2xx</span></td>
+                        <td>Public catalog read.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /api/v1/customers/me</code></td>
+                        <td>No token</td>
+                        <td><span class="result unauthorized">401</span></td>
+                        <td>Protected endpoint, no authentication.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /api/v1/customers/me</code></td>
+                        <td>Malformed token</td>
+                        <td><span class="result unauthorized">401</span></td>
+                        <td>JWT authentication fails.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /api/v1/customers/me</code></td>
+                        <td>Valid CUSTOMER token</td>
+                        <td><span class="result ok">2xx</span></td>
+                        <td>CUSTOMER satisfies the rule.</td>
+                    </tr>
+                    <tr>
+                        <td><code>POST /api/v1/products</code></td>
+                        <td>Valid CUSTOMER token</td>
+                        <td><span class="result forbidden">403</span></td>
+                        <td>Authenticated but ADMIN role is required.</td>
+                    </tr>
+                    <tr>
+                        <td><code>POST /api/v1/products</code></td>
+                        <td>Valid ADMIN token</td>
+                        <td><span class="result ok">2xx</span></td>
+                        <td>ADMIN satisfies the mutation rule.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CURL                                                       -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">10 · curl Test Commands</span>
+
+            <h2 class="mt-2 fw-bold">
+                Reproduce 2xx, 401, and 403 without relying on a UI.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Local test commands</div>
+                <pre th:inline="none"><code># 1. Public catalog request — no token required
+curl -i \
+  http://localhost:8093/api/v1/products?name=NovaBook
+
+# 2. Protected customer endpoint — no token
+curl -i \
+  http://localhost:8093/api/v1/customers/me
+
+# 3. Protected endpoint — malformed token
+curl -i \
+  -H "Authorization: Bearer not-a-valid-jwt" \
+  http://localhost:8093/api/v1/customers/me
+
+# 4. CUSTOMER endpoint — valid CUSTOMER token
+curl -i \
+  -H "Authorization: Bearer $USER_TOKEN" \
+  http://localhost:8093/api/v1/customers/me
+
+# 5. ADMIN-only catalog mutation — CUSTOMER token
+curl -i \
+  -X POST \
+  -H "Authorization: Bearer $USER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "categoryId": 5,
+        "sku": "AUD-EARBUD-01",
+        "name": "AeroSound True Wireless Earbuds",
+        "price": 79.99,
+        "currencyCode": "USD",
+        "stockQuantity": 150,
+        "tagIds": [2]
+      }' \
+  http://localhost:8093/api/v1/products
+
+# 6. ADMIN-only catalog mutation — valid ADMIN token
+curl -i \
+  -X POST \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "categoryId": 5,
+        "sku": "AUD-EARBUD-01",
+        "name": "AeroSound True Wireless Earbuds",
+        "price": 79.99,
+        "currencyCode": "USD",
+        "stockQuantity": 150,
+        "tagIds": [2]
+      }' \
+  http://localhost:8093/api/v1/products
+</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- POSTMAN                                                    -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">11 · Postman Assertions</span>
+
+            <h2 class="mt-2 fw-bold">
+                Turn expected security behavior into executable tests.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Postman Tests tab examples</div>
+                <pre th:inline="none"><code>// Example test for a protected request with no token
+pm.test("Returns HTTP 401", function () {
+    pm.response.to.have.status(401);
+});
+
+// Example test for CUSTOMER token against ADMIN-only endpoint
+pm.test("Returns HTTP 403", function () {
+    pm.response.to.have.status(403);
+});
+
+// Example successful ADMIN request
+pm.test("ADMIN request succeeds", function () {
+    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);
+});</code></pre>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- DEBUGGING                                                  -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">12 · Troubleshooting 401</span>
+
+            <h2 class="mt-2 fw-bold">
+                Diagnose authentication before looking at business roles.
+            </h2>
+
+            <div class="debug-list mt-4">
+                <article><span>1</span><p>Confirm the request contains <code>Authorization: Bearer ...</code>.</p></article>
+                <article><span>2</span><p>Decode the JWT and inspect <code>iss</code>, <code>exp</code>, and <code>kid</code>.</p></article>
+                <article><span>3</span><p>Confirm <code>iss</code> exactly matches the configured <code>issuer-uri</code>.</p></article>
+                <article><span>4</span><p>Confirm Keycloak's JWKS endpoint is reachable.</p></article>
+                <article><span>5</span><p>Confirm the token has not expired.</p></article>
+                <article><span>6</span><p>Only after authentication works should you investigate role mapping.</p></article>
+            </div>
+
+        </section>
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">13 · Troubleshooting 403</span>
+
+            <h2 class="mt-2 fw-bold">
+                Diagnose authorities and business policy after authentication succeeds.
+            </h2>
+
+            <div class="debug-list mt-4">
+                <article><span>1</span><p>Decode the valid JWT and inspect <code>realm_access.roles</code>.</p></article>
+                <article><span>2</span><p>Inspect <code>resource_access.keycloak-ecommerce-api.roles</code> if client roles are used.</p></article>
+                <article><span>3</span><p>Confirm <code>KeycloakRealmRoleConverter</code> emits the expected <code>ROLE_*</code> authority.</p></article>
+                <article><span>4</span><p>Compare the authority against the exact <code>hasRole</code> / <code>hasAnyRole</code> rule.</p></article>
+                <article><span>5</span><p>Check for an additional <code>@PreAuthorize</code> rule.</p></article>
+                <article><span>6</span><p>Check ownership, tenant, status, or other domain-policy checks if present.</p></article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECURITY LOGGING                                           -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">14 · Logging During Troubleshooting</span>
+
+            <h2 class="mt-2 fw-bold">
+                Increase security logging temporarily when the status code alone is not enough.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">Temporary local-development logging</div>
+                <pre th:inline="none"><code>logging:
+  level:
+    org.springframework.security: DEBUG</code></pre>
+            </div>
+
+            <div class="warning-note mt-4">
+                <strong>Do not leave verbose security logging enabled blindly in
+                production.</strong> Review log contents, volume, token/claim
+                exposure risk, and organizational logging policy before increasing
+                security log levels in a production environment.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- COMMON ERRORS                                              -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">15 · Common Misdiagnoses</span>
+
+            <h2 class="mt-2 fw-bold">
+                Avoid debugging the wrong layer.
+            </h2>
+
+            <div class="mistake-grid mt-4">
+
+                <article>
+                    <span>WRONG</span>
+                    <strong>“401 means my role is wrong.”</strong>
+                    <p>
+                        Usually not. 401 means authentication itself failed.
+                    </p>
+                </article>
+
+                <article>
+                    <span>WRONG</span>
+                    <strong>“403 means my JWT is invalid.”</strong>
+                    <p>
+                        Usually not. 403 normally means Spring accepted the
+                        authentication but denied access.
+                    </p>
+                </article>
+
+                <article>
+                    <span>WRONG</span>
+                    <strong>“The token contains ADMIN, so hasRole must work.”</strong>
+                    <p>
+                        Spring still needs the Keycloak claim converted to
+                        <code>ROLE_ADMIN</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>WRONG</span>
+                    <strong>“The endpoint works anonymously, so security is broken.”</strong>
+                    <p>
+                        Public GET catalog endpoints are intentionally
+                        <code>permitAll()</code> in this application.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAKEAWAY                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+
+                <span class="section-kicker">Episode 11 Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    Diagnose 401 at the authentication layer and 403 at the authorization layer.
+                </h2>
+
+                <p class="mb-0">
+                    For this Keycloak-secured ecommerce API, the fastest diagnostic
+                    sequence is: first prove that Spring Security accepts the JWT;
+                    then inspect the resulting <code>GrantedAuthorities</code>;
+                    finally compare those authorities with the URL and method-level
+                    authorization rules. That prevents wasted time debugging roles
+                    when the token itself was never authenticated.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Multi-Customer Keycloak Theming Lab | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/app.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-multi-customer-theme-lab.css}">
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="mct-hero">
+        <div class="container py-5 py-lg-6">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-7">
+
+                    <span class="mct-eyebrow">
+                        Keycloak 26.7.1 · SaaS IAM · Customer Branding
+                    </span>
+
+                    <h1 class="display-4 fw-bold mt-3">
+                        One Keycloak Runtime. Different SaaS Customers.
+                        Different Brand Experiences.
+                    </h1>
+
+                    <p class="lead mt-4">
+                        This lab demonstrates how a SaaS provider can keep one
+                        standard Keycloak 26.7.1 runtime while maintaining
+                        customer-specific Login, Account, and Admin themes in a
+                        separate customer-theme repository.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="mct-pill">Same Keycloak 26.7.1</span>
+                        <span class="mct-pill">Customer-Specific Branding</span>
+                        <span class="mct-pill">Login Theme</span>
+                        <span class="mct-pill">Account Theme</span>
+                        <span class="mct-pill">Admin Theme</span>
+                        <span class="mct-pill">Parameterized Shell Script</span>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <article class="mct-hero-card">
+
+                        <span class="mct-card-label">
+                            LAB OUTCOME
+                        </span>
+
+                        <h2 class="h3 fw-bold mt-2">
+                            Switch the customer experience with one command.
+                        </h2>
+
+                        <pre class="mct-command mt-4"><code>./run-keycloak-customer.sh aurelia 9099
+
+./run-keycloak-customer.sh virelia 9099</code></pre>
+
+                        <p class="mb-0 mt-3">
+                            The Keycloak binaries remain unchanged. Only the
+                            customer-specific <code>customer-theme</code>
+                            directory is switched before startup.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- PROBLEM STATEMENT                                         -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section">
+            <span class="mct-section-kicker">01 · Problem Statement</span>
+
+            <h2 class="fw-bold mt-2">
+                A SaaS provider needs customer-specific IAM branding without
+                maintaining a different Keycloak codebase for every customer.
+            </h2>
+
+            <p class="text-secondary mct-section-intro">
+                Assume a SaaS company serves hundreds of customers. Each
+                customer may expect the authentication experience to look like
+                part of its own organization: its own logo, visual identity,
+                colors, background imagery, terminology, and account-management
+                experience.
+            </p>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-lg-4">
+                    <article class="mct-problem-card h-100">
+                        <span>CHALLENGE 1</span>
+                        <h3>Do not fork Keycloak</h3>
+                        <p>
+                            Customer branding should not require cloning or
+                            modifying the Keycloak source code.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="mct-problem-card h-100">
+                        <span>CHALLENGE 2</span>
+                        <h3>Keep the runtime common</h3>
+                        <p>
+                            Security patches and runtime upgrades should be
+                            managed once rather than independently for every
+                            customer.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="mct-problem-card h-100">
+                        <span>CHALLENGE 3</span>
+                        <h3>Make branding portable</h3>
+                        <p>
+                            Every customer theme should follow the same folder
+                            contract so it can be validated, versioned, and
+                            deployed consistently.
+                        </p>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PURPOSE                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">02 · Purpose of the Lab</span>
+
+            <h2 class="fw-bold mt-2">
+                Prove the multi-customer theming model locally before moving it
+                into Docker and Kubernetes.
+            </h2>
+
+            <div class="mct-purpose-grid mt-4">
+
+                <article>
+                    <span>1</span>
+                    <strong>Use one standalone Keycloak 26.7.1 installation</strong>
+                    <p>
+                        No customer-specific Keycloak source build is required.
+                    </p>
+                </article>
+
+                <article>
+                    <span>2</span>
+                    <strong>Maintain two separate customer theme packages</strong>
+                    <p>
+                        Aurelia Financial Services and Virelia Life Sciences.
+                    </p>
+                </article>
+
+                <article>
+                    <span>3</span>
+                    <strong>Give both packages the same runtime theme name</strong>
+                    <p>
+                        Each customer exposes an internal theme named
+                        <code>customer-theme</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>4</span>
+                    <strong>Select the customer through a shell parameter</strong>
+                    <p>
+                        The launcher copies the requested customer's theme and
+                        starts Keycloak.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ARCHITECTURE                                               -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">03 · Solution Architecture</span>
+
+            <h2 class="fw-bold mt-2">
+                Separate the Keycloak runtime from customer branding.
+            </h2>
+
+            <div class="mct-architecture mt-4">
+
+                <div class="mct-arch-column">
+                    <span class="mct-arch-label">COMMON RUNTIME</span>
+
+                    <article class="mct-arch-box mct-runtime">
+                        <strong>Keycloak 26.7.1</strong>
+                        <small>
+                            /Users/binitdatta/KeyCloak_Home/keycloak-26.7.1
+                        </small>
+                    </article>
+                </div>
+
+                <div class="mct-arrow">+</div>
+
+                <div class="mct-arch-column">
+                    <span class="mct-arch-label">CUSTOMER BRANDING</span>
+
+                    <article class="mct-arch-box">
+                        <strong>~/KeyCloak_Custom_Themes</strong>
+                        <small>
+                            Aurelia · Virelia · Future Customers
+                        </small>
+                    </article>
+                </div>
+
+                <div class="mct-arrow">→</div>
+
+                <div class="mct-arch-column">
+                    <span class="mct-arch-label">RUNTIME RESULT</span>
+
+                    <article class="mct-arch-box mct-result">
+                        <strong>themes/customer-theme</strong>
+                        <small>
+                            login · account · admin
+                        </small>
+                    </article>
+                </div>
+
+            </div>
+
+            <div class="alert alert-primary border-0 shadow-sm mt-4">
+                <strong>Core design decision:</strong>
+                every customer package uses the same internal Keycloak theme
+                name, <code>customer-theme</code>. Therefore the realm can stay
+                configured with <code>customer-theme</code> while the launcher
+                swaps the underlying customer implementation.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PREREQUISITES                                              -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">04 · Prerequisites</span>
+
+            <h2 class="fw-bold mt-2">
+                Start with a working standalone Keycloak 26.7.1 installation.
+            </h2>
+
+            <div class="table-responsive shadow-sm rounded-4 mt-4">
+                <table class="table table-hover align-middle mb-0 bg-white">
+                    <thead class="table-primary">
+                    <tr>
+                        <th>Requirement</th>
+                        <th>Example used in this lab</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><strong>Operating system</strong></td>
+                        <td>macOS</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Keycloak version</strong></td>
+                        <td>26.7.1</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Keycloak home</strong></td>
+                        <td><code>/Users/binitdatta/KeyCloak_Home/keycloak-26.7.1</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>HTTP port</strong></td>
+                        <td><code>9099</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Customer theme root</strong></td>
+                        <td><code>~/KeyCloak_Custom_Themes</code></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ROOT FOLDER                                                -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">05 · Customer Theme Repository Structure</span>
+
+            <h2 class="fw-bold mt-2">
+                Use one predictable folder contract for every SaaS customer.
+            </h2>
+
+            <p class="text-secondary">
+                This structure is deliberately outside the Keycloak installation.
+                It represents the long-term source-of-truth repository that can
+                later live in GitHub or Bitbucket.
+            </p>
+
+            <div class="mct-code-panel mt-4">
+                <div class="mct-code-title">~/KeyCloak_Custom_Themes</div>
+                <pre><code>KeyCloak_Custom_Themes/
+│
+├── aurelia/
+│   └── customer-theme/
+│       ├── login/
+│       │   ├── theme.properties
+│       │   └── resources/
+│       │       ├── css/
+│       │       │   └── aurelia-login.css
+│       │       └── img/
+│       │           ├── aurelia-login-background.png
+│       │           ├── aurelia-logo-dark.svg
+│       │           ├── aurelia-logo-light.svg
+│       │           └── favicon.svg
+│       │
+│       ├── account/
+│       │   ├── theme.properties
+│       │   └── resources/
+│       │       ├── css/
+│       │       │   └── aurelia-console.css
+│       │       └── img/
+│       │           ├── aurelia-logo-dark.svg
+│       │           ├── aurelia-logo-light.svg
+│       │           └── favicon.svg
+│       │
+│       └── admin/
+│           ├── theme.properties
+│           └── resources/
+│               ├── css/
+│               │   └── aurelia-console.css
+│               └── img/
+│                   ├── aurelia-logo-dark.svg
+│                   ├── aurelia-logo-light.svg
+│                   └── favicon.svg
+│
+├── virelia/
+│   └── customer-theme/
+│       ├── login/
+│       ├── account/
+│       └── admin/
+│
+└── run-keycloak-customer.sh</code></pre>
+            </div>
+
+            <div class="mct-callout mt-4">
+                <strong>Important:</strong>
+                the customer folder names differ
+                (<code>aurelia</code>, <code>virelia</code>), but the theme
+                folder beneath each customer is always
+                <code>customer-theme</code>.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- THEME PROPERTIES                                           -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">06 · Theme Type Configuration</span>
+
+            <h2 class="fw-bold mt-2">
+                Configure Login, Account, and Admin as separate Keycloak theme
+                types.
+            </h2>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-lg-4">
+                    <article class="mct-code-card h-100">
+                        <span>LOGIN</span>
+                        <h3>login/theme.properties</h3>
+                        <pre><code>parent=keycloak.v2
+styles=css/styles.css css/aurelia-login.css
+darkMode=false</code></pre>
+                    </article>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="mct-code-card h-100">
+                        <span>ACCOUNT</span>
+                        <h3>account/theme.properties</h3>
+                        <pre><code>parent=keycloak.v3
+title=Aurelia Financial Services | My Account
+logo=img/aurelia-logo-light.svg
+favIcon=img/favicon.svg
+styles=css/aurelia-console.css
+darkMode=false</code></pre>
+                    </article>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="mct-code-card h-100">
+                        <span>ADMIN</span>
+                        <h3>admin/theme.properties</h3>
+                        <pre><code>parent=keycloak.v2
+title=Aurelia Financial Services | Identity Administration
+logo=img/aurelia-logo-light.svg
+favIcon=img/favicon.svg
+styles=css/aurelia-console.css
+darkMode=false</code></pre>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BRANDING STANDARD                                          -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">07 · Customer Branding Standard</span>
+
+            <h2 class="fw-bold mt-2">
+                Treat each customer theme as a governed branding package.
+            </h2>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-lg-6">
+                    <article class="mct-brand-card h-100">
+                        <span class="mct-brand-name aurelia">A</span>
+                        <div>
+                            <h3>Aurelia Financial Services</h3>
+                            <p>
+                                Financial-services visual language using navy,
+                                blue, cyan, premium skyline imagery, and
+                                enterprise security cues.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-lg-6">
+                    <article class="mct-brand-card h-100">
+                        <span class="mct-brand-name virelia">V</span>
+                        <div>
+                            <h3>Virelia Life Sciences</h3>
+                            <p>
+                                Life-sciences visual language using deep teal,
+                                mint, DNA/molecular imagery, research-campus
+                                visuals, and secure-discovery messaging.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning border-0 shadow-sm mt-4">
+                <strong>Branding only:</strong>
+                customer CSS and images control appearance. Authentication
+                flows, MFA, OIDC, OAuth 2.0, SAML, roles, sessions, password
+                policy, and authorization logic remain centrally governed by
+                Keycloak configuration.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- INSTALL THEMES                                             -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">08 · Install the Customer Theme Repository</span>
+
+            <h2 class="fw-bold mt-2">
+                Create the customer-theme root outside Keycloak.
+            </h2>
+
+            <div class="mct-step-list mt-4">
+
+                <article class="mct-step">
+                    <span>1</span>
+                    <div>
+                        <h3>Create the root directory</h3>
+                        <pre><code>mkdir -p "$HOME/KeyCloak_Custom_Themes"</code></pre>
+                    </div>
+                </article>
+
+                <article class="mct-step">
+                    <span>2</span>
+                    <div>
+                        <h3>Install the Aurelia customer folder</h3>
+                        <pre><code>unzip -o aurelia-keycloak-26.7.1-theme-v2.zip -d /tmp/aurelia-theme
+
+cp -R /tmp/aurelia-theme/aurelia \
+"$HOME/KeyCloak_Custom_Themes/"</code></pre>
+                    </div>
+                </article>
+
+                <article class="mct-step">
+                    <span>3</span>
+                    <div>
+                        <h3>Install the Virelia customer folder</h3>
+                        <pre><code>unzip -o virelia-keycloak-26.7.1-theme-v2.zip -d /tmp/virelia-theme
+
+cp -R /tmp/virelia-theme/virelia \
+"$HOME/KeyCloak_Custom_Themes/"</code></pre>
+                    </div>
+                </article>
+
+                <article class="mct-step">
+                    <span>4</span>
+                    <div>
+                        <h3>Verify the customer list</h3>
+                        <pre><code>find "$HOME/KeyCloak_Custom_Themes" \
+-mindepth 1 -maxdepth 1 -type d \
+-exec basename {} \; | sort</code></pre>
+                        <p>Expected:</p>
+                        <pre><code>aurelia
+virelia</code></pre>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- LAUNCHER SCRIPT                                            -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">09 · Parameterized Keycloak Launcher</span>
+
+            <h2 class="fw-bold mt-2">
+                Use one shell script to deploy the requested customer theme and
+                launch the same Keycloak installation.
+            </h2>
+
+            <p class="text-secondary">
+                Save the following as
+                <code>~/KeyCloak_Custom_Themes/run-keycloak-customer.sh</code>.
+            </p>
+
+            <div class="mct-code-panel mt-4">
+                <div class="mct-code-title">run-keycloak-customer.sh</div>
+                <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+KC_HOME="${KC_HOME:-/Users/binitdatta/KeyCloak_Home/keycloak-26.7.1}"
+CUSTOM_THEMES_ROOT="${CUSTOM_THEMES_ROOT:-$HOME/KeyCloak_Custom_Themes}"
+RUNTIME_THEME_NAME="customer-theme"
+
+if [[ "${1:-}" == "list" ]]; then
+  find "$CUSTOM_THEMES_ROOT" \
+    -mindepth 1 -maxdepth 1 -type d \
+    -exec basename {} \; | sort
+  exit 0
+fi
+
+CUSTOMER="${1:-}"
+PORT="${2:-9099}"
+
+if [[ -z "$CUSTOMER" ]]; then
+  echo "Usage: $0 &lt;customer&gt; [http-port]"
+  echo "       $0 list"
+  exit 2
+fi
+
+SOURCE_THEME="$CUSTOM_THEMES_ROOT/$CUSTOMER/$RUNTIME_THEME_NAME"
+TARGET_THEME="$KC_HOME/themes/$RUNTIME_THEME_NAME"
+BACKUP_ROOT="$KC_HOME/theme-backups"
+CACHE_DIR="$KC_HOME/data/tmp/kc-gzip-cache"
+
+if [[ ! -x "$KC_HOME/bin/kc.sh" ]]; then
+  echo "ERROR: Keycloak launcher not found:"
+  echo "  $KC_HOME/bin/kc.sh"
+  exit 1
+fi
+
+if [[ ! -d "$SOURCE_THEME" ]]; then
+  echo "ERROR: Customer theme not found:"
+  echo "  $SOURCE_THEME"
+  exit 1
+fi
+
+for type in login account admin; do
+  if [[ ! -f "$SOURCE_THEME/$type/theme.properties" ]]; then
+    echo "ERROR: Missing $type/theme.properties"
+    exit 1
+  fi
+done
+
+if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN &gt;/dev/null 2&gt;&amp;1; then
+  echo "ERROR: Port $PORT is already in use."
+  exit 1
+fi
+
+mkdir -p "$KC_HOME/themes" "$BACKUP_ROOT"
+
+if [[ -d "$TARGET_THEME" ]]; then
+  TS="$(date +%Y%m%d-%H%M%S)"
+  mv "$TARGET_THEME" \
+     "$BACKUP_ROOT/${RUNTIME_THEME_NAME}-${TS}"
+fi
+
+cp -R "$SOURCE_THEME" "$TARGET_THEME"
+
+rm -rf "$CACHE_DIR"
+
+cd "$KC_HOME"
+
+exec "$KC_HOME/bin/kc.sh" start-dev \
+  --http-port="$PORT" \
+  --spi-theme--static-max-age=-1 \
+  --spi-theme--cache-themes=false \
+  --spi-theme--cache-templates=false</code></pre>
+            </div>
+
+            <div class="mt-3">
+                <pre class="mct-inline-command"><code>chmod +x "$HOME/KeyCloak_Custom_Themes/run-keycloak-customer.sh"</code></pre>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- WHAT SCRIPT DOES                                           -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">10 · What the Launcher Actually Does</span>
+
+            <h2 class="fw-bold mt-2">
+                The script performs a controlled customer-theme switch.
+            </h2>
+
+            <div class="mct-runtime-flow mt-4">
+
+                <article>
+                    <span>01</span>
+                    <strong>Read customer parameter</strong>
+                    <small><code>aurelia</code> or <code>virelia</code></small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>02</span>
+                    <strong>Validate theme structure</strong>
+                    <small>login · account · admin</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>03</span>
+                    <strong>Backup active theme</strong>
+                    <small>timestamped backup</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>04</span>
+                    <strong>Copy customer-theme</strong>
+                    <small>into Keycloak runtime</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>05</span>
+                    <strong>Clear theme cache</strong>
+                    <small>development mode</small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>06</span>
+                    <strong>Start Keycloak</strong>
+                    <small>same 26.7.1 installation</small>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- FIRST CUSTOMER                                             -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">11 · Test Customer 1 — Aurelia</span>
+
+            <h2 class="fw-bold mt-2">
+                Start Keycloak with Aurelia Financial Services branding.
+            </h2>
+
+            <div class="mct-step-list mt-4">
+
+                <article class="mct-step">
+                    <span>1</span>
+                    <div>
+                        <h3>Confirm port 9099 is free</h3>
+                        <pre><code>lsof -nP -iTCP:9099 -sTCP:LISTEN</code></pre>
+                        <p>No output means the port is available.</p>
+                    </div>
+                </article>
+
+                <article class="mct-step">
+                    <span>2</span>
+                    <div>
+                        <h3>Start Aurelia</h3>
+                        <pre><code>"$HOME/KeyCloak_Custom_Themes/run-keycloak-customer.sh" aurelia 9099</code></pre>
+                    </div>
+                </article>
+
+                <article class="mct-step">
+                    <span>3</span>
+                    <div>
+                        <h3>Wait for Keycloak startup</h3>
+                        <pre><code>Keycloak 26.7.1 ... started
+Listening on: http://localhost:9099</code></pre>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- KEYCLOAK THEME SETTINGS                                    -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">12 · First-Time Keycloak Theme Selection</span>
+
+            <h2 class="fw-bold mt-2">
+                Configure the realm once to use the stable runtime name.
+            </h2>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-lg-6">
+                    <article class="mct-settings-card h-100">
+                        <span>CUSTOMER / TEST REALM</span>
+                        <h3>Realm Settings → Themes</h3>
+                        <pre><code>Login Theme   = customer-theme
+Account Theme = customer-theme
+Admin Theme   = customer-theme</code></pre>
+                    </article>
+                </div>
+
+                <div class="col-lg-6">
+                    <article class="mct-settings-card h-100">
+                        <span>MASTER REALM</span>
+                        <h3>Realm Settings → Themes</h3>
+                        <pre><code>Login Theme = customer-theme
+Admin Theme = customer-theme</code></pre>
+                        <p>
+                            This brands the main administrator login and Admin
+                            Console.
+                        </p>
+                    </article>
+                </div>
+
+            </div>
+
+            <div class="alert alert-success border-0 shadow-sm mt-4">
+                After this one-time setup, do not change the theme name when
+                switching customers. The runtime theme always remains
+                <code>customer-theme</code>.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TEST LOGIN                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">13 · Validate the Login Theme</span>
+
+            <h2 class="fw-bold mt-2">
+                Test the administrator authentication experience.
+            </h2>
+
+            <div class="mct-test-card mt-4">
+                <span>URL</span>
+                <code>http://localhost:9099/admin/</code>
+
+                <div class="mct-check-grid mt-4">
+                    <div>✓ Customer logo only</div>
+                    <div>✓ No inherited Keycloak wordmark</div>
+                    <div>✓ Customer-specific background</div>
+                    <div>✓ Customer-specific colors</div>
+                    <div>✓ Real Keycloak username/password form</div>
+                    <div>✓ Authentication behavior unchanged</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TEST ACCOUNT                                               -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">14 · Validate the Account Theme</span>
+
+            <h2 class="fw-bold mt-2">
+                Test the end-user self-service Account Console.
+            </h2>
+
+            <p class="text-secondary">
+                Use a normal user in your customer/test realm.
+            </p>
+
+            <div class="mct-code-panel mt-4">
+                <div class="mct-code-title">Account Console URL Pattern</div>
+                <pre><code>http://localhost:9099/realms/&lt;REALM-NAME&gt;/account/</code></pre>
+            </div>
+
+            <div class="mct-sequence mt-4">
+                <div>Account URL</div>
+                <span>→</span>
+                <div>Customer Login Theme</div>
+                <span>→</span>
+                <div>Authenticate</div>
+                <span>→</span>
+                <div>Customer Account Console</div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TEST ADMIN                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">15 · Validate the Admin Theme</span>
+
+            <h2 class="fw-bold mt-2">
+                Confirm that the administrator console carries the customer
+                visual identity.
+            </h2>
+
+            <div class="mct-check-grid mt-4">
+                <div>✓ Customer masthead logo</div>
+                <div>✓ Customer navigation colors</div>
+                <div>✓ Customer primary buttons</div>
+                <div>✓ Customer card styling</div>
+                <div>✓ Customer favicon/title</div>
+                <div>✓ Keycloak administration functions preserved</div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SWITCH CUSTOMER                                            -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">16 · Switch to Customer 2 — Virelia</span>
+
+            <h2 class="fw-bold mt-2">
+                Stop Aurelia and start Virelia without changing the Keycloak
+                runtime or realm theme name.
+            </h2>
+
+            <div class="mct-step-list mt-4">
+
+                <article class="mct-step">
+                    <span>1</span>
+                    <div>
+                        <h3>Stop the currently running Keycloak process</h3>
+                        <pre><code>Ctrl+C</code></pre>
+                    </div>
+                </article>
+
+                <article class="mct-step">
+                    <span>2</span>
+                    <div>
+                        <h3>Start Virelia</h3>
+                        <pre><code>"$HOME/KeyCloak_Custom_Themes/run-keycloak-customer.sh" virelia 9099</code></pre>
+                    </div>
+                </article>
+
+                <article class="mct-step">
+                    <span>3</span>
+                    <div>
+                        <h3>Open a fresh Incognito session</h3>
+                        <pre><code>http://localhost:9099/admin/</code></pre>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="mct-before-after mt-4">
+                <article>
+                    <span>BEFORE</span>
+                    <strong>Aurelia Financial Services</strong>
+                    <small>
+                        <code>themes/customer-theme</code> contains Aurelia
+                    </small>
+                </article>
+
+                <div>→</div>
+
+                <article>
+                    <span>AFTER</span>
+                    <strong>Virelia Life Sciences</strong>
+                    <small>
+                        <code>themes/customer-theme</code> contains Virelia
+                    </small>
+                </article>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- COMMAND REFERENCE                                          -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">17 · Operator Command Reference</span>
+
+            <h2 class="fw-bold mt-2">
+                The complete day-to-day command set.
+            </h2>
+
+            <div class="table-responsive shadow-sm rounded-4 mt-4">
+                <table class="table table-hover align-middle mb-0 bg-white">
+                    <thead class="table-primary">
+                    <tr>
+                        <th>Action</th>
+                        <th>Command</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><strong>List customers</strong></td>
+                        <td><code>~/KeyCloak_Custom_Themes/run-keycloak-customer.sh list</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Start Aurelia</strong></td>
+                        <td><code>~/KeyCloak_Custom_Themes/run-keycloak-customer.sh aurelia 9099</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Start Virelia</strong></td>
+                        <td><code>~/KeyCloak_Custom_Themes/run-keycloak-customer.sh virelia 9099</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Check port</strong></td>
+                        <td><code>lsof -nP -iTCP:9099 -sTCP:LISTEN</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Inspect active runtime theme</strong></td>
+                        <td><code>find "$KC_HOME/themes/customer-theme" -maxdepth 4 -type f</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hard-refresh browser</strong></td>
+                        <td><code>Command + Shift + R</code></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- WHY THIS PATTERN                                           -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">18 · Why This Pattern Matters for SaaS</span>
+
+            <h2 class="fw-bold mt-2">
+                The lab demonstrates a clean separation of runtime, customer
+                configuration, and customer branding.
+            </h2>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-md-6 col-xl-3">
+                    <article class="mct-value-card h-100">
+                        <span>01</span>
+                        <h3>Shared runtime</h3>
+                        <p>
+                            One standard Keycloak version can be patched and
+                            upgraded centrally.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <article class="mct-value-card h-100">
+                        <span>02</span>
+                        <h3>Customer isolation</h3>
+                        <p>
+                            Branding assets remain independently versioned for
+                            each SaaS customer.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <article class="mct-value-card h-100">
+                        <span>03</span>
+                        <h3>Operational consistency</h3>
+                        <p>
+                            Every customer follows the same directory structure
+                            and deployment procedure.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <article class="mct-value-card h-100">
+                        <span>04</span>
+                        <h3>Cloud-ready evolution</h3>
+                        <p>
+                            The same separation can later be expressed through
+                            one common Docker image and customer-specific
+                            Kubernetes instances.
+                        </p>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PRODUCTION EVOLUTION                                       -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">19 · Production Evolution</span>
+
+            <h2 class="fw-bold mt-2">
+                Translate the standalone lab into an enterprise SaaS deployment.
+            </h2>
+
+            <div class="mct-production-flow mt-4">
+
+                <article>
+                    <span>COMMON</span>
+                    <strong>company-keycloak:26.7.1-rN</strong>
+                    <small>Immutable Keycloak runtime image</small>
+                </article>
+
+                <div>+</div>
+
+                <article>
+                    <span>CUSTOMER</span>
+                    <strong>Customer Theme Artifact</strong>
+                    <small>Aurelia / Virelia / Customer N</small>
+                </article>
+
+                <div>+</div>
+
+                <article>
+                    <span>CUSTOMER</span>
+                    <strong>Realm / DB / Secrets / Hostname</strong>
+                    <small>Customer-specific runtime configuration</small>
+                </article>
+
+                <div>→</div>
+
+                <article class="mct-prod-result">
+                    <span>DEPLOY</span>
+                    <strong>Customer Keycloak Instance</strong>
+                    <small>Same image · unique brand and configuration</small>
+                </article>
+
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm mt-4">
+                The standalone script copies one customer theme into one local
+                Keycloak installation at a time. In Kubernetes, separate
+                customer instances can run simultaneously while consuming the
+                same standard Keycloak image.
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- GOVERNANCE                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <span class="mct-section-kicker">20 · Recommended Governance</span>
+
+            <h2 class="fw-bold mt-2">
+                Make customer branding part of the SaaS software supply chain.
+            </h2>
+
+            <div class="mct-governance-grid mt-4">
+
+                <article>
+                    <strong>Version control</strong>
+                    <p>
+                        Store all customer themes in Git/Bitbucket with
+                        customer-specific ownership.
+                    </p>
+                </article>
+
+                <article>
+                    <strong>Pull-request review</strong>
+                    <p>
+                        Require review before new CSS, images, templates, or
+                        messages reach an IAM environment.
+                    </p>
+                </article>
+
+                <article>
+                    <strong>Security boundaries</strong>
+                    <p>
+                        Keep theme changes separate from authentication-flow,
+                        MFA, token, session, and authorization policy changes.
+                    </p>
+                </article>
+
+                <article>
+                    <strong>Automated validation</strong>
+                    <p>
+                        Verify required files, asset sizes, forbidden scripts,
+                        naming conventions, and theme inheritance.
+                    </p>
+                </article>
+
+                <article>
+                    <strong>Independent versions</strong>
+                    <p>
+                        Version the Keycloak runtime and each customer's brand
+                        package independently.
+                    </p>
+                </article>
+
+                <article>
+                    <strong>Rollback</strong>
+                    <p>
+                        Retain previous theme artifacts so customer branding
+                        can be reverted without reverting Keycloak itself.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- FINAL TAKEAWAY                                             -->
+        <!-- ========================================================= -->
+
+        <section class="mct-section mt-5">
+            <div class="mct-final-callout">
+
+                <span class="mct-section-kicker">
+                    Final Architecture Takeaway
+                </span>
+
+                <h2 class="fw-bold mt-2">
+                    Customer branding is deployable content—not a reason to fork
+                    the IAM platform.
+                </h2>
+
+                <div class="row g-4 mt-2">
+
+                    <div class="col-lg-4">
+                        <strong>Keycloak Runtime</strong>
+                        <p>
+                            Standardized, patched, governed, and shared across
+                            the SaaS product estate.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <strong>Customer Theme</strong>
+                        <p>
+                            Independently managed branding for Login, Account,
+                            and Admin surfaces.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <strong>Customer Instance</strong>
+                        <p>
+                            Customer-specific realm, data, hostname, secrets,
+                            identity integrations, and visual experience.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

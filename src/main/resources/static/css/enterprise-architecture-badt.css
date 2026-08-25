@@ -1,0 +1,1337 @@
+/* ================================================================ */
+/* Business, Application, Data and Technology Architecture           */
+/* Page-specific styles                                              */
+/* ================================================================ */
+
+.eabadt-hero {
+    padding: 3.25rem 2.75rem;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at 88% 14%,
+            rgba(255, 255, 255, 0.21),
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 8% 90%,
+            rgba(55, 164, 255, 0.23),
+            transparent 31%
+        ),
+        linear-gradient(
+            135deg,
+            #053b84,
+            #087df5
+        );
+    border-radius: 1.55rem;
+    box-shadow: 0 20px 44px rgba(5, 68, 145, 0.2);
+}
+
+.eabadt-hero .module-number {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.17);
+}
+
+.eabadt-eyebrow {
+    display: inline-block;
+    padding: 0.36rem 0.72rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.21);
+    border-radius: 999px;
+}
+
+.eabadt-hero p {
+    max-width: 1050px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+/* ================================================================ */
+/* Hero Card                                                         */
+/* ================================================================ */
+
+.eabadt-hero-card {
+    padding: 1.5rem;
+    color: #173d61;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 1.15rem;
+    box-shadow: 0 18px 34px rgba(4, 41, 89, 0.22);
+}
+
+.eabadt-card-label {
+    color: #0870d7;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.eabadt-hero-card h2 {
+    margin: 0.7rem 0 1rem;
+    color: #063f85;
+    font-size: 1.55rem;
+    font-weight: 900;
+}
+
+.eabadt-hero-stack {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.eabadt-hero-stack > div {
+    padding: 0.68rem;
+    color: #ffffff;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 900;
+    border-radius: 0.7rem;
+}
+
+.eabadt-stack-business {
+    background: #087df5;
+}
+
+.eabadt-stack-application {
+    background: #6f42c1;
+}
+
+.eabadt-stack-data {
+    background: #198754;
+}
+
+.eabadt-stack-technology {
+    background: #d67d00;
+}
+
+/* ================================================================ */
+/* Session Roadmap                                                   */
+/* ================================================================ */
+
+.eabadt-session-roadmap {
+    display: grid;
+    grid-template-columns:
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr)
+        34px
+        minmax(150px, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+}
+
+.eabadt-roadmap-step {
+    display: flex;
+    min-width: 0;
+    min-height: 165px;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+.eabadt-roadmap-step:hover,
+.eabadt-roadmap-step:focus {
+    color: inherit;
+    transform: translateY(-4px);
+    border-color: #8fc6f5;
+    box-shadow: 0 14px 28px rgba(22, 79, 135, 0.13);
+}
+
+.eabadt-roadmap-step > span {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 50%;
+}
+
+.eabadt-roadmap-step strong,
+.eabadt-roadmap-step small {
+    display: block;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.eabadt-roadmap-step strong {
+    color: var(--app-blue-dark);
+}
+
+.eabadt-roadmap-step small {
+    margin-top: 0.4rem;
+    color: var(--app-muted);
+}
+
+.eabadt-roadmap-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-blue);
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Domain Questions                                                  */
+/* ================================================================ */
+
+.eabadt-domain-question-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eabadt-domain-question {
+    display: flex;
+    min-width: 0;
+    gap: 1rem;
+    padding: 1.4rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-left: 6px solid #087df5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-application-question {
+    border-left-color: #6f42c1;
+}
+
+.eabadt-data-question {
+    border-left-color: #198754;
+}
+
+.eabadt-technology-question {
+    border-left-color: #d67d00;
+}
+
+.eabadt-domain-code {
+    display: inline-flex;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 900;
+    background: #087df5;
+    border-radius: 0.85rem;
+}
+
+.eabadt-application-question .eabadt-domain-code {
+    background: #6f42c1;
+}
+
+.eabadt-data-question .eabadt-domain-code {
+    background: #198754;
+}
+
+.eabadt-technology-question .eabadt-domain-code {
+    background: #d67d00;
+}
+
+.eabadt-domain-type {
+    color: var(--app-muted);
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.eabadt-domain-question h3 {
+    margin: 0.35rem 0 0.5rem;
+    color: var(--app-blue-dark);
+    font-size: 1.12rem;
+    font-weight: 800;
+}
+
+.eabadt-domain-question p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Horizontal Layer Model                                            */
+/* ================================================================ */
+
+.eabadt-layer-model {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.35rem;
+    background:
+        radial-gradient(
+            circle at 90% 8%,
+            rgba(13, 110, 253, 0.08),
+            transparent 28%
+        ),
+        #f7fbff;
+    border: 1px solid #d6e7f7;
+    border-radius: 1.2rem;
+}
+
+.eabadt-layer {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.9rem;
+}
+
+.eabadt-business-layer {
+    color: #074b82;
+    background: #e8f5ff;
+    border: 1px solid #8bc9f5;
+}
+
+.eabadt-application-layer {
+    color: #51308c;
+    background: #f0eafa;
+    border: 1px solid #b9a0e5;
+}
+
+.eabadt-data-layer {
+    color: #075b3c;
+    background: #e9f9f1;
+    border: 1px solid #7fd2a9;
+}
+
+.eabadt-technology-layer {
+    color: #684500;
+    background: #fff1bf;
+    border: 1px solid #edca70;
+}
+
+.eabadt-layer-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    color: #ffffff;
+    background: #087df5;
+    border-radius: 0.7rem;
+}
+
+.eabadt-application-layer .eabadt-layer-heading {
+    background: #6f42c1;
+}
+
+.eabadt-data-layer .eabadt-layer-heading {
+    background: #198754;
+}
+
+.eabadt-technology-layer .eabadt-layer-heading {
+    background: #d67d00;
+}
+
+.eabadt-layer-heading > span {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    color: #087df5;
+    font-weight: 900;
+    background: #ffffff;
+    border-radius: 50%;
+}
+
+.eabadt-application-layer .eabadt-layer-heading > span {
+    color: #6f42c1;
+}
+
+.eabadt-data-layer .eabadt-layer-heading > span {
+    color: #198754;
+}
+
+.eabadt-technology-layer .eabadt-layer-heading > span {
+    color: #d67d00;
+}
+
+.eabadt-layer-items {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(130px, 1fr)
+    );
+    gap: 0.6rem;
+}
+
+.eabadt-layer-items span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 0.65rem;
+    text-align: center;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: #ffffff;
+    border-radius: 0.65rem;
+}
+
+.eabadt-layer-relationship {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--app-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.eabadt-layer-relationship b {
+    color: var(--app-blue);
+    font-size: 1.4rem;
+}
+
+.eabadt-cross-cutting {
+    padding: 1rem;
+    color: #ffffff;
+    background:
+        linear-gradient(
+            135deg,
+            #10243b,
+            #075cae
+        );
+    border-radius: 0.9rem;
+}
+
+.eabadt-cross-cutting > div {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(170px, 1fr)
+    );
+    gap: 0.65rem;
+}
+
+.eabadt-cross-cutting span {
+    padding: 0.7rem;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Image Placeholder                                                 */
+/* ================================================================ */
+
+.eabadt-image-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 260px;
+    padding: 2rem;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(237, 246, 255, 0.96),
+            rgba(255, 255, 255, 0.96)
+        ),
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 14px,
+            rgba(8, 120, 239, 0.04) 14px,
+            rgba(8, 120, 239, 0.04) 28px
+        );
+    border: 2px dashed #8fc6f5;
+    border-radius: 1.2rem;
+}
+
+.eabadt-placeholder-icon {
+    display: inline-flex;
+    width: 112px;
+    height: 112px;
+    flex: 0 0 112px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 900;
+    background:
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+    border-radius: 1.2rem;
+    box-shadow: 0 12px 28px rgba(5, 68, 145, 0.18);
+}
+
+.eabadt-image-placeholder p {
+    color: var(--app-muted);
+}
+
+.eabadt-image-placeholder code {
+    display: inline-block;
+    padding: 0.55rem 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: #084a89;
+    background: #ffffff;
+    border-radius: 0.6rem;
+}
+
+/* ================================================================ */
+/* Domain Section Headings                                           */
+/* ================================================================ */
+
+.eabadt-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.15rem;
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #edf6ff
+    );
+    border: 1px solid #dce8f5;
+    border-left: 6px solid #087df5;
+    border-radius: 1rem;
+}
+
+.eabadt-application-heading {
+    border-left-color: #6f42c1;
+}
+
+.eabadt-data-heading {
+    border-left-color: #198754;
+}
+
+.eabadt-technology-heading {
+    border-left-color: #d67d00;
+}
+
+.eabadt-section-code {
+    display: inline-flex;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 900;
+    background: #087df5;
+    border-radius: 0.9rem;
+}
+
+.eabadt-application-heading .eabadt-section-code {
+    background: #6f42c1;
+}
+
+.eabadt-data-heading .eabadt-section-code {
+    background: #198754;
+}
+
+.eabadt-technology-heading .eabadt-section-code {
+    background: #d67d00;
+}
+
+/* ================================================================ */
+/* Domain Detail Cards                                               */
+/* ================================================================ */
+
+.eabadt-domain-detail-card,
+.eabadt-question-card {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-detail-label,
+.eabadt-question-label {
+    display: inline-block;
+    padding: 0.28rem 0.55rem;
+    color: #075cae;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: #dceeff;
+    border-radius: 999px;
+}
+
+.eabadt-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.eabadt-detail-grid > div {
+    padding: 0.85rem;
+    background: #edf6ff;
+    border-radius: 0.7rem;
+}
+
+.eabadt-detail-grid strong,
+.eabadt-detail-grid span {
+    display: block;
+}
+
+.eabadt-detail-grid strong {
+    color: var(--app-blue-dark);
+}
+
+.eabadt-detail-grid span {
+    margin-top: 0.3rem;
+    color: var(--app-muted);
+    font-size: 0.85rem;
+}
+
+.eabadt-question-card ul {
+    margin: 1rem 0 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.eabadt-question-card li {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding-left: 1.55rem;
+}
+
+.eabadt-question-card li::before {
+    position: absolute;
+    left: 0;
+    content: "?";
+    color: #087df5;
+    font-weight: 900;
+}
+
+/* ================================================================ */
+/* Business Capability Example                                       */
+/* ================================================================ */
+
+.eabadt-capability-example {
+    padding: 1.4rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-capability-row {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.eabadt-capability-category {
+    display: grid;
+    grid-template-columns: 175px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #edf6ff;
+    border-radius: 0.8rem;
+}
+
+.eabadt-capability-category > span {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: #087df5;
+    border-radius: 0.65rem;
+}
+
+.eabadt-capability-category > div {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(145px, 1fr)
+    );
+    gap: 0.55rem;
+}
+
+.eabadt-capability-category strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 0.65rem;
+    text-align: center;
+    color: var(--app-blue-dark);
+    background: #ffffff;
+    border-radius: 0.6rem;
+}
+
+/* ================================================================ */
+/* Application Landscape                                             */
+/* ================================================================ */
+
+.eabadt-application-landscape {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1.25rem;
+    background: #faf7ff;
+    border: 1px solid #ded2f2;
+    border-radius: 1rem;
+}
+
+.eabadt-application-landscape > div:not(
+    .eabadt-landscape-arrow
+) {
+    padding: 1rem;
+    border-radius: 0.8rem;
+}
+
+.eabadt-application-channel {
+    background: #edf6ff;
+    border: 1px solid #9bcff7;
+}
+
+.eabadt-application-experience {
+    background: #f0eafa;
+    border: 1px solid #b9a0e5;
+}
+
+.eabadt-application-core {
+    background: #e9f9f1;
+    border: 1px solid #7fd2a9;
+}
+
+.eabadt-application-services {
+    background: #fff1bf;
+    border: 1px solid #edca70;
+}
+
+.eabadt-landscape-label {
+    display: block;
+    margin-bottom: 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-align: center;
+}
+
+.eabadt-application-landscape > div > div {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(135px, 1fr)
+    );
+    gap: 0.55rem;
+}
+
+.eabadt-application-landscape strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 0.65rem;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 0.6rem;
+}
+
+.eabadt-landscape-arrow {
+    color: #6f42c1;
+    font-size: 1.4rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.eabadt-application-review-card {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-top: 5px solid #6f42c1;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-review-label {
+    color: #51308c;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+}
+
+.eabadt-application-review-card ul {
+    margin: 1rem 0 0;
+    padding-left: 1.2rem;
+}
+
+/* ================================================================ */
+/* Data Architecture                                                 */
+/* ================================================================ */
+
+.eabadt-data-lifecycle {
+    display: grid;
+    grid-template-columns:
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr)
+        28px
+        minmax(130px, 1fr);
+    align-items: stretch;
+    gap: 0.45rem;
+}
+
+.eabadt-data-lifecycle article {
+    min-width: 0;
+    padding: 1rem;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #b8dfcc;
+    border-radius: 0.9rem;
+    box-shadow: 0 7px 18px rgba(22, 79, 135, 0.06);
+}
+
+.eabadt-data-lifecycle article > span {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.65rem;
+    color: #ffffff;
+    font-weight: 900;
+    background: #198754;
+    border-radius: 50%;
+}
+
+.eabadt-data-lifecycle strong,
+.eabadt-data-lifecycle small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.eabadt-data-lifecycle strong {
+    color: var(--app-blue-dark);
+}
+
+.eabadt-data-lifecycle small {
+    margin-top: 0.35rem;
+    color: var(--app-muted);
+}
+
+.eabadt-data-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #198754;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.eabadt-data-card {
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #b8dfcc;
+    border-top: 5px solid #198754;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-data-code {
+    display: inline-flex;
+    min-width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.45rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: #198754;
+    border-radius: 0.7rem;
+}
+
+.eabadt-data-card h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.eabadt-data-card p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+.eabadt-data-governance-panel {
+    padding: 1.35rem;
+    background: #f4fbf7;
+    border: 1px solid #b8dfcc;
+    border-radius: 1rem;
+}
+
+.eabadt-data-governance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.eabadt-data-governance-grid span {
+    padding: 0.75rem;
+    color: #075b3c;
+    text-align: center;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: #ffffff;
+    border: 1px solid #b8dfcc;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Technology Architecture                                           */
+/* ================================================================ */
+
+.eabadt-technology-stack {
+    display: grid;
+    gap: 0.7rem;
+    padding: 1.25rem;
+    background: #fffaf0;
+    border: 1px solid #ecd078;
+    border-radius: 1rem;
+}
+
+.eabadt-technology-stack article {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #eed79d;
+    border-radius: 0.75rem;
+}
+
+.eabadt-tech-layer-label {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: #d67d00;
+    border-radius: 0.65rem;
+}
+
+.eabadt-technology-stack article > div {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(130px, 1fr)
+    );
+    gap: 0.55rem;
+}
+
+.eabadt-technology-stack strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 0.65rem;
+    text-align: center;
+    color: #684500;
+    background: #fff7dd;
+    border-radius: 0.6rem;
+}
+
+.eabadt-tech-concern-card {
+    padding: 1.3rem;
+    background: #ffffff;
+    border: 1px solid #eed79d;
+    border-top: 5px solid #d67d00;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-tech-concern-card > span {
+    color: #684500;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+}
+
+.eabadt-tech-concern-card h3 {
+    margin: 0.75rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.eabadt-tech-concern-card p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Transformation                                                    */
+/* ================================================================ */
+
+.eabadt-transformation-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        220px
+        minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.eabadt-state-card {
+    padding: 1.4rem;
+    background: #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-current-state {
+    border: 2px solid #f0c36a;
+}
+
+.eabadt-target-state {
+    border: 2px solid #79d1a7;
+}
+
+.eabadt-state-label {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    border-radius: 999px;
+}
+
+.eabadt-current-state .eabadt-state-label {
+    color: #684500;
+    background: #fff1bf;
+}
+
+.eabadt-target-state .eabadt-state-label {
+    color: #075b3c;
+    background: #dff5e9;
+}
+
+.eabadt-state-card h3 {
+    margin: 0.8rem 0;
+    color: var(--app-blue-dark);
+    font-weight: 800;
+}
+
+.eabadt-state-card ul {
+    margin-bottom: 0;
+}
+
+.eabadt-transformation-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    color: #ffffff;
+    text-align: center;
+    background:
+        linear-gradient(
+            135deg,
+            #064a9b,
+            #087df5
+        );
+    border-radius: 1rem;
+}
+
+.eabadt-transformation-arrow span,
+.eabadt-transformation-arrow b,
+.eabadt-transformation-arrow small {
+    display: block;
+}
+
+.eabadt-transformation-arrow span {
+    font-weight: 900;
+}
+
+.eabadt-transformation-arrow b {
+    margin: 0.65rem 0;
+    font-size: 2rem;
+}
+
+.eabadt-transformation-arrow small {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* ================================================================ */
+/* Architecture Artifacts                                            */
+/* ================================================================ */
+
+.eabadt-artifact-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.eabadt-artifact-grid article {
+    min-width: 0;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-artifact-grid article > span {
+    display: inline-flex;
+    min-width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.45rem;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 900;
+    background: var(--app-blue);
+    border-radius: 0.7rem;
+}
+
+.eabadt-artifact-grid h3 {
+    margin: 0.8rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.04rem;
+    font-weight: 800;
+}
+
+.eabadt-artifact-grid p {
+    margin: 0;
+    color: var(--app-muted);
+}
+
+/* ================================================================ */
+/* Anti-Patterns                                                     */
+/* ================================================================ */
+
+.eabadt-antipattern-card {
+    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid #f1c0c5;
+    border-top: 5px solid #dc3545;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(22, 79, 135, 0.07);
+}
+
+.eabadt-antipattern-label {
+    color: #842029;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+}
+
+.eabadt-antipattern-card h3 {
+    margin: 0.75rem 0 0.45rem;
+    color: var(--app-blue-dark);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.eabadt-antipattern-card p {
+    color: var(--app-muted);
+}
+
+.eabadt-antipattern-card > div {
+    padding: 0.75rem;
+    color: #842029;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: #f8d7da;
+    border-radius: 0.65rem;
+}
+
+/* ================================================================ */
+/* Final Takeaway                                                    */
+/* ================================================================ */
+
+.eabadt-final-takeaway {
+    padding: 2.6rem;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(255, 255, 255, 0.14),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #10243b,
+            #075cae
+        );
+    border-radius: 1.35rem;
+    box-shadow: 0 16px 34px rgba(16, 36, 59, 0.2);
+}
+
+.eabadt-final-flow {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+}
+
+.eabadt-final-flow > div {
+    min-width: 0;
+    padding: 1rem;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.8rem;
+}
+
+.eabadt-final-flow span {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.6rem;
+    color: #075cae;
+    font-weight: 900;
+    background: #ffffff;
+    border-radius: 50%;
+}
+
+.eabadt-final-flow strong,
+.eabadt-final-flow small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.eabadt-final-flow small {
+    margin-top: 0.3rem;
+    color: rgba(255, 255, 255, 0.76);
+}
+
+.eabadt-final-flow > b {
+    display: flex;
+    align-items: center;
+}
+
+/* ================================================================ */
+/* Responsive                                                        */
+/* ================================================================ */
+
+@media (max-width: 1399.98px) {
+
+    .eabadt-session-roadmap,
+    .eabadt-data-lifecycle,
+    .eabadt-final-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .eabadt-roadmap-step {
+        min-height: auto;
+    }
+
+    .eabadt-roadmap-arrow,
+    .eabadt-data-arrow,
+    .eabadt-final-flow > b {
+        min-height: 28px;
+        justify-content: center;
+        transform: rotate(90deg);
+    }
+
+    .eabadt-artifact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1199.98px) {
+
+    .eabadt-data-governance-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+
+    .eabadt-domain-question-grid,
+    .eabadt-transformation-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .eabadt-layer,
+    .eabadt-technology-stack article,
+    .eabadt-capability-category {
+        grid-template-columns: 1fr;
+    }
+
+    .eabadt-transformation-arrow b {
+        transform: rotate(90deg);
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    .eabadt-hero {
+        padding: 2rem 1.25rem;
+    }
+
+    .eabadt-domain-question {
+        flex-direction: column;
+    }
+
+    .eabadt-image-placeholder {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem;
+    }
+
+    .eabadt-placeholder-icon {
+        width: 82px;
+        height: 82px;
+        flex-basis: 82px;
+    }
+
+    .eabadt-detail-grid,
+    .eabadt-data-governance-grid,
+    .eabadt-artifact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .eabadt-final-takeaway {
+        padding: 1.5rem;
+    }
+}

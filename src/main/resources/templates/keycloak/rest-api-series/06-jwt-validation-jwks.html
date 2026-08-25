@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>JWT Validation & JWKS | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/keycloak-rest-api-series-06-jwt-validation-jwks.css}">
+</head>
+
+<body class="episode06-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <!-- ============================================================= -->
+    <!-- HERO                                                          -->
+    <!-- ============================================================= -->
+
+    <section class="e06-hero">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-8">
+                    <span class="page-badge">EPISODE 06 · JWT VALIDATION &amp; JWKS</span>
+
+                    <h1 class="display-5 fw-bold mt-3">
+                        How Spring Security Discovers Keycloak and Validates JWT Access Tokens
+                    </h1>
+
+                    <p class="lead mt-3">
+                        The OpenID Connect discovery document is the machine-readable contract
+                        that tells clients and Resource Servers where Keycloak's endpoints live,
+                        which OAuth2/OIDC capabilities the realm supports, and — most importantly
+                        for this REST API — where to obtain the public keys used to verify JWT signatures.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="tech-chip">OIDC Discovery</span>
+                        <span class="tech-chip">/.well-known/openid-configuration</span>
+                        <span class="tech-chip">issuer</span>
+                        <span class="tech-chip">jwks_uri</span>
+                        <span class="tech-chip">JWT Signature Validation</span>
+                        <span class="tech-chip">Spring Security 6</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <article class="hero-card">
+                        <span class="hero-label">DISCOVERY → TRUST</span>
+                        <div class="hero-flow mt-3">
+                            <div>issuer-uri</div>
+                            <span>↓</span>
+                            <div>OIDC Discovery Document</div>
+                            <span>↓</span>
+                            <div>jwks_uri</div>
+                            <span>↓</span>
+                            <div>Keycloak Public Keys</div>
+                            <span>↓</span>
+                            <div>JWT Signature Verification</div>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- ========================================================= -->
+        <!-- WHAT IS WELL KNOWN                                         -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section">
+
+            <span class="section-kicker">01 · What Is the .well-known URL?</span>
+
+            <h2 class="mt-2 fw-bold">
+                It is the OpenID Connect Discovery endpoint for the Keycloak realm.
+            </h2>
+
+            <p class="section-intro">
+                For this realm, the discovery document is available at:
+            </p>
+
+            <div class="url-card mt-3">
+                <code>http://localhost:8080/realms/keycloak-ecommerce/.well-known/openid-configuration</code>
+            </div>
+
+            <p class="section-intro mt-3">
+                The returned JSON advertises the realm's issuer identity, OAuth2/OIDC endpoints,
+                supported grants, response types, signing and encryption algorithms, PKCE methods,
+                claims, scopes, logout capabilities, mTLS aliases, PAR/CIBA/device endpoints,
+                and the <code>jwks_uri</code> used for public-key discovery.
+            </p>
+
+            <div class="concept-grid mt-4">
+                <article>
+                    <span>1</span>
+                    <strong>Discover</strong>
+                    <p>Software learns where the realm's OAuth2/OIDC endpoints are located.</p>
+                </article>
+                <article>
+                    <span>2</span>
+                    <strong>Establish Trust</strong>
+                    <p>The <code>issuer</code> tells the Resource Server which security domain issued the token.</p>
+                </article>
+                <article>
+                    <span>3</span>
+                    <strong>Find Public Keys</strong>
+                    <p>The <code>jwks_uri</code> points to Keycloak's current verification keys.</p>
+                </article>
+                <article>
+                    <span>4</span>
+                    <strong>Validate Tokens</strong>
+                    <p>Spring Security uses those keys and issuer rules to accept or reject JWTs.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CORE DISCOVERY FIELDS                                      -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">02 · The Most Important Fields for This Resource Server</span>
+
+            <h2 class="mt-2 fw-bold">
+                Not every field in the discovery JSON is equally important to JWT validation.
+            </h2>
+
+            <div class="field-grid mt-4">
+
+                <article class="field-card critical">
+                    <span>issuer</span>
+                    <strong>Security-domain identity</strong>
+                    <code>http://localhost:8080/realms/keycloak-ecommerce</code>
+                    <p>
+                        Spring Security validates the JWT's <code>iss</code> claim against this issuer.
+                        A token from a different realm should not be trusted simply because it is a JWT.
+                    </p>
+                </article>
+
+                <article class="field-card critical">
+                    <span>jwks_uri</span>
+                    <strong>Public signing-key location</strong>
+                    <code>.../protocol/openid-connect/certs</code>
+                    <p>
+                        This endpoint publishes the realm's JWK Set so Spring Security can obtain
+                        the public key corresponding to the JWT's <code>kid</code>.
+                    </p>
+                </article>
+
+                <article class="field-card">
+                    <span>authorization_endpoint</span>
+                    <strong>Browser authorization endpoint</strong>
+                    <code>.../protocol/openid-connect/auth</code>
+                    <p>
+                        Used by Authorization Code flows. It is important to interactive clients,
+                        but the Resource Server does not use it to validate an incoming JWT.
+                    </p>
+                </article>
+
+                <article class="field-card">
+                    <span>token_endpoint</span>
+                    <strong>Token issuance endpoint</strong>
+                    <code>.../protocol/openid-connect/token</code>
+                    <p>
+                        Clients use this endpoint to exchange credentials or authorization codes for tokens.
+                        Your Postman collection also calls it directly.
+                    </p>
+                </article>
+
+                <article class="field-card">
+                    <span>introspection_endpoint</span>
+                    <strong>Token introspection endpoint</strong>
+                    <code>.../token/introspect</code>
+                    <p>
+                        Useful when a client or Resource Server chooses token introspection.
+                        Your current Spring configuration is using JWT validation instead.
+                    </p>
+                </article>
+
+                <article class="field-card">
+                    <span>userinfo_endpoint</span>
+                    <strong>OIDC user profile endpoint</strong>
+                    <code>.../protocol/openid-connect/userinfo</code>
+                    <p>
+                        Used by OIDC clients to retrieve claims about the authenticated user.
+                        It is not required for normal local JWT validation by the Resource Server.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ARCHITECTURE PLACEHOLDER                                   -->
+        <!-- ========================================================= -->
+
+<!--        <section class="episode-section mt-5">-->
+
+<!--            <span class="section-kicker">03 · Architecture Diagram</span>-->
+
+<!--            <h2 class="mt-2 fw-bold">-->
+<!--                OIDC discovery, JWKS lookup, and JWT verification-->
+<!--            </h2>-->
+
+<!--            <p class="section-intro">-->
+<!--                Keep this placeholder until the final Episode 06 architecture image is created.-->
+<!--            </p>-->
+
+<!--            <div class="architecture-placeholder mt-4">-->
+<!--                <div class="placeholder-icon">＋</div>-->
+
+<!--                <h3>JWT Discovery and Validation Architecture Placeholder</h3>-->
+
+<!--                <p class="placeholder-flow">-->
+<!--                    Spring Boot Resource Server-->
+<!--                    <strong>→</strong>-->
+<!--                    issuer-uri-->
+<!--                    <strong>→</strong>-->
+<!--                    /.well-known/openid-configuration-->
+<!--                    <strong>→</strong>-->
+<!--                    jwks_uri-->
+<!--                    <strong>→</strong>-->
+<!--                    Keycloak JWK Set-->
+<!--                    <strong>→</strong>-->
+<!--                    JWT Signature + Claims Validation-->
+<!--                    <strong>→</strong>-->
+<!--                    SecurityContext-->
+<!--                </p>-->
+
+<!--                <small>-->
+<!--                    Suggested visual: Keycloak realm on the left, discovery metadata and JWKS in the center,-->
+<!--                    and Spring Security JwtDecoder / SecurityFilterChain on the right.-->
+<!--                </small>-->
+<!--            </div>-->
+
+<!--        </section>-->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">03 · Architecture Diagram</span>
+
+            <h2 class="mt-2 fw-bold">
+                OIDC discovery, JWKS lookup, and JWT verification
+            </h2>
+
+            <p class="section-intro">
+                This architecture shows how Spring Security discovers Keycloak's
+                OpenID Connect metadata, locates the realm's public signing keys,
+                and validates incoming JWT access tokens before allowing requests
+                to proceed into the Resource Server.
+            </p>
+
+            <div class="architecture-diagram-card mt-4">
+
+                <a th:href="@{/images/jwks.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/jwks.png}"
+                         class="img-fluid architecture-diagram-image"
+                         alt="OIDC discovery, JWKS lookup, and JWT verification architecture showing Spring Boot Resource Server, Keycloak discovery metadata, JWKS endpoint, SecurityFilterChain, JWT processing, signature validation, role mapping, SecurityContext, Controller, Service, Repository, and MySQL">
+
+                </a>
+
+                <div class="architecture-diagram-caption">
+
+                    <h3 class="fw-bold">
+                        Keycloak discovery metadata establishes the trust path
+                    </h3>
+
+                    <p class="mb-2">
+                        Spring Security begins with the configured
+                        <code>issuer-uri</code> for the
+                        <strong>keycloak-ecommerce</strong> realm. From the
+                        OpenID Connect discovery document, it learns the
+                        <code>jwks_uri</code> and retrieves the realm's public
+                        signing keys.
+                    </p>
+
+                    <p class="mb-2">
+                        When an HTTP request arrives with a Bearer JWT, Spring Security
+                        extracts the token, reads the JWT header and <code>kid</code>,
+                        selects the corresponding public key from the JWK Set, verifies
+                        the digital signature, and validates claims such as
+                        <code>iss</code>, <code>exp</code>, and <code>nbf</code>.
+                    </p>
+
+                    <p class="mb-0">
+                        After successful validation, Keycloak roles are converted into
+                        Spring Security authorities and the authenticated principal is
+                        placed into the <code>SecurityContext</code>. Only then can
+                        authorization policy allow the request to continue to
+                        <strong>Controller → Service → Repository → MySQL</strong>.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SPRING BOOT CONFIG                                         -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">04 · Spring Boot Configuration</span>
+
+            <h2 class="mt-2 fw-bold">
+                One issuer-uri is enough for Spring Security to discover the realm metadata.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">application.yml</div>
+                <pre th:inline="none"><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/keycloak-ecommerce}
+
+          # Optional explicit override:
+          # jwk-set-uri: http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/certs</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                With <code>issuer-uri</code>, Spring Security can use the provider metadata to locate
+                <code>jwks_uri</code>. The explicit <code>jwk-set-uri</code> is useful when the public issuer
+                hostname and the network path used by the Resource Server are intentionally different.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- RUNTIME SEQUENCE                                           -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">05 · Runtime JWT Validation Sequence</span>
+
+            <h2 class="mt-2 fw-bold">
+                What happens when Postman sends a Bearer access token?
+            </h2>
+
+            <div class="step-list mt-4">
+                <article><span>1</span><p>Postman calls a protected REST endpoint with <code>Authorization: Bearer &lt;JWT&gt;</code>.</p></article>
+                <article><span>2</span><p><code>BearerTokenAuthenticationFilter</code> extracts the token from the Authorization header.</p></article>
+                <article><span>3</span><p>Spring Security passes the token into the Resource Server JWT authentication machinery.</p></article>
+                <article><span>4</span><p>The JWT header is inspected, including its signing algorithm and <code>kid</code> key identifier.</p></article>
+                <article><span>5</span><p>The configured issuer identifies the trusted Keycloak realm.</p></article>
+                <article><span>6</span><p>The discovery metadata tells Spring where the realm's JWK Set is published.</p></article>
+                <article><span>7</span><p>The matching public key is selected from the JWK Set using the JWT's <code>kid</code>.</p></article>
+                <article><span>8</span><p>The JWT signature is cryptographically verified.</p></article>
+                <article><span>9</span><p>Issuer and time-based token validation rules are applied.</p></article>
+                <article><span>10</span><p>Your custom role converter maps Keycloak roles into Spring <code>ROLE_*</code> authorities.</p></article>
+                <article><span>11</span><p>Spring Security creates the authenticated principal in the request security context.</p></article>
+                <article><span>12</span><p>The authorization rules then decide whether the caller may invoke the requested endpoint.</p></article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- JWKS                                                       -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">06 · JWKS: The Public-Key Set</span>
+
+            <h2 class="mt-2 fw-bold">
+                The <code>jwks_uri</code> is the bridge between Keycloak token signing and Spring token verification.
+            </h2>
+
+            <div class="url-card mt-3">
+                <code>http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/certs</code>
+            </div>
+
+            <p class="section-intro mt-3">
+                A JWK Set typically contains one or more public keys. Each key has metadata such as
+                its key ID (<code>kid</code>), key type, algorithm usage, and the public-key material
+                needed to verify signatures. Private signing keys are not published here.
+            </p>
+
+            <div class="jwks-flow mt-4">
+                <article>
+                    <span>JWT HEADER</span>
+                    <strong>kid</strong>
+                    <small>Identifies which signing key was used.</small>
+                </article>
+                <div class="flow-arrow">→</div>
+                <article>
+                    <span>JWKS DOCUMENT</span>
+                    <strong>keys[]</strong>
+                    <small>Contains the realm's public verification keys.</small>
+                </article>
+                <div class="flow-arrow">→</div>
+                <article>
+                    <span>SPRING SECURITY</span>
+                    <strong>Signature Check</strong>
+                    <small>Selects the matching public key and verifies the JWT.</small>
+                </article>
+            </div>
+
+            <div class="important-note mt-4">
+                Key rotation is one major reason to use JWKS instead of hard-coding a single public key.
+                A realm can publish current verification keys while rotating signing material.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- DISCOVERY EXCERPT                                          -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">07 · Discovery Document Excerpt</span>
+
+            <h2 class="mt-2 fw-bold">
+                The actual Keycloak metadata returned by your realm
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">openid-configuration excerpt</div>
+                <pre th:inline="none"><code>{
+  &quot;issuer&quot;: &quot;http://localhost:8080/realms/keycloak-ecommerce&quot;,
+  &quot;authorization_endpoint&quot;: &quot;http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/auth&quot;,
+  &quot;token_endpoint&quot;: &quot;http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/token&quot;,
+  &quot;introspection_endpoint&quot;: &quot;http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/token/introspect&quot;,
+  &quot;userinfo_endpoint&quot;: &quot;http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/userinfo&quot;,
+  &quot;end_session_endpoint&quot;: &quot;http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/logout&quot;,
+  &quot;jwks_uri&quot;: &quot;http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/certs&quot;,
+  &quot;grant_types_supported&quot;: [
+    &quot;authorization_code&quot;,
+    &quot;client_credentials&quot;,
+    &quot;implicit&quot;,
+    &quot;password&quot;,
+    &quot;refresh_token&quot;,
+    &quot;urn:ietf:params:oauth:grant-type:device_code&quot;,
+    &quot;urn:ietf:params:oauth:grant-type:token-exchange&quot;,
+    &quot;urn:ietf:params:oauth:grant-type:uma-ticket&quot;,
+    &quot;urn:openid:params:grant-type:ciba&quot;
+  ],
+  &quot;code_challenge_methods_supported&quot;: [
+    &quot;plain&quot;,
+    &quot;S256&quot;
+  ],
+  &quot;claims_supported&quot;: [
+    &quot;aud&quot;,
+    &quot;sub&quot;,
+    &quot;iss&quot;,
+    &quot;auth_time&quot;,
+    &quot;name&quot;,
+    &quot;given_name&quot;,
+    &quot;family_name&quot;,
+    &quot;preferred_username&quot;,
+    &quot;email&quot;,
+    &quot;acr&quot;
+  ],
+  &quot;scopes_supported&quot;: [
+    &quot;openid&quot;,
+    &quot;ecommerce-audience&quot;,
+    &quot;offline_access&quot;
+  ]
+}</code></pre>
+            </div>
+
+            <p class="section-intro mt-3">
+                The full document is much larger because Keycloak advertises a broad set of
+                OAuth2/OIDC capabilities. The excerpt above focuses on the fields most useful
+                to this training application.
+            </p>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- GRANTS                                                     -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">08 · Supported OAuth2 / OIDC Grant Types</span>
+
+            <h2 class="mt-2 fw-bold">
+                Discovery tells clients which token-acquisition patterns the realm understands.
+            </h2>
+
+            <div class="grant-grid mt-4">
+
+                <article class="recommended">
+                    <span>authorization_code</span>
+                    <strong>Interactive user login</strong>
+                    <p>
+                        Used with browser-based authentication. In modern public clients,
+                        pair it with PKCE.
+                    </p>
+                </article>
+
+                <article class="recommended">
+                    <span>client_credentials</span>
+                    <strong>Machine-to-machine access</strong>
+                    <p>
+                        Used by trusted backend services and your Postman ADMIN service-client flow.
+                    </p>
+                </article>
+
+                <article>
+                    <span>refresh_token</span>
+                    <strong>Obtain replacement tokens</strong>
+                    <p>
+                        Lets eligible clients obtain a new access token without repeating the full login flow.
+                    </p>
+                </article>
+
+                <article>
+                    <span>device_code</span>
+                    <strong>Device Authorization Grant</strong>
+                    <p>
+                        Useful for devices with limited input capability.
+                    </p>
+                </article>
+
+                <article>
+                    <span>token-exchange</span>
+                    <strong>Exchange one security token for another</strong>
+                    <p>
+                        Useful for advanced delegation and service-to-service identity patterns.
+                    </p>
+                </article>
+
+                <article>
+                    <span>password</span>
+                    <strong>Direct Access Grant</strong>
+                    <p>
+                        Your development realm advertises the password grant and your Postman collection
+                        uses it for quick user-token testing. It should not be the preferred design for new
+                        interactive applications.
+                    </p>
+                </article>
+
+                <article>
+                    <span>implicit</span>
+                    <strong>Legacy browser-oriented flow</strong>
+                    <p>
+                        The realm advertises it, but Authorization Code + PKCE is the stronger modern pattern.
+                    </p>
+                </article>
+
+                <article>
+                    <span>uma-ticket / CIBA</span>
+                    <strong>Advanced authorization/authentication patterns</strong>
+                    <p>
+                        Keycloak also advertises UMA and backchannel authentication capabilities.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PKCE                                                       -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">09 · PKCE Capability</span>
+
+            <h2 class="mt-2 fw-bold">
+                The realm advertises both <code>plain</code> and <code>S256</code> code challenges.
+            </h2>
+
+            <div class="capability-card mt-4">
+                <div>
+                    <span>code_challenge_methods_supported</span>
+                    <strong>plain, S256</strong>
+                </div>
+                <p>
+                    For production public clients, <code>S256</code> is the meaningful option:
+                    the client sends a SHA-256-derived code challenge during authorization and
+                    later proves possession of the original verifier at the token endpoint.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ALGORITHMS                                                 -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">10 · Cryptographic Capabilities</span>
+
+            <h2 class="mt-2 fw-bold">
+                The metadata advertises many signing and encryption algorithms.
+            </h2>
+
+            <p class="section-intro">
+                Your discovery document lists RSA, RSA-PSS, EC, EdDSA, and HMAC-family signing
+                options, plus multiple JWE key-management and content-encryption algorithms.
+                This does not mean the Resource Server blindly accepts every advertised algorithm.
+                The actual token algorithm and Spring Security decoder configuration determine
+                what is accepted at runtime.
+            </p>
+
+            <div class="algo-grid mt-4">
+                <article>
+                    <span>RSA</span>
+                    <strong>RS256 / RS384 / RS512</strong>
+                    <p>Common asymmetric signing algorithms for JWTs.</p>
+                </article>
+                <article>
+                    <span>RSA-PSS</span>
+                    <strong>PS256 / PS384 / PS512</strong>
+                    <p>RSA signatures using PSS padding.</p>
+                </article>
+                <article>
+                    <span>Elliptic Curve</span>
+                    <strong>ES256 / ES384 / ES512</strong>
+                    <p>ECDSA-based JWT signing options.</p>
+                </article>
+                <article>
+                    <span>Modern Curve</span>
+                    <strong>EdDSA</strong>
+                    <p>Edwards-curve digital signatures when configured and supported.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CLAIMS + SCOPES                                            -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">11 · Claims and Scopes</span>
+
+            <h2 class="mt-2 fw-bold">
+                Discovery also tells clients which standard identity vocabulary the realm exposes.
+            </h2>
+
+            <div class="claims-scopes-grid mt-4">
+
+                <article>
+                    <span>claims_supported</span>
+                    <strong>aud, sub, iss, auth_time, name, given_name, family_name, preferred_username, email, acr</strong>
+                    <p>
+                        These are standard claim names the realm advertises as supported.
+                        Your actual access tokens may contain additional Keycloak-specific structures
+                        such as <code>realm_access</code> and <code>resource_access</code>.
+                    </p>
+                </article>
+
+                <article>
+                    <span>scopes_supported</span>
+                    <strong>openid, ecommerce-audience, offline_access</strong>
+                    <p>
+                        The custom <code>ecommerce-audience</code> scope is especially relevant because
+                        your realm configuration uses it to add the Resource Server client as an audience.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ADVANCED                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">12 · Advanced Capabilities Advertised by Keycloak</span>
+
+            <h2 class="mt-2 fw-bold">
+                The discovery document is much broader than a simple login configuration.
+            </h2>
+
+            <div class="advanced-grid mt-4">
+
+                <article>
+                    <strong>Token Introspection</strong>
+                    <p>Endpoint for asking the Authorization Server about token state.</p>
+                </article>
+                <article>
+                    <strong>Token Revocation</strong>
+                    <p>Endpoint for revoking eligible tokens or grants.</p>
+                </article>
+                <article>
+                    <strong>Frontchannel / Backchannel Logout</strong>
+                    <p>Metadata advertises both logout coordination models.</p>
+                </article>
+                <article>
+                    <strong>Device Authorization</strong>
+                    <p>Supports the OAuth2 Device Authorization Grant endpoint.</p>
+                </article>
+                <article>
+                    <strong>CIBA</strong>
+                    <p>Advertises client-initiated backchannel authentication.</p>
+                </article>
+                <article>
+                    <strong>PAR</strong>
+                    <p>Publishes a Pushed Authorization Request endpoint.</p>
+                </article>
+                <article>
+                    <strong>mTLS Aliases</strong>
+                    <p>Publishes endpoint aliases and advertises certificate-bound access-token support.</p>
+                </article>
+                <article>
+                    <strong>Dynamic Client Registration</strong>
+                    <p>Publishes an OpenID Connect client-registration endpoint.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CURL TEST                                                  -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">13 · Test It from the Command Line</span>
+
+            <h2 class="mt-2 fw-bold">
+                Verify discovery and JWKS without opening the Keycloak Admin Console.
+            </h2>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">OIDC Discovery</div>
+                <pre th:inline="none"><code>curl -s \
+  http://localhost:8080/realms/keycloak-ecommerce/.well-known/openid-configuration \
+  | python3 -m json.tool</code></pre>
+            </div>
+
+            <div class="code-panel mt-4">
+                <div class="code-panel-title">JWKS</div>
+                <pre th:inline="none"><code>curl -s \
+  http://localhost:8080/realms/keycloak-ecommerce/protocol/openid-connect/certs \
+  | python3 -m json.tool</code></pre>
+            </div>
+
+            <div class="important-note mt-4">
+                In the JWKS output, look for the <code>kid</code> values. Then decode an access token's
+                header and compare its <code>kid</code> to the published key set.
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 401 SCENARIOS                                              -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5">
+
+            <span class="section-kicker">14 · What Can Cause JWT Validation to Fail?</span>
+
+            <h2 class="mt-2 fw-bold">
+                A token can be rejected before authorization rules are even evaluated.
+            </h2>
+
+            <div class="failure-grid mt-4">
+                <article>
+                    <span>Wrong Issuer</span>
+                    <strong><code>iss</code> does not match the trusted realm</strong>
+                </article>
+                <article>
+                    <span>Expired Token</span>
+                    <strong>The access token is no longer time-valid</strong>
+                </article>
+                <article>
+                    <span>Bad Signature</span>
+                    <strong>The JWT cannot be verified with the trusted public key</strong>
+                </article>
+                <article>
+                    <span>Unknown Key</span>
+                    <strong>The token's <code>kid</code> cannot be resolved to a trusted JWK</strong>
+                </article>
+                <article>
+                    <span>Malformed Token</span>
+                    <strong>The Bearer value is not a valid JWT representation</strong>
+                </article>
+                <article>
+                    <span>Unavailable Trust Metadata</span>
+                    <strong>Discovery/JWKS access problems can prevent key resolution when required</strong>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAKEAWAY                                                   -->
+        <!-- ========================================================= -->
+
+        <section class="episode-section mt-5 mb-5">
+
+            <div class="takeaway-card">
+                <span class="section-kicker">Episode 06 Takeaway</span>
+
+                <h2 class="mt-2 fw-bold">
+                    The discovery document tells Spring Security where trust information lives; JWKS lets Spring verify that a JWT was signed by the trusted Keycloak realm.
+                </h2>
+
+                <p class="mb-0">
+                    The Resource Server does not need Keycloak's private signing key.
+                    It needs the trusted issuer identity and the realm's public verification keys.
+                    Once the JWT is validated, Spring can convert Keycloak role claims into
+                    authorities and continue into authorization policy — the subject of the
+                    surrounding episodes in this series.
+                </p>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

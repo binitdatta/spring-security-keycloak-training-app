@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Episode 12 - Flask Application Factory | Spring Security Lab</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/keycloak-flask-series-12-application-factory.css}">
+</head>
+<body class="factory-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section class="factory-hero">
+<div class="container py-5"><div class="row align-items-center g-4">
+<div class="col-lg-8">
+<span class="episode-badge">EPISODE 12 · FLASK APPLICATION FACTORY</span>
+<h1 class="display-5 fw-bold mt-3">Understanding <code>src/vendorgate/__init__.py</code></h1>
+<p class="lead mt-3 mb-0">This module is VendorGate's composition root. It creates the Flask application, loads configuration, initializes shared extensions, registers Keycloak OIDC, mounts the UI and API blueprints, configures CORS, installs error handlers, and applies browser security headers.</p>
+</div>
+<div class="col-lg-4"><div class="hero-card"><div class="hero-card-title">Application Bootstrap</div><div class="hero-flow mt-3"><div>Flask(__name__)</div><span>↓</span><div>Configuration</div><span>↓</span><div>Extensions + OIDC</div><span>↓</span><div>Blueprints + CORS</div><span>↓</span><div>Error Handling + Security Headers</div></div></div></div>
+</div></div>
+</section>
+
+<div class="container py-5">
+<section class="episode-section">
+<span class="section-kicker">01 · WHY AN APPLICATION FACTORY?</span>
+<h2 class="mt-2 fw-bold">Create the application deliberately instead of declaring a global <code>app</code></h2>
+<p class="section-intro mt-3">VendorGate uses the Flask application-factory pattern rather than creating a module-level <code>app = Flask(...)</code>. This makes configuration injectable, lets extensions remain unbound until startup, improves testability, and reduces circular-import pressure between extensions, models, blueprints, and routes.</p>
+<div class="purpose-grid mt-4">
+<article><span class="card-number">01</span><h3>Configuration Injection</h3><p>Tests or alternate runtimes can pass a configuration object directly to <code>create_app(config_object=...)</code>.</p></article>
+<article><span class="card-number">02</span><h3>Extension Decoupling</h3><p>SQLAlchemy and Authlib are attached only after a Flask application and its configuration exist.</p></article>
+<article><span class="card-number">03</span><h3>Blueprint Composition</h3><p>Browser UI, authentication, and REST API modules are mounted from one central startup location.</p></article>
+<article><span class="card-number">04</span><h3>Testability</h3><p>Multiple Flask app instances can be created with different configuration in the same Python process.</p></article>
+</div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">02 · THE FACTORY METHOD</span>
+<h2 class="mt-2 fw-bold"><code>create_app()</code> defines the startup sequence</h2>
+<div class="code-card mt-4"><div class="code-title">create_app</div><pre><code>def create_app(config_object=None) -> Flask:
+    app = Flask(__name__)
+    app.config.from_object(config_object or get_config())
+
+    _init_extensions(app)
+    _register_oidc_client(app)
+    _register_blueprints(app)
+    _register_cors(app)
+    _register_error_handlers(app)
+    _register_security_headers(app)
+
+    return app</code></pre></div>
+<div class="startup-flow mt-4"><div>1 · Create Flask App</div><span>→</span><div>2 · Load Config</div><span>→</span><div>3 · Init Extensions</div><span>→</span><div>4 · Register OIDC</div><span>→</span><div>5 · Register Blueprints</div><span>→</span><div>6 · CORS / Errors / Headers</div></div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">03 · FLASK(__name__)</span>
+<h2 class="mt-2 fw-bold">The package becomes the application resource root</h2>
+<div class="code-card mt-4"><div class="code-title">Application creation</div><pre><code>app = Flask(__name__)</code></pre></div>
+<p class="section-intro mt-3">Because this code lives inside the <code>vendorgate</code> package, Flask uses the package location to resolve application resources such as <code>templates/</code> and <code>static/</code>.</p>
+<div class="startup-flow mt-4"><div>vendorgate package</div><span>→</span><div>templates/</div><span>+</span><div>static/</div><span>→</span><div>Rendered UI</div></div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">04 · CONFIGURATION SELECTION</span>
+<h2 class="mt-2 fw-bold">Explicit test configuration can override environment-based configuration</h2>
+<div class="code-card mt-4"><div class="code-title">Configuration loading</div><pre><code>app.config.from_object(
+    config_object or get_config()
+)</code></pre></div>
+<div class="two-grid mt-4">
+<article><span>EXPLICIT</span><h3><code>create_app(TestingConfig)</code></h3><p>Useful for tests or controlled alternate runtime configuration.</p></article>
+<article><span>DEFAULT</span><h3><code>create_app()</code></h3><p>Calls <code>get_config()</code> and uses the environment-selected configuration class.</p></article>
+</div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">05 · SHARED EXTENSIONS</span>
+<h2 class="mt-2 fw-bold">Bind SQLAlchemy and Authlib to the created app</h2>
+<div class="code-card mt-4"><div class="code-title">_init_extensions</div><pre><code>def _init_extensions(app: Flask) -> None:
+    db.init_app(app)
+    oauth.init_app(app)</code></pre></div>
+<div class="two-grid mt-4">
+<article><span>DATABASE</span><h3><code>db.init_app(app)</code></h3><p>Binds Flask-SQLAlchemy to this application's database URI, engine settings, and runtime context.</p></article>
+<article><span>OIDC</span><h3><code>oauth.init_app(app)</code></h3><p>Binds Authlib's OAuth registry so Keycloak can be registered as an OpenID Connect client.</p></article>
+</div>
+<div class="detail-card mt-4"><h3>Why this helps circular imports</h3><p class="mb-0">Models and route modules can import shared extension objects from <code>extensions.py</code> without importing a globally constructed Flask application. The factory binds those objects later.</p></div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">06 · KEYCLOAK OIDC REGISTRATION</span>
+<h2 class="mt-2 fw-bold">Turn external configuration into an Authlib OIDC client</h2>
+<div class="code-card mt-4"><div class="code-title">_register_oidc_client</div><pre><code>def _register_oidc_client(app: Flask) -> None:
+    oauth.register(
+        name="keycloak",
+        client_id=app.config["OIDC_CLIENT_ID"],
+        client_secret=app.config["OIDC_CLIENT_SECRET"],
+        server_metadata_url=app.config["OIDC_SERVER_METADATA_URL"],
+        client_kwargs={
+            "scope": app.config["OIDC_SCOPES"],
+            "code_challenge_method": "S256",
+        },
+    )</code></pre></div>
+<div class="five-grid mt-4">
+<article><span>CLIENT</span><strong>OIDC_CLIENT_ID</strong><p>Identifies VendorGate to Keycloak.</p></article>
+<article><span>SECRET</span><strong>OIDC_CLIENT_SECRET</strong><p>Supports confidential-client authentication.</p></article>
+<article><span>DISCOVERY</span><strong>OIDC_SERVER_METADATA_URL</strong><p>Provides Keycloak's OIDC metadata.</p></article>
+<article><span>SCOPES</span><strong>OIDC_SCOPES</strong><p>Controls identity scopes requested at login.</p></article>
+<article><span>PKCE</span><strong>S256</strong><p>Enables SHA-256 PKCE challenge generation.</p></article>
+</div>
+<div class="startup-flow mt-4"><div>config.py</div><span>→</span><div>oauth.register("keycloak")</div><span>→</span><div>auth/routes.py</div><span>→</span><div>authorize_redirect()</div></div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">07 · BLUEPRINT REGISTRATION</span>
+<h2 class="mt-2 fw-bold">Compose the UI, authentication layer, and REST API</h2>
+<div class="code-card mt-4"><div class="code-title">_register_blueprints</div><pre><code>def _register_blueprints(app: Flask) -> None:
+    from vendorgate.api import api_bp
+    from vendorgate.auth import auth_bp
+    from vendorgate.main import main_bp
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(api_bp)</code></pre></div>
+<div class="three-grid mt-4">
+<article><span>MAIN</span><h3><code>main_bp</code></h3><p>Public landing page plus protected dashboard, profile, and admin UI.</p></article>
+<article><span>AUTH</span><h3><code>auth_bp</code></h3><p>OIDC login, callback, and logout under <code>/auth</code>.</p></article>
+<article><span>API</span><h3><code>api_bp</code></h3><p>JWT-secured REST endpoints under <code>/api</code>.</p></article>
+</div>
+<div class="detail-card mt-4"><h3>Why import the blueprints inside the function?</h3><p class="mb-0">Deferred imports help control initialization order and reduce circular-import risk. The Flask app and shared extensions exist before the blueprint modules are composed into the runtime.</p></div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">08 · CORS POLICY</span>
+<h2 class="mt-2 fw-bold">Cross-origin access is constrained to <code>/api/*</code></h2>
+<div class="code-card mt-4"><div class="code-title">_register_cors</div><pre><code>def _register_cors(app: Flask) -> None:
+    CORS(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": app.config["CORS_ORIGINS"]
+            }
+        },
+        supports_credentials=False,
+        allow_headers=["Authorization", "Content-Type"],
+        methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    )</code></pre></div>
+<div class="four-grid mt-4">
+<article><span>PATH</span><strong>/api/*</strong><p>CORS is scoped to the REST API namespace.</p></article>
+<article><span>ORIGINS</span><strong>CORS_ORIGINS</strong><p>Trusted browser origins come from configuration.</p></article>
+<article><span>COOKIES</span><strong>supports_credentials=False</strong><p>The cross-origin API model is not based on browser cookies.</p></article>
+<article><span>HEADER</span><strong>Authorization</strong><p>Bearer-token requests may send the Authorization header.</p></article>
+</div>
+<div class="security-note mt-3">CORS is a browser-origin control. It does not authenticate requests and does not replace JWT verification on <code>/api/*</code>.</div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">09 · ERROR HANDLERS</span>
+<h2 class="mt-2 fw-bold">Provide browser-friendly responses for 401, 403, and 404</h2>
+<div class="code-card mt-4"><div class="code-title">_register_error_handlers</div><pre><code>def _register_error_handlers(app: Flask) -> None:
+    @app.errorhandler(401)
+    def unauthorized(_e):
+        return render_template("errors/401.html"), 401
+
+    @app.errorhandler(403)
+    def forbidden(_e):
+        return render_template("errors/403.html"), 403
+
+    @app.errorhandler(404)
+    def not_found(_e):
+        return render_template("errors/404.html"), 404</code></pre></div>
+<div class="three-grid mt-4">
+<article><span class="http-code">401</span><h3>Unauthorized</h3><p>Renders <code>errors/401.html</code>.</p></article>
+<article><span class="http-code">403</span><h3>Forbidden</h3><p>Renders <code>errors/403.html</code>.</p></article>
+<article><span class="http-code">404</span><h3>Not Found</h3><p>Renders <code>errors/404.html</code>.</p></article>
+</div>
+<div class="detail-card mt-4"><h3>How this differs from API errors</h3><p class="mb-0">The JWT decorators can return JSON 401/403 responses directly. Those responses bypass these HTML renderers. These handlers are especially relevant to browser flows and errors raised through normal Flask processing such as <code>abort(403)</code>.</p></div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">10 · CONTENT SECURITY POLICY</span>
+<h2 class="mt-2 fw-bold">Restrict what the browser is allowed to load</h2>
+<div class="code-card mt-4"><div class="code-title">CSP</div><pre><code>csp = {
+    "default-src": "'self'",
+    "img-src": ["'self'", "data:"],
+    "style-src": ["'self'", "cdn.jsdelivr.net"],
+    "script-src": ["'self'", "cdn.jsdelivr.net"],
+    "font-src": ["'self'", "cdn.jsdelivr.net"],
+}</code></pre></div>
+<div class="five-grid mt-4">
+<article><span>DEFAULT</span><strong>'self'</strong><p>Default resource loading is same-origin.</p></article>
+<article><span>IMAGES</span><strong>'self' + data:</strong><p>Allows local and data-URI images.</p></article>
+<article><span>STYLES</span><strong>jsDelivr</strong><p>Allows local styles and approved CDN styles.</p></article>
+<article><span>SCRIPTS</span><strong>jsDelivr</strong><p>Allows local scripts and approved CDN scripts.</p></article>
+<article><span>FONTS</span><strong>jsDelivr</strong><p>Restricts fonts to same-origin and the approved CDN.</p></article>
+</div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">11 · TALISMAN + HTTPS</span>
+<h2 class="mt-2 fw-bold">Security headers follow the environment's cookie-security posture</h2>
+<div class="code-card mt-4"><div class="code-title">_register_security_headers</div><pre><code>Talisman(
+    app,
+    content_security_policy=csp,
+    force_https=app.config.get("SESSION_COOKIE_SECURE", True),
+    strict_transport_security=app.config.get("SESSION_COOKIE_SECURE", True),
+)</code></pre></div>
+<div class="two-grid mt-4">
+<article class="dev"><span>DEVELOPMENT</span><h3>SESSION_COOKIE_SECURE=False</h3><p>Local HTTP development does not force HTTPS or HSTS through this configuration.</p></article>
+<article class="prod"><span>PRODUCTION</span><h3>SESSION_COOKIE_SECURE=True</h3><p>Talisman is configured to force HTTPS and enable Strict-Transport-Security behavior.</p></article>
+</div>
+<div class="accuracy-note mt-3"><strong>Design observation:</strong> this code intentionally uses <code>SESSION_COOKIE_SECURE</code> as one switch for both cookie transport security and Talisman's HTTPS/HSTS behavior. Larger deployments may choose separate flags for those concerns.</div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">12 · STARTUP ENTRY POINTS</span>
+<h2 class="mt-2 fw-bold">Development and Gunicorn execution converge on the same factory</h2>
+<div class="two-grid mt-4">
+<article><span>DEVELOPMENT</span><h3><code>vendorgate:create_app</code></h3><p>The development runner points Flask at the application factory.</p></article>
+<article><span>WSGI / GUNICORN</span><h3><code>wsgi:app</code></h3><p>The WSGI entry point imports <code>create_app</code>, invokes it, and exposes the resulting application instance.</p></article>
+</div>
+<div class="startup-flow mt-4"><div>Flask Dev Server</div><span>→</span><div><code>create_app()</code></div><span>←</span><div>Gunicorn / WSGI</div></div>
+</section>
+
+<section class="episode-section mt-5">
+<span class="section-kicker">13 · COMPOSITION ROOT MENTAL MODEL</span>
+<h2 class="mt-2 fw-bold">One module connects nearly every major VendorGate subsystem</h2>
+<div class="composition-map mt-4">
+<div class="center-node"><strong>create_app()</strong><small>Composition Root</small></div>
+<div class="composition-grid">
+<div><span>CONFIG</span><strong>get_config()</strong></div>
+<div><span>DATA</span><strong>SQLAlchemy</strong></div>
+<div><span>IDENTITY</span><strong>Authlib / Keycloak</strong></div>
+<div><span>UI</span><strong>main_bp</strong></div>
+<div><span>LOGIN</span><strong>auth_bp</strong></div>
+<div><span>API</span><strong>api_bp</strong></div>
+<div><span>BROWSER POLICY</span><strong>CORS + CSP</strong></div>
+<div><span>ERROR UX</span><strong>401 / 403 / 404</strong></div>
+</div></div>
+</section>
+
+<section class="episode-section mt-5 mb-5">
+<span class="section-kicker">14 · EPISODE TAKEAWAY</span>
+<div class="takeaway-card mt-2"><h2 class="fw-bold"><code>src/vendorgate/__init__.py</code> is the application composition layer.</h2>
+<p>It does not implement vendor business logic itself. Instead, it assembles configuration, persistence, OIDC, route modules, cross-origin policy, error handling, and browser security headers into one Flask runtime.</p>
+<p class="mb-0"><strong>The application-factory pattern is what allows those concerns to remain modular while <code>create_app()</code> decides how they are combined.</strong></p></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
