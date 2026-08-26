@@ -1,0 +1,21 @@
+/* Vertical Wise IT Spend dropdown */
+.vertical-it-spend-menu {
+    min-width: 390px;
+    max-height: 78vh;
+    overflow-y: auto;
+}
+
+.vertical-it-spend-menu .dropdown-item {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+    white-space: nowrap;
+}
+
+.vertical-it-spend-menu .dropdown-item:hover {
+    background-color: #f2f7ff;
+    color: #0d6efd;
+}
+
+.vertical-it-spend-menu .dropdown-header {
+    letter-spacing: 0.04em;
+}

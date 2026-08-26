@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Large Hospital Chain IT Spend | Spring Security Lab</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
+<link rel="stylesheet" th:href="@{/css/vertical-it-spend-hospital-chain.css}">
+</head>
+<body class="spend-page d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1">
+<section><div class="container py-5"><div class="hero"><div class="row align-items-center g-5">
+<div class="col-lg-8"><div class="hero-tags"><span class="hero-tag">VERTICAL IT SPEND</span><span class="hero-tag">HOSPITAL &amp; CLINICAL CARE</span></div>
+<h1 class="mt-4">How a Large Hospital Chain Allocates $1.2B in Annual Technology Investment</h1><p class="mt-4 mb-0">The uploaded infographic models a hospital system with 65 hospitals, 420 clinics, 85,000 employees and 9.8M patients served. Core clinical systems, EHR/EMR, cybersecurity, cloud, connectivity and medical-device integration dominate the spend profile.</p></div>
+<div class="col-lg-4"><div class="metric-card"><span class="metric-label">ILLUSTRATIVE ANNUAL IT BUDGET</span><div class="metric-value mt-2">$1.2B</div><div class="metric-grid mt-4"><div><span>Hospitals</span><strong>65</strong></div><div><span>Clinics</span><strong>420</strong></div><div><span>Employees</span><strong>85,000</strong></div><div><span>Patients Served</span><strong>9.8M</strong></div></div></div></div>
+</div></div></div></section>
+<section class="container pb-5"><span class="eyebrow">YOUTUBE SESSION ROADMAP</span><h2 class="heading mt-2">A structured walkthrough of this vertical's IT economics</h2>
+<div class="roadmap mt-4">
+<article><span>1</span><h3>Understand Scale</h3><p>Business and operating footprint</p></article>
+<article><span>2</span><h3>Follow Spend</h3><p>Categories and capabilities</p></article>
+<article><span>3</span><h3>Inspect Platforms</h3><p>Cloud, apps, data and vendors</p></article>
+<article><span>4</span><h3>Examine Investments</h3><p>Transformation and modernization</p></article>
+<article><span>5</span><h3>Connect Outcomes</h3><p>Value, risk and efficiency</p></article>
+</div></section>
+
+<section class="section alt"><div class="container">
+<div class="title-row"><span class="num">01</span><div><span class="eyebrow">SOURCE VISUAL</span><h2 class="heading">Large Hospital Chain IT Spending Overview</h2></div></div>
+<p class="intro mt-4">The uploaded infographic below is the reference model for this page. The values are presented as an illustrative technology-spending model for training and architecture discussion.</p>
+<div class="image-panel mt-4"><a th:href="@{/images/it-spend/hospital-chain.png}" target="_blank" rel="noopener noreferrer"><img th:src="@{/images/it-spend/hospital-chain.png}" alt="Large Hospital Chain IT spending overview"></a></div>
+<div class="note mt-4"><strong>Training note:</strong> treat the numbers as illustrative planning values rather than audited financial disclosures of a named real-world organization.</div>
+</div></section>
+<section class="section"><div class="container">
+<div class="title-row"><span class="num">02</span><div><span class="eyebrow">BUSINESS CONTEXT</span><h2 class="heading">Why this vertical requires a distinct technology-spend model</h2></div></div>
+<p class="intro mt-4">The uploaded infographic models a hospital system with 65 hospitals, 420 clinics, 85,000 employees and 9.8M patients served. Core clinical systems, EHR/EMR, cybersecurity, cloud, connectivity and medical-device integration dominate the spend profile.</p>
+<div class="grid4 mt-4"><article class="cardx"><small>SCALE</small><h3>Hospitals</h3><p>65</p></article><article class="cardx"><small>SCALE</small><h3>Clinics</h3><p>420</p></article><article class="cardx"><small>SCALE</small><h3>Employees</h3><p>85,000</p></article><article class="cardx"><small>SCALE</small><h3>Patients Served</h3><p>9.8M</p></article></div>
+</div></section>
+<section class="section alt"><div class="container">
+<div class="title-row"><span class="num">03</span><div><span class="eyebrow">SPEND BY CATEGORY</span><h2 class="heading">Where the annual technology budget goes</h2></div></div>
+<div class="table-shell mt-4"><table class="table spend-table align-middle">
+    <thead><tr><th>Category</th><th>Spend / Share</th></tr></thead><tbody><tr><td><strong>EHR / EMR Platform</strong></td><td>$216M · 18%</td></tr><tr><td><strong>Clinical Applications</strong></td><td>$156M · 13%</td></tr><tr><td><strong>Cybersecurity &amp; Identity</strong></td><td>$120M · 10%</td></tr><tr><td><strong>Cloud / Data Center Infrastructure</strong></td><td>$108M · 9%</td></tr><tr><td><strong>Network, Wi-Fi &amp; Connectivity</strong></td><td>$84M · 7%</td></tr><tr><td><strong>Medical Device Integration / IoMT</strong></td><td>$72M · 6%</td></tr><tr><td><strong>Patient Portal &amp; Mobile Apps</strong></td><td>$60M · 5%</td></tr><tr><td><strong>Revenue Cycle / Billing Systems</strong></td><td>$60M · 5%</td></tr><tr><td><strong>Data &amp; Analytics / AI</strong></td><td>$60M · 5%</td></tr><tr><td><strong>Interoperability / API Integration</strong></td><td>$48M · 4%</td></tr><tr><td><strong>Telehealth &amp; Virtual Care</strong></td><td>$36M · 3%</td></tr><tr><td><strong>Compliance, Privacy &amp; Audit</strong></td><td>$24M · 2%</td></tr><tr><td><strong>End-User Computing / Help Desk</strong></td><td>$24M · 2%</td></tr><tr><td><strong>Disaster Recovery / Business Continuity</strong></td><td>$12M · 1%</td></tr><tr><td><strong>Training &amp; Change Management</strong></td><td>$12M · 1%</td></tr></tbody></table></div>
+</div></section>
+<section class="section alt"><div class="container">
+<div class="title-row"><span class="num">04</span><div><span class="eyebrow">CAPABILITY VIEW</span><h2 class="heading">Top business and technology capabilities consuming budget</h2></div></div>
+<div class="list-grid mt-4"><div><strong>EHR / EMR Platform</strong><span>18%</span></div><div><strong>Clinical Applications</strong><span>13%</span></div><div><strong>Cybersecurity &amp; Identity</strong><span>10%</span></div><div><strong>Cloud / Data Center</strong><span>9%</span></div><div><strong>Network &amp; Connectivity</strong><span>7%</span></div><div><strong>Medical Device Integration</strong><span>6%</span></div><div><strong>Patient Portal &amp; Mobile</strong><span>5%</span></div><div><strong>Revenue Cycle</strong><span>5%</span></div><div><strong>Data &amp; Analytics / AI</strong><span>5%</span></div><div><strong>Interoperability / API Integration</strong><span>4%</span></div></div>
+<div class="note mt-4">This is the most useful Enterprise Architecture view because it connects financial spend to the capability that the business is actually funding.</div>
+</div></section>
+<section class="section"><div class="container">
+<div class="title-row"><span class="num">05</span><div><span class="eyebrow">MAJOR INVESTMENTS</span><h2 class="heading">Strategic programs shaping the next technology estate</h2></div></div>
+<div class="grid3 mt-4"><article class="cardx"><small>INVESTMENT</small><h3>Zero Trust Security</h3></article><article class="cardx"><small>INVESTMENT</small><h3>EHR Optimization</h3></article><article class="cardx"><small>INVESTMENT</small><h3>AI-Assisted Operations</h3></article><article class="cardx"><small>INVESTMENT</small><h3>Patient Digital Experience</h3></article><article class="cardx"><small>INVESTMENT</small><h3>Interoperability First</h3></article><article class="cardx"><small>INVESTMENT</small><h3>High Availability &amp; Resilience</h3></article></div>
+</div></section>
+<section class="section"><div class="container">
+<div class="title-row"><span class="num">06</span><div><span class="eyebrow">ARCHITECTURE PRINCIPLES</span><h2 class="heading">Principles that should govern how the money is spent</h2></div></div>
+<div class="chips mt-4"><div>Clinical safety first</div><div>HIPAA-aware architecture</div><div>High availability</div><div>Interoperability by design</div><div>Identity-centered access</div><div>Device and IoMT security</div><div>Disaster recovery and downtime readiness</div></div>
+</div></section>
+<section class="section alt"><div class="container">
+<div class="title-row"><span class="num">07</span><div><span class="eyebrow">STRATEGIC OUTCOMES</span><h2 class="heading">Spend should be traceable to measurable business outcomes</h2></div></div>
+<div class="chips mt-4"><div>Improve clinician productivity</div><div>Protect patient data and systems</div><div>Increase EHR availability</div><div>Improve patient digital experience</div><div>Reduce integration friction</div><div>Strengthen ransomware resilience</div></div>
+</div></section>
+<section class="section"><div class="container">
+<div class="title-row"><span class="num">08</span><div><span class="eyebrow">EXECUTIVE QUESTIONS</span><h2 class="heading">Questions this IT-spend model should help leadership answer</h2></div></div>
+<div class="grid2 mt-4"><article class="cardx"><small>QUESTION</small><h3>What is the full run cost of the EHR estate?</h3></article><article class="cardx"><small>QUESTION</small><h3>Which clinical applications duplicate EHR capabilities?</h3></article><article class="cardx"><small>QUESTION</small><h3>Which medical devices are unmanaged or poorly integrated?</h3></article><article class="cardx"><small>QUESTION</small><h3>How much spend is tied to cybersecurity and identity?</h3></article><article class="cardx"><small>QUESTION</small><h3>Can interoperability reduce point-to-point interfaces?</h3></article><article class="cardx"><small>QUESTION</small><h3>Are DR and downtime capabilities sufficient for clinical operations?</h3></article></div>
+</div></section>
+<section class="section alt"><div class="container">
+<div class="takeaway"><span class="eyebrow">KEY TAKEAWAY</span><h2 class="heading mt-2">IT spend becomes strategically useful when it is mapped to business capabilities and outcomes</h2>
+<p class="mt-3">For Large Hospital Chain, the most valuable view is not simply a ledger of vendors, licenses and infrastructure. Enterprise Architecture should connect spend to the business capability, application and data estate, deployment model, risk profile and measurable outcome it supports.</p>
+<div class="flow mt-4"><div>Business Capability</div><b>→</b><div>Applications / Platforms</div><b>→</b><div>Data / Infrastructure</div><b>→</b><div>Vendors &amp; Cost</div><b>→</b><div>Business Outcome</div></div>
+</div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

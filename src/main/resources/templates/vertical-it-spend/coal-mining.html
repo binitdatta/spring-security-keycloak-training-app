@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Coal Mining Industry IT Spend | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/vertical-it-spend-coal-mining.css}">
+</head>
+
+<body class="spend-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="spend-hero-wrap">
+        <div class="container py-5">
+            <div class="spend-hero">
+                <div class="row align-items-center g-5">
+
+                    <div class="col-lg-8">
+
+                        <div class="hero-eyebrow-row">
+                            <span class="hero-index">IT SPEND 03</span>
+                            <span class="hero-pill">COAL MINING &amp; NATURAL RESOURCES</span>
+                        </div>
+
+                        <h1 class="hero-title mt-4">
+                            How a Large Coal Mining Enterprise
+                            Allocates Technology Spend Across Mines,
+                            Rail, Processing and Corporate Operations
+                        </h1>
+
+                        <p class="hero-copy mt-4 mb-0">
+                            A modern coal mining company is a highly distributed industrial enterprise.
+                            Technology investment extends far beyond corporate IT into autonomous equipment,
+                            mine planning, OT/IT integration, fleet telemetry, processing plants, worker safety,
+                            rail logistics, environmental monitoring, cybersecurity, cloud platforms and
+                            enterprise resource planning.
+                        </p>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="hero-metric-card">
+
+                            <span class="metric-label">
+                                ILLUSTRATIVE ANNUAL IT BUDGET
+                            </span>
+
+                            <div class="metric-value mt-3">
+                                $1.85B
+                            </div>
+
+                            <div class="metric-grid mt-4">
+
+                                <div>
+                                    <span>Active Mine Sites</span>
+                                    <strong>40+</strong>
+                                </div>
+
+                                <div>
+                                    <span>Employees &amp; Contractors</span>
+                                    <strong>55,000+</strong>
+                                </div>
+
+                                <div>
+                                    <span>Heavy Equipment Assets</span>
+                                    <strong>18,000+</strong>
+                                </div>
+
+                                <div>
+                                    <span>Annual Production</span>
+                                    <strong>250M+ Tons</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container pb-5">
+
+        <span class="section-eyebrow">
+            YOUTUBE SESSION ROADMAP
+        </span>
+
+        <h2 class="section-heading mt-2">
+            Read the mining IT-spend model from pit operations to enterprise platforms
+        </h2>
+
+        <div class="roadmap mt-4">
+
+            <article>
+                <span>1</span>
+                <h3>Understand the Mining Business</h3>
+                <p>Mines, equipment, plants, rail and workforce</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>2</span>
+                <h3>Follow the Spend</h3>
+                <p>Operations, data, safety and enterprise systems</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>3</span>
+                <h3>Inspect the Technology Mix</h3>
+                <p>Cloud, edge, OT, on-premises and SaaS</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>4</span>
+                <h3>Identify Transformation Bets</h3>
+                <p>Autonomy, AI, predictive maintenance and control towers</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>5</span>
+                <h3>Connect Spend to Outcomes</h3>
+                <p>Safety, yield, uptime, cost and compliance</p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">01</span>
+
+                <div>
+                    <span class="section-eyebrow">SOURCE VISUAL</span>
+
+                    <h2 class="section-heading">
+                        Coal Mining Enterprise IT Spending Overview
+                    </h2>
+                </div>
+            </div>
+
+            <p class="section-intro mt-4">
+                This page assumes the Coal Mining infographic is stored in
+                <code>src/main/resources/static/images/it-spend/coal-mining.png</code>.
+                The image should be treated as an illustrative enterprise-spend model,
+                not as the audited disclosure of a specific mining corporation.
+            </p>
+
+            <div class="image-panel mt-4">
+
+                <a th:href="@{/images/it-spend/coalmining.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/it-spend/coalmining.png}"
+                         class="img-fluid spend-image"
+                         alt="Coal mining enterprise IT spending overview">
+
+                </a>
+
+            </div>
+
+            <div class="note mt-4">
+                <strong>Important:</strong>
+                the figures below are intentionally illustrative.
+                They are designed to teach how an Enterprise Architect can map
+                mining technology spend to business capabilities, operational systems,
+                security, data and strategic outcomes.
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">02</span>
+
+                <div>
+                    <span class="section-eyebrow">BUSINESS SCALE</span>
+
+                    <h2 class="section-heading">
+                        Why coal mining requires a large distributed technology estate
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>MINE OPERATIONS</span>
+                    <h3>40+ Active Mine Sites</h3>
+                    <p>
+                        Each site may include pits, conveyors, processing facilities,
+                        maintenance shops, worker systems, networks and industrial control environments.
+                    </p>
+                </article>
+
+                <article>
+                    <span>MOBILE ASSETS</span>
+                    <h3>18,000+ Equipment Assets</h3>
+                    <p>
+                        Haul trucks, excavators, loaders, drills, conveyors and support vehicles
+                        produce large volumes of operational telemetry.
+                    </p>
+                </article>
+
+                <article>
+                    <span>WORKFORCE</span>
+                    <h3>55,000+ Employees &amp; Contractors</h3>
+                    <p>
+                        Identity, safety, workforce scheduling, training, communications
+                        and contractor governance become enterprise-scale capabilities.
+                    </p>
+                </article>
+
+                <article>
+                    <span>PRODUCTION SCALE</span>
+                    <h3>250M+ Tons Annually</h3>
+                    <p>
+                        Mine planning, extraction, processing, stockpiles, rail,
+                        quality and sales all depend on accurate operational data.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">03</span>
+
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY CATEGORY</span>
+
+                    <h2 class="section-heading">
+                        Mining technology spending is dominated by operations, OT/IT and data
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+
+                <table class="table spend-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>IT Spend Category</th>
+                        <th>Illustrative Spend</th>
+                        <th>Share</th>
+                        <th>Why It Matters</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Mine Operations Technology</strong></td>
+                        <td>$444M</td>
+                        <td><span class="pill blue">24%</span></td>
+                        <td>Fleet management, dispatch, drilling, haulage, production monitoring and operational control.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>OT / Industrial Control &amp; Edge</strong></td>
+                        <td>$333M</td>
+                        <td><span class="pill green">18%</span></td>
+                        <td>PLCs, SCADA, plant controls, conveyor systems, edge processing and industrial networking.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Data, Analytics &amp; AI</strong></td>
+                        <td>$259M</td>
+                        <td><span class="pill teal">14%</span></td>
+                        <td>Predictive maintenance, production optimization, geological analytics and AI-enabled decision support.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Infrastructure &amp; Cloud</strong></td>
+                        <td>$222M</td>
+                        <td><span class="pill purple">12%</span></td>
+                        <td>Cloud services, data centers, networking, compute, storage and shared platforms.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cybersecurity &amp; Risk</strong></td>
+                        <td>$167M</td>
+                        <td><span class="pill red">9%</span></td>
+                        <td>OT security, IAM, SOC operations, Zero Trust, endpoint protection and incident response.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>ERP &amp; Corporate Systems</strong></td>
+                        <td>$148M</td>
+                        <td><span class="pill amber">8%</span></td>
+                        <td>Finance, procurement, HR, maintenance, asset management and enterprise shared services.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Supply Chain &amp; Rail Logistics</strong></td>
+                        <td>$111M</td>
+                        <td><span class="pill gray">6%</span></td>
+                        <td>Stockpiles, rail scheduling, port integration, materials management and shipping.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Safety, Environmental &amp; Compliance Technology</strong></td>
+                        <td>$93M</td>
+                        <td><span class="pill gray">5%</span></td>
+                        <td>Worker safety, environmental telemetry, permits, emissions, water and compliance reporting.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Workplace &amp; Collaboration</strong></td>
+                        <td>$74M</td>
+                        <td><span class="pill gray">4%</span></td>
+                        <td>Devices, collaboration, remote-site connectivity and employee productivity.</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">04</span>
+
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY BUSINESS DOMAIN</span>
+
+                    <h2 class="section-heading">
+                        Operational domains consume the majority of the technology budget
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>30% · $555M</span>
+                    <h3>Mine Operations</h3>
+                    <p>
+                        Dispatch, drilling, haulage, pit operations, production,
+                        telemetry and equipment utilization.
+                    </p>
+                </article>
+
+                <article>
+                    <span>22% · $407M</span>
+                    <h3>Processing &amp; Maintenance</h3>
+                    <p>
+                        Processing plants, conveyors, maintenance systems,
+                        reliability engineering and asset management.
+                    </p>
+                </article>
+
+                <article>
+                    <span>16% · $296M</span>
+                    <h3>Supply Chain &amp; Rail</h3>
+                    <p>
+                        Stockpiles, rail, ports, shipping, materials,
+                        supplier integration and logistics planning.
+                    </p>
+                </article>
+
+                <article>
+                    <span>12% · $222M</span>
+                    <h3>Safety, Environment &amp; Compliance</h3>
+                    <p>
+                        Worker safety, regulatory reporting, environmental monitoring,
+                        emissions, water and land-management systems.
+                    </p>
+                </article>
+
+                <article>
+                    <span>11% · $204M</span>
+                    <h3>Corporate Functions</h3>
+                    <p>
+                        Finance, HR, procurement, legal, risk,
+                        collaboration and corporate shared services.
+                    </p>
+                </article>
+
+                <article>
+                    <span>9% · $167M</span>
+                    <h3>Sales, Trading &amp; Customer</h3>
+                    <p>
+                        Contracting, pricing, quality specifications,
+                        customer commitments and commercial analytics.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">05</span>
+
+                <div>
+                    <span class="section-eyebrow">TOP IT-FUNDED CAPABILITIES</span>
+
+                    <h2 class="section-heading">
+                        Capability spending shows where mining economics are most technology-dependent
+                    </h2>
+                </div>
+            </div>
+
+            <div class="capability-grid mt-4">
+
+                <div><strong>Fleet Management &amp; Dispatch</strong><span>15%</span></div>
+                <div><strong>Mine Planning &amp; Production Optimization</strong><span>13%</span></div>
+                <div><strong>Predictive Maintenance</strong><span>11%</span></div>
+                <div><strong>OT / SCADA Operations</strong><span>10%</span></div>
+                <div><strong>Data Platform &amp; Analytics</strong><span>9%</span></div>
+                <div><strong>Cybersecurity Operations</strong><span>8%</span></div>
+                <div><strong>Enterprise Asset Management</strong><span>7%</span></div>
+                <div><strong>Supply Chain &amp; Rail Logistics</strong><span>6%</span></div>
+                <div><strong>Environmental Monitoring</strong><span>5%</span></div>
+                <div><strong>Identity &amp; Access Management</strong><span>4%</span></div>
+
+            </div>
+
+            <div class="note mt-4">
+                For mining, capability mapping is essential because many of the most expensive
+                technology platforms are operational systems rather than traditional office applications.
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">06</span>
+
+                <div>
+                    <span class="section-eyebrow">MAJOR INVESTMENTS</span>
+
+                    <h2 class="section-heading">
+                        Transformation capital centers on autonomy, uptime, optimization and resilience
+                    </h2>
+                </div>
+            </div>
+
+            <div class="investment-grid mt-4">
+
+                <article>
+                    <span>$210M</span>
+                    <h3>Autonomous Haulage &amp; Fleet Program</h3>
+                    <p>
+                        Expand autonomous trucks, dispatch optimization,
+                        vehicle telemetry and remote operations.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$185M</span>
+                    <h3>Predictive Maintenance Platform</h3>
+                    <p>
+                        Use telemetry and AI to predict equipment failure,
+                        optimize maintenance windows and increase asset availability.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$170M</span>
+                    <h3>Digital Mine &amp; Operational Twin</h3>
+                    <p>
+                        Combine mine plans, equipment state and production data
+                        into integrated operational decision models.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$155M</span>
+                    <h3>OT Cybersecurity Modernization</h3>
+                    <p>
+                        Segment industrial networks, protect control systems,
+                        strengthen identity and improve OT monitoring.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$145M</span>
+                    <h3>Integrated Supply Chain Control Tower</h3>
+                    <p>
+                        Improve stockpile, rail, port and customer-delivery visibility.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$135M</span>
+                    <h3>Enterprise Data &amp; AI Platform</h3>
+                    <p>
+                        Create shared data products for production,
+                        maintenance, planning and environmental analytics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$120M</span>
+                    <h3>ERP &amp; Asset Management Transformation</h3>
+                    <p>
+                        Standardize finance, procurement, maintenance
+                        and asset-management processes.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$95M</span>
+                    <h3>Environmental &amp; Safety Digital Platform</h3>
+                    <p>
+                        Improve worker safety, incident visibility,
+                        emissions, water and compliance reporting.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">07</span>
+
+                <div>
+                    <span class="section-eyebrow">DEPLOYMENT MODEL</span>
+
+                    <h2 class="section-heading">
+                        Mining is inherently hybrid because critical workloads run at remote sites and on industrial edges
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>30% · $555M</span>
+                    <h3>Cloud</h3>
+                    <p>
+                        Enterprise analytics, AI, data platforms,
+                        corporate applications and cross-site integration.
+                    </p>
+                </article>
+
+                <article>
+                    <span>30% · $555M</span>
+                    <h3>On-Premises / Site Data Centers</h3>
+                    <p>
+                        Mine-site systems, processing plants, retained ERP,
+                        engineering and latency-sensitive workloads.
+                    </p>
+                </article>
+
+                <article>
+                    <span>25% · $463M</span>
+                    <h3>Edge / OT / IoT</h3>
+                    <p>
+                        Equipment telemetry, PLCs, SCADA,
+                        autonomous systems, sensors and local processing.
+                    </p>
+                </article>
+
+                <article>
+                    <span>15% · $278M</span>
+                    <h3>SaaS</h3>
+                    <p>
+                        HR, finance, procurement, collaboration,
+                        safety, planning and specialist enterprise applications.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="cloud-breakdown mt-4">
+                <div><span>IaaS</span><strong>45% · $250M</strong></div>
+                <div><span>PaaS</span><strong>35% · $194M</strong></div>
+                <div><span>SaaS within Cloud View</span><strong>20% · $111M</strong></div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">08</span>
+
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY VENDOR TYPE</span>
+
+                    <h2 class="section-heading">
+                        Mining technology relies on a mix of industrial vendors and enterprise IT providers
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+
+                <table class="table spend-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>Vendor Type</th>
+                        <th>Illustrative Spend</th>
+                        <th>Share</th>
+                        <th>Typical Value</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Industrial Technology &amp; Equipment Vendors</strong></td>
+                        <td>$555M</td>
+                        <td>30%</td>
+                        <td>Fleet systems, automation, control systems, sensors, plant and heavy-equipment technology.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Strategic Integrators &amp; Outsourcing</strong></td>
+                        <td>$463M</td>
+                        <td>25%</td>
+                        <td>Managed services, field support, transformation and global systems integration.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cloud Service Providers</strong></td>
+                        <td>$370M</td>
+                        <td>20%</td>
+                        <td>Compute, storage, analytics, AI, network and integration platforms.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Software Vendors</strong></td>
+                        <td>$278M</td>
+                        <td>15%</td>
+                        <td>ERP, EAM, planning, cybersecurity, collaboration and mining-specific applications.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Consulting &amp; Professional Services</strong></td>
+                        <td>$185M</td>
+                        <td>10%</td>
+                        <td>Architecture, OT cybersecurity, data engineering, AI and business transformation.</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">09</span>
+
+                <div>
+                    <span class="section-eyebrow">FIVE-YEAR IT SPEND TREND</span>
+
+                    <h2 class="section-heading">
+                        Mining IT investment rises as operations become more autonomous and data-driven
+                    </h2>
+                </div>
+            </div>
+
+            <div class="trend-grid mt-4">
+                <article><span>FY2021</span><strong>$1.24B</strong><small>6.0% YoY</small></article>
+                <article><span>FY2022</span><strong>$1.36B</strong><small>9.7% YoY</small></article>
+                <article><span>FY2023</span><strong>$1.51B</strong><small>11.0% YoY</small></article>
+                <article><span>FY2024</span><strong>$1.67B</strong><small>10.6% YoY</small></article>
+                <article><span>FY2025</span><strong>$1.85B</strong><small>10.8% YoY</small></article>
+            </div>
+
+            <p class="section-intro mt-4">
+                The trend reflects the move from isolated operational systems toward integrated
+                mine operations, predictive analytics, automation, remote operations and industrial cybersecurity.
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">10</span>
+
+                <div>
+                    <span class="section-eyebrow">TECHNOLOGY FOUNDATION</span>
+
+                    <h2 class="section-heading">
+                        Mining technology foundations span enterprise IT and operational technology
+                    </h2>
+                </div>
+            </div>
+
+            <div class="foundation-grid mt-4">
+                <article><span>01</span><h3>Resilient Site Infrastructure</h3></article>
+                <article><span>02</span><h3>Industrial Edge &amp; IoT</h3></article>
+                <article><span>03</span><h3>Hybrid Cloud Platform</h3></article>
+                <article><span>04</span><h3>OT / IT Integration</h3></article>
+                <article><span>05</span><h3>Data &amp; AI Foundation</h3></article>
+                <article><span>06</span><h3>Enterprise Integration &amp; APIs</h3></article>
+                <article><span>07</span><h3>Mining-Grade Cybersecurity</h3></article>
+                <article><span>08</span><h3>Automation &amp; Remote Operations</h3></article>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">11</span>
+
+                <div>
+                    <span class="section-eyebrow">ARCHITECTURE PRINCIPLES</span>
+
+                    <h2 class="section-heading">
+                        Mining architecture must balance safety, reliability and modernization
+                    </h2>
+                </div>
+            </div>
+
+            <div class="principle-grid mt-4">
+                <div>Safety First</div>
+                <div>Secure by Design</div>
+                <div>Operational Resilience</div>
+                <div>Edge Where Latency Requires It</div>
+                <div>Cloud Where Scale Adds Value</div>
+                <div>Data Driven &amp; AI Enabled</div>
+                <div>Standardized, Reusable, Governed</div>
+                <div>Sustainable &amp; Cost Efficient</div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">12</span>
+
+                <div>
+                    <span class="section-eyebrow">SAFETY, ENVIRONMENT &amp; COMPLIANCE</span>
+
+                    <h2 class="section-heading">
+                        Mining technology must support physical safety and environmental accountability
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>WORKER SAFETY</span>
+                    <h3>Safety Systems &amp; Incident Management</h3>
+                    <p>
+                        Personnel location, fatigue monitoring, training,
+                        emergency communications and incident workflows.
+                    </p>
+                </article>
+
+                <article>
+                    <span>ENVIRONMENT</span>
+                    <h3>Water, Emissions &amp; Land Monitoring</h3>
+                    <p>
+                        Sensors, environmental data, permits,
+                        reporting and remediation tracking.
+                    </p>
+                </article>
+
+                <article>
+                    <span>OT RISK</span>
+                    <h3>Industrial Cybersecurity</h3>
+                    <p>
+                        Segment operational networks and protect
+                        equipment, control systems and remote-access paths.
+                    </p>
+                </article>
+
+                <article>
+                    <span>GOVERNANCE</span>
+                    <h3>Audit &amp; Regulatory Evidence</h3>
+                    <p>
+                        Preserve traceable records for maintenance,
+                        safety, access, production and environmental obligations.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">13</span>
+
+                <div>
+                    <span class="section-eyebrow">STRATEGIC OUTCOMES</span>
+
+                    <h2 class="section-heading">
+                        Mining IT spend should translate into measurable operational outcomes
+                    </h2>
+                </div>
+            </div>
+
+            <div class="outcome-grid mt-4">
+                <div>Improve worker safety and reduce serious incidents</div>
+                <div>Increase equipment availability and utilization</div>
+                <div>Reduce unplanned maintenance and downtime</div>
+                <div>Improve production yield and mine-plan adherence</div>
+                <div>Increase rail and logistics reliability</div>
+                <div>Strengthen OT and enterprise cybersecurity</div>
+                <div>Improve environmental reporting and compliance</div>
+                <div>Reduce operating cost per ton</div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">14</span>
+
+                <div>
+                    <span class="section-eyebrow">ENTERPRISE ARCHITECTURE INTERPRETATION</span>
+
+                    <h2 class="section-heading">
+                        What an Enterprise Architect should learn from the coal-mining spending model
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>BUSINESS ARCHITECTURE</span>
+                    <h3>Production, safety and maintenance are core technology capabilities</h3>
+                    <p>
+                        Mining IT budgets cannot be understood through corporate applications alone.
+                        Operational capabilities drive a large share of technology value.
+                    </p>
+                </article>
+
+                <article>
+                    <span>APPLICATION ARCHITECTURE</span>
+                    <h3>The application BOM spans ERP, EAM, fleet, SCADA, planning and logistics</h3>
+                    <p>
+                        Specialized industrial applications coexist with
+                        enterprise SaaS and corporate platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DATA ARCHITECTURE</span>
+                    <h3>Equipment and production telemetry are strategic assets</h3>
+                    <p>
+                        Predictive maintenance and optimization require
+                        trustworthy, high-frequency operational data.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TECHNOLOGY ARCHITECTURE</span>
+                    <h3>Edge and site resilience are structural requirements</h3>
+                    <p>
+                        Remote mine locations, intermittent connectivity and safety-critical
+                        systems mean cloud-only architecture is unrealistic.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">15</span>
+
+                <div>
+                    <span class="section-eyebrow">EXECUTIVE QUESTIONS</span>
+
+                    <h2 class="section-heading">
+                        Questions this model should help mining leadership answer
+                    </h2>
+                </div>
+            </div>
+
+            <div class="question-list mt-4">
+                <div><strong>1.</strong> What is the total annual technology cost per mine site and per ton produced?</div>
+                <div><strong>2.</strong> Which fleet, dispatch, EAM and planning platforms overlap across regions?</div>
+                <div><strong>3.</strong> How much spend is tied to OT/edge systems versus enterprise IT?</div>
+                <div><strong>4.</strong> Which digital investments measurably improve equipment uptime?</div>
+                <div><strong>5.</strong> How much value is being created by autonomous haulage and remote operations?</div>
+                <div><strong>6.</strong> Where do industrial vendors create proprietary lock-in?</div>
+                <div><strong>7.</strong> Which mine sites have the highest cybersecurity and resilience exposure?</div>
+                <div><strong>8.</strong> Can production, maintenance and environmental data be governed through common enterprise standards?</div>
+                <div><strong>9.</strong> Which consulting and managed-service contracts are strategic versus replaceable?</div>
+                <div><strong>10.</strong> Are AI and predictive-maintenance programs reducing cost per ton over time?</div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="spend-section final-section">
+
+        <div class="container">
+
+            <div class="takeaway-card">
+
+                <span class="section-eyebrow">
+                    KEY TAKEAWAY
+                </span>
+
+                <h2 class="section-heading mt-2">
+                    Mining IT spend is primarily operational technology spend expressed through enterprise architecture
+                </h2>
+
+                <p class="mt-3">
+                    In a large coal mining company, the highest-value technology investments are often tied directly
+                    to <strong>production, equipment uptime, worker safety, plant operations, rail logistics,
+                    environmental compliance and industrial cybersecurity.</strong>
+                    A useful IT-spend model therefore connects every major technology dollar to
+                    the physical business capability it enables.
+                </p>
+
+                <div class="final-flow mt-4">
+                    <div>Mining Capability</div>
+                    <b>→</b>
+                    <div>Applications / OT</div>
+                    <b>→</b>
+                    <div>Data / Edge / Cloud</div>
+                    <b>→</b>
+                    <div>Vendors &amp; Cost</div>
+                    <b>→</b>
+                    <div>Operational Outcome</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

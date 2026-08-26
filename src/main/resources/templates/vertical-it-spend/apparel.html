@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Apparel Industry IT Spend | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/vertical-it-spend-apparel.css}">
+</head>
+
+<body class="spend-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <!-- ========================================================= -->
+    <!-- HERO                                                      -->
+    <!-- ========================================================= -->
+
+    <section class="spend-hero-wrap">
+        <div class="container py-5">
+            <div class="spend-hero">
+                <div class="row align-items-center g-5">
+
+                    <div class="col-lg-8">
+
+                        <div class="hero-eyebrow-row">
+                            <span class="hero-index">IT SPEND 01</span>
+                            <span class="hero-pill">APPAREL &amp; FASHION RETAIL</span>
+                        </div>
+
+                        <h1 class="hero-title mt-4">
+                            How a Large Global Apparel Retailer
+                            Allocates a Multi-Billion-Dollar IT Budget
+                        </h1>
+
+                        <p class="hero-copy mt-4 mb-0">
+                            A global apparel retailer depends on technology across digital commerce,
+                            supply chain, stores, merchandising, customer data, cybersecurity,
+                            enterprise platforms, cloud infrastructure and corporate operations.
+                            This page uses the accompanying <strong>$2.95B illustrative FY2025 IT budget</strong>
+                            to explain how that spending can be distributed across business capabilities,
+                            technology domains, deployment models and strategic transformation programs.
+                        </p>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="hero-metric-card">
+
+                            <span class="metric-label">
+                                ILLUSTRATIVE FY2025 IT BUDGET
+                            </span>
+
+                            <div class="metric-value mt-3">
+                                $2.95B
+                            </div>
+
+                            <div class="metric-grid mt-4">
+
+                                <div>
+                                    <span>Revenue</span>
+                                    <strong>$18.75B</strong>
+                                </div>
+
+                                <div>
+                                    <span>Employees</span>
+                                    <strong>155,000+</strong>
+                                </div>
+
+                                <div>
+                                    <span>Stores</span>
+                                    <strong>7,200+</strong>
+                                </div>
+
+                                <div>
+                                    <span>Active Customers</span>
+                                    <strong>120M+</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SESSION ROADMAP                                           -->
+    <!-- ========================================================= -->
+
+    <section class="container pb-5">
+
+        <span class="section-eyebrow">
+            YOUTUBE SESSION ROADMAP
+        </span>
+
+        <h2 class="section-heading mt-2">
+            Read the spending model from business demand to technology investment
+        </h2>
+
+        <div class="roadmap mt-4">
+
+            <article>
+                <span>1</span>
+                <h3>Understand the Business</h3>
+                <p>Scale, channels, stores, customers and operating model</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>2</span>
+                <h3>Follow the Money</h3>
+                <p>Category, domain and capability allocation</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>3</span>
+                <h3>Inspect the Platform Mix</h3>
+                <p>Cloud, SaaS, on-premises and edge</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>4</span>
+                <h3>Identify Transformation Bets</h3>
+                <p>Commerce, AI, stores, supply chain and security</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>5</span>
+                <h3>Connect Spend to Outcomes</h3>
+                <p>Growth, efficiency, resilience and experience</p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- IMAGE                                                     -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    01
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        SOURCE VISUAL
+                    </span>
+
+                    <h2 class="section-heading">
+                        Global Apparel Retailer IT Spending Overview
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <p class="section-intro mt-4">
+                The visual below is the reference model used throughout this page.
+                It represents an illustrative large apparel retailer with global stores,
+                digital commerce, supply-chain operations and a significant enterprise technology estate.
+            </p>
+
+            <div class="image-panel mt-4">
+
+                <a th:href="@{/images/it-spend/apparel.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/it-spend/apparel.png}"
+                         class="img-fluid spend-image"
+                         alt="Global apparel retailer IT spending overview">
+
+                </a>
+
+            </div>
+
+            <div class="note mt-4">
+                <strong>Important:</strong>
+                the figures on this training page are an illustrative enterprise IT-spend model,
+                not the financial disclosure of a specific real-world retailer.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BUSINESS CONTEXT                                          -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    02
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        BUSINESS SCALE
+                    </span>
+
+                    <h2 class="section-heading">
+                        Why an apparel retailer can justify billions in annual technology spend
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>GLOBAL REACH</span>
+                    <h3>90+ Countries</h3>
+                    <p>
+                        Multi-country operations create currency, localization, tax,
+                        payments, regulatory, supply-chain and infrastructure complexity.
+                    </p>
+                </article>
+
+                <article>
+                    <span>STORE ESTATE</span>
+                    <h3>7,200+ Physical Stores</h3>
+                    <p>
+                        Every store depends on POS, network connectivity, workforce systems,
+                        inventory, security, payments, digital signage and edge technology.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DIGITAL SCALE</span>
+                    <h3>650M+ Online Orders Annually</h3>
+                    <p>
+                        High-volume digital commerce requires scalable web/mobile platforms,
+                        OMS, search, personalization, payments, fraud detection and fulfillment integration.
+                    </p>
+                </article>
+
+                <article>
+                    <span>CUSTOMER SCALE</span>
+                    <h3>120M+ Active Customers</h3>
+                    <p>
+                        Customer identity, loyalty, privacy, analytics, marketing,
+                        recommendations and omnichannel experience become enterprise-scale capabilities.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SPEND BY CATEGORY                                         -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    03
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        IT SPEND BY CATEGORY
+                    </span>
+
+                    <h2 class="section-heading">
+                        The largest technology dollars follow revenue and customer experience
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="table-responsive mt-4">
+
+                <table class="table spend-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>IT Spend Category</th>
+                        <th>FY2025 Spend</th>
+                        <th>Share</th>
+                        <th>Why It Matters</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Digital Commerce &amp; Customer Experience</strong></td>
+                        <td>$678M</td>
+                        <td><span class="pill blue">23%</span></td>
+                        <td>Web, mobile, personalization, loyalty, OMS and customer-facing digital journeys.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Infrastructure &amp; Cloud Services</strong></td>
+                        <td>$590M</td>
+                        <td><span class="pill green">20%</span></td>
+                        <td>Cloud platforms, data centers, compute, storage, network and resilience.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Data, Analytics &amp; AI</strong></td>
+                        <td>$443M</td>
+                        <td><span class="pill teal">15%</span></td>
+                        <td>Demand forecasting, customer analytics, AI, reporting and decision support.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Supply Chain &amp; Logistics Technology</strong></td>
+                        <td>$354M</td>
+                        <td><span class="pill purple">12%</span></td>
+                        <td>Planning, sourcing, inventory visibility, warehouses and transportation.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Store Technology</strong></td>
+                        <td>$266M</td>
+                        <td><span class="pill amber">9%</span></td>
+                        <td>POS, RFID, store network, mobile associate tools, IoT and edge systems.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cybersecurity &amp; Risk</strong></td>
+                        <td>$236M</td>
+                        <td><span class="pill red">8%</span></td>
+                        <td>IAM, Zero Trust, SOC operations, privacy, endpoint and application security.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>IT Operations &amp; Support</strong></td>
+                        <td>$177M</td>
+                        <td><span class="pill gray">6%</span></td>
+                        <td>ITSM, service desk, monitoring, operations, support and platform reliability.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Workplace &amp; Collaboration</strong></td>
+                        <td>$118M</td>
+                        <td><span class="pill gray">4%</span></td>
+                        <td>Employee devices, collaboration, productivity, identity and workplace services.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Innovation &amp; Emerging Technology</strong></td>
+                        <td>$89M</td>
+                        <td><span class="pill gray">3%</span></td>
+                        <td>Experiments in AI, automation, computer vision and next-generation retail capabilities.</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DOMAIN SPENDING                                           -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    04
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        IT SPEND BY BUSINESS DOMAIN
+                    </span>
+
+                    <h2 class="section-heading">
+                        Technology investment mirrors the retailer's operating model
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>28% · $826M</span>
+                    <h3>Digital Commerce</h3>
+                    <p>
+                        Web, mobile applications, OMS, search, customer identity,
+                        personalization, promotions and digital payments.
+                    </p>
+                </article>
+
+                <article>
+                    <span>22% · $649M</span>
+                    <h3>Merchandising &amp; Planning</h3>
+                    <p>
+                        Assortment planning, pricing, product lifecycle, demand forecasting,
+                        allocation, category management and seasonal planning.
+                    </p>
+                </article>
+
+                <article>
+                    <span>18% · $531M</span>
+                    <h3>Supply Chain &amp; Logistics</h3>
+                    <p>
+                        Supplier integration, inventory, WMS, TMS, global logistics,
+                        distribution and order fulfillment.
+                    </p>
+                </article>
+
+                <article>
+                    <span>14% · $413M</span>
+                    <h3>Store Operations &amp; Experience</h3>
+                    <p>
+                        POS, store network, workforce tools, RFID, clienteling,
+                        inventory look-up and digital in-store experiences.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $295M</span>
+                    <h3>Corporate Functions</h3>
+                    <p>
+                        Finance, HR, legal, procurement, enterprise productivity,
+                        risk, collaboration and shared-service platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>8% · $236M</span>
+                    <h3>Customer Loyalty &amp; Marketing</h3>
+                    <p>
+                        Loyalty, campaign platforms, CDP, customer analytics,
+                        segmentation, recommendations and engagement.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CAPABILITIES                                               -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    05
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        TOP IT-FUNDED CAPABILITIES
+                    </span>
+
+                    <h2 class="section-heading">
+                        Follow capability spend to understand what the business is trying to become
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="capability-grid mt-4">
+
+                <div><strong>E-Commerce Platforms</strong><span>15%</span></div>
+                <div><strong>Customer Data &amp; Analytics</strong><span>13%</span></div>
+                <div><strong>Supply Chain Visibility</strong><span>11%</span></div>
+                <div><strong>Store Systems &amp; POS</strong><span>9%</span></div>
+                <div><strong>Cybersecurity Operations</strong><span>8%</span></div>
+                <div><strong>Digital Marketing Platforms</strong><span>7%</span></div>
+                <div><strong>Application Development</strong><span>6%</span></div>
+                <div><strong>Cloud Operations</strong><span>6%</span></div>
+                <div><strong>Identity &amp; Access Management</strong><span>4%</span></div>
+                <div><strong>Collaboration &amp; Productivity</strong><span>3%</span></div>
+
+            </div>
+
+            <div class="note mt-4">
+                Capability spending is particularly useful for Enterprise Architects because it
+                connects the financial view to the business architecture view. It helps explain
+                <strong>why</strong> technology dollars exist instead of looking only at vendors,
+                infrastructure accounts or software licenses.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MAJOR INVESTMENTS                                         -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    06
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        MAJOR INVESTMENTS
+                    </span>
+
+                    <h2 class="section-heading">
+                        Seven programs account for a major share of transformation capital
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="investment-grid mt-4">
+
+                <article>
+                    <span>$320M</span>
+                    <h3>Composable Commerce Platform</h3>
+                    <p>
+                        Modernize customer-facing commerce around reusable services,
+                        APIs, channels and independent digital capabilities.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$280M</span>
+                    <h3>AI/ML Demand Forecasting &amp; Replenishment</h3>
+                    <p>
+                        Improve demand accuracy, inventory placement, markdown reduction
+                        and stock availability.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$250M</span>
+                    <h3>Global Supply Chain Control Tower</h3>
+                    <p>
+                        Create visibility across suppliers, inventory, transport,
+                        fulfillment and disruption management.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$210M</span>
+                    <h3>Store Technology Refresh</h3>
+                    <p>
+                        Upgrade POS, RFID, IoT, store networking and associate-facing devices.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$190M</span>
+                    <h3>Customer Data Platform</h3>
+                    <p>
+                        Unify customer profiles, consent, segmentation, personalization
+                        and omnichannel analytics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$180M</span>
+                    <h3>Cloud Migration &amp; Optimization</h3>
+                    <p>
+                        Modernize hosting, improve elasticity, automate operations
+                        and optimize cost.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$160M</span>
+                    <h3>Cybersecurity &amp; Zero Trust Program</h3>
+                    <p>
+                        Strengthen IAM, workload security, segmentation, monitoring,
+                        privacy and privileged access.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DEPLOYMENT MODEL                                          -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    07
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        DEPLOYMENT MODEL
+                    </span>
+
+                    <h2 class="section-heading">
+                        A large retailer remains hybrid even while cloud becomes the largest platform
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>40% · $1.18B</span>
+                    <h3>Cloud</h3>
+                    <p>
+                        Public, private and hybrid cloud supporting digital commerce,
+                        analytics, integration and elastic services.
+                    </p>
+                </article>
+
+                <article>
+                    <span>25% · $738M</span>
+                    <h3>On-Premises / Data Centers</h3>
+                    <p>
+                        Legacy platforms, enterprise systems, specialized workloads,
+                        retained infrastructure and migration-in-progress.
+                    </p>
+                </article>
+
+                <article>
+                    <span>20% · $590M</span>
+                    <h3>SaaS</h3>
+                    <p>
+                        HR, finance, sourcing, collaboration, marketing,
+                        commerce capabilities and other managed business applications.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $295M</span>
+                    <h3>Edge / IoT</h3>
+                    <p>
+                        Store technology, RFID, sensors, local processing,
+                        devices and distributed retail operations.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="cloud-breakdown mt-4">
+
+                <div>
+                    <span>IaaS</span>
+                    <strong>50% · $590M</strong>
+                </div>
+
+                <div>
+                    <span>PaaS</span>
+                    <strong>30% · $354M</strong>
+                </div>
+
+                <div>
+                    <span>SaaS within Cloud View</span>
+                    <strong>20% · $236M</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VENDOR SPEND                                              -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    08
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        IT SPEND BY VENDOR TYPE
+                    </span>
+
+                    <h2 class="section-heading">
+                        A large retailer distributes risk and capability across multiple supplier classes
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="table-responsive mt-4">
+
+                <table class="table spend-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>Vendor Type</th>
+                        <th>Spend</th>
+                        <th>Share</th>
+                        <th>Typical Value</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Strategic Partners &amp; Outsourcing</strong></td>
+                        <td>$1.033B</td>
+                        <td>35%</td>
+                        <td>Managed services, systems integration, global operations and transformation delivery.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cloud Service Providers</strong></td>
+                        <td>$738M</td>
+                        <td>25%</td>
+                        <td>Compute, storage, managed services, network, data and AI platforms.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Software Vendors</strong></td>
+                        <td>$590M</td>
+                        <td>20%</td>
+                        <td>Enterprise SaaS, databases, productivity, security and business applications.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Hardware &amp; Infrastructure</strong></td>
+                        <td>$354M</td>
+                        <td>12%</td>
+                        <td>Store hardware, endpoints, network, POS, data-center and edge equipment.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Consulting &amp; Professional Services</strong></td>
+                        <td>$236M</td>
+                        <td>8%</td>
+                        <td>Architecture, implementation, modernization, strategy and specialist expertise.</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TREND                                                     -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    09
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        FIVE-YEAR IT SPEND TREND
+                    </span>
+
+                    <h2 class="section-heading">
+                        Technology spending grows as digital commerce becomes core business infrastructure
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="trend-grid mt-4">
+
+                <article>
+                    <span>FY2021</span>
+                    <strong>$1.96B</strong>
+                    <small>8.7% YoY</small>
+                </article>
+
+                <article>
+                    <span>FY2022</span>
+                    <strong>$2.18B</strong>
+                    <small>11.2% YoY</small>
+                </article>
+
+                <article>
+                    <span>FY2023</span>
+                    <strong>$2.45B</strong>
+                    <small>12.4% YoY</small>
+                </article>
+
+                <article>
+                    <span>FY2024</span>
+                    <strong>$2.67B</strong>
+                    <small>9.0% YoY</small>
+                </article>
+
+                <article>
+                    <span>FY2025</span>
+                    <strong>$2.95B</strong>
+                    <small>10.5% YoY</small>
+                </article>
+
+            </div>
+
+            <p class="section-intro mt-4">
+                The trend tells an important architecture story: technology is not simply a back-office cost.
+                It is increasingly embedded in revenue generation, inventory decisions, stores,
+                customer engagement, logistics, security and global operations.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ARCHITECTURE FOUNDATION                                   -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    10
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        TECHNOLOGY FOUNDATION
+                    </span>
+
+                    <h2 class="section-heading">
+                        The budget ultimately funds six foundational technology capabilities
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="foundation-grid mt-4">
+
+                <article>
+                    <span>01</span>
+                    <h3>Secure &amp; Resilient Infrastructure</h3>
+                </article>
+
+                <article>
+                    <span>02</span>
+                    <h3>Scalable Cloud Platforms</h3>
+                </article>
+
+                <article>
+                    <span>03</span>
+                    <h3>Data &amp; AI Foundation</h3>
+                </article>
+
+                <article>
+                    <span>04</span>
+                    <h3>API &amp; Integration Ecosystem</h3>
+                </article>
+
+                <article>
+                    <span>05</span>
+                    <h3>Digital Workplace &amp; Mobility</h3>
+                </article>
+
+                <article>
+                    <span>06</span>
+                    <h3>Automation &amp; DevOps</h3>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ARCHITECTURE PRINCIPLES                                   -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    11
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        ARCHITECTURE PRINCIPLES
+                    </span>
+
+                    <h2 class="section-heading">
+                        Spending discipline requires architecture discipline
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="principle-grid mt-4">
+
+                <div>Customer First, Always</div>
+                <div>Secure by Design</div>
+                <div>Cloud First, Where It Makes Sense</div>
+                <div>Data Driven &amp; AI Powered</div>
+                <div>Composable &amp; Modular</div>
+                <div>Scalable, Resilient &amp; Performant</div>
+                <div>Standardized, Reusable, Governed</div>
+                <div>Sustainable &amp; Cost Efficient</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STRATEGIC OUTCOMES                                        -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    12
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        STRATEGIC OUTCOMES
+                    </span>
+
+                    <h2 class="section-heading">
+                        IT spending should be justified through measurable business outcomes
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="outcome-grid mt-4">
+
+                <div>Deliver seamless omnichannel customer experiences</div>
+                <div>Improve inventory accuracy and reduce stockouts</div>
+                <div>Increase supply-chain agility and resilience</div>
+                <div>Drive data-driven decisions across the enterprise</div>
+                <div>Enhance store productivity and associate experience</div>
+                <div>Strengthen security, privacy and regulatory compliance</div>
+                <div>Accelerate innovation and time-to-market</div>
+                <div>Optimize cost and improve IT efficiency</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- EA INTERPRETATION                                         -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    13
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        ENTERPRISE ARCHITECTURE INTERPRETATION
+                    </span>
+
+                    <h2 class="section-heading">
+                        What an Enterprise Architect should learn from the spending model
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>BUSINESS ARCHITECTURE</span>
+                    <h3>Revenue-driving capabilities receive the largest investments</h3>
+                    <p>
+                        Commerce, merchandising, supply chain and stores dominate because
+                        these capabilities directly create or protect business value.
+                    </p>
+                </article>
+
+                <article>
+                    <span>APPLICATION ARCHITECTURE</span>
+                    <h3>Application rationalization matters</h3>
+                    <p>
+                        A multi-billion-dollar estate can easily accumulate redundant SaaS,
+                        overlapping platforms and duplicated business capabilities.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DATA ARCHITECTURE</span>
+                    <h3>Customer and inventory data are strategic assets</h3>
+                    <p>
+                        Analytics and AI investment only creates value when source data,
+                        ownership, quality and lineage are strong.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TECHNOLOGY ARCHITECTURE</span>
+                    <h3>Hybrid architecture remains economically significant</h3>
+                    <p>
+                        Cloud growth does not instantly eliminate stores, edge platforms,
+                        on-premises systems or SaaS dependencies.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KEY QUESTIONS                                             -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+
+                <span class="section-number">
+                    14
+                </span>
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        EXECUTIVE QUESTIONS
+                    </span>
+
+                    <h2 class="section-heading">
+                        Questions this kind of IT-spend model should help leadership answer
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="question-list mt-4">
+
+                <div><strong>1.</strong> What is the total annual cost of technology supporting each major business capability?</div>
+                <div><strong>2.</strong> Which applications and SaaS products are paid for but underused?</div>
+                <div><strong>3.</strong> Where are multiple platforms funding the same business capability?</div>
+                <div><strong>4.</strong> Which capabilities consume the most cloud, software, consulting and outsourcing spend?</div>
+                <div><strong>5.</strong> Which investments directly increase revenue or customer conversion?</div>
+                <div><strong>6.</strong> Which spend exists primarily to reduce risk, maintain compliance or preserve resilience?</div>
+                <div><strong>7.</strong> Which legacy platforms create unusually high operational cost?</div>
+                <div><strong>8.</strong> What can be rationalized without weakening a strategically important capability?</div>
+                <div><strong>9.</strong> Which vendor relationships create concentration or lock-in risk?</div>
+                <div><strong>10.</strong> Are transformation programs actually changing the long-term cost structure?</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAKEAWAY                                                  -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section final-section">
+
+        <div class="container">
+
+            <div class="takeaway-card">
+
+                <span class="section-eyebrow">
+                    KEY TAKEAWAY
+                </span>
+
+                <h2 class="section-heading mt-2">
+                    IT spend becomes strategically useful when it is mapped to business capabilities
+                </h2>
+
+                <p class="mt-3">
+                    A $2.95B technology budget should not be understood only as a list of cloud invoices,
+                    software contracts, employees and consulting fees. The more valuable model connects
+                    every major dollar to the <strong>business capability it enables, the applications and
+                    data it supports, the risks it mitigates, and the strategic outcomes it is expected to create.</strong>
+                </p>
+
+                <div class="final-flow mt-4">
+
+                    <div>Business Capability</div>
+                    <b>→</b>
+                    <div>Applications / SaaS</div>
+                    <b>→</b>
+                    <div>Data &amp; Platforms</div>
+                    <b>→</b>
+                    <div>Vendors &amp; Cost</div>
+                    <b>→</b>
+                    <div>Business Outcome</div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Automotive Industry IT Spend | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/vertical-it-spend-automotive.css}">
+</head>
+
+<body class="spend-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <section class="spend-hero-wrap">
+        <div class="container py-5">
+            <div class="spend-hero">
+                <div class="row align-items-center g-5">
+
+                    <div class="col-lg-8">
+                        <div class="hero-eyebrow-row">
+                            <span class="hero-index">IT SPEND 02</span>
+                            <span class="hero-pill">AUTOMOTIVE &amp; MOBILITY</span>
+                        </div>
+
+                        <h1 class="hero-title mt-4">
+                            How a Global Automotive Manufacturer
+                            Allocates an $8.75B Technology Budget
+                        </h1>
+
+                        <p class="hero-copy mt-4 mb-0">
+                            Modern automotive companies are software, manufacturing,
+                            data, mobility and connected-product enterprises at the same time.
+                            This page uses the accompanying <strong>$8.75B illustrative FY2025 IT budget</strong>
+                            to explain how a large vehicle manufacturer can distribute technology spend
+                            across product engineering, factories, cloud platforms, data and AI,
+                            connected services, cybersecurity, dealer ecosystems and enterprise operations.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="hero-metric-card">
+                            <span class="metric-label">ILLUSTRATIVE FY2025 IT BUDGET</span>
+
+                            <div class="metric-value mt-3">
+                                $8.75B
+                            </div>
+
+                            <div class="metric-grid mt-4">
+                                <div><span>Employees</span><strong>220,000+</strong></div>
+                                <div><span>Countries</span><strong>50+</strong></div>
+                                <div><span>Manufacturing Plants</span><strong>120+</strong></div>
+                                <div><span>Vehicles Sold</span><strong>10M+</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container pb-5">
+
+        <span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+
+        <h2 class="section-heading mt-2">
+            Read the automotive IT-spend model from vehicle engineering to enterprise operations
+        </h2>
+
+        <div class="roadmap mt-4">
+            <article><span>1</span><h3>Understand the Business</h3><p>Vehicles, plants, regions, dealers and R&amp;D</p></article>
+            <b>→</b>
+            <article><span>2</span><h3>Follow the Money</h3><p>Category, domain and capability allocation</p></article>
+            <b>→</b>
+            <article><span>3</span><h3>Inspect the Platform Mix</h3><p>Cloud, on-premises, SaaS and edge/IoT</p></article>
+            <b>→</b>
+            <article><span>4</span><h3>Identify Transformation Bets</h3><p>SDV, EV, smart factory, AI and connected car</p></article>
+            <b>→</b>
+            <article><span>5</span><h3>Connect Spend to Outcomes</h3><p>Innovation, safety, efficiency and sustainability</p></article>
+        </div>
+
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">01</span>
+                <div>
+                    <span class="section-eyebrow">SOURCE VISUAL</span>
+                    <h2 class="section-heading">Global Automotive Manufacturer IT Spending Overview</h2>
+                </div>
+            </div>
+
+            <p class="section-intro mt-4">
+                The infographic below is the reference model used throughout this page.
+                It represents an illustrative global automotive manufacturer with large-scale R&amp;D,
+                manufacturing, connected vehicle, dealer, mobility and enterprise technology operations.
+            </p>
+
+            <div class="image-panel mt-4">
+                <a th:href="@{/images/it-spend/automotive.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/it-spend/automotive.png}"
+                         class="img-fluid spend-image"
+                         alt="Global automotive manufacturer IT spending overview">
+                </a>
+            </div>
+
+            <div class="note mt-4">
+                <strong>Important:</strong>
+                the figures on this training page are an illustrative enterprise IT-spend model,
+                not the audited financial disclosure of a specific automotive company.
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">02</span>
+                <div>
+                    <span class="section-eyebrow">BUSINESS SCALE</span>
+                    <h2 class="section-heading">
+                        Why a global automaker can sustain one of the world's largest enterprise IT estates
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>GLOBAL OPERATIONS</span>
+                    <h3>50+ Countries &amp; Regions</h3>
+                    <p>
+                        Regional compliance, localization, dealer networks, logistics,
+                        payments, customer services and cloud/data requirements multiply architectural complexity.
+                    </p>
+                </article>
+
+                <article>
+                    <span>MANUFACTURING FOOTPRINT</span>
+                    <h3>120+ Plants</h3>
+                    <p>
+                        Manufacturing depends on MES, OT/IT integration, robotics, edge computing,
+                        digital twins, quality systems and industrial cybersecurity.
+                    </p>
+                </article>
+
+                <article>
+                    <span>VEHICLE SCALE</span>
+                    <h3>10M+ Vehicles Annually</h3>
+                    <p>
+                        Every vehicle increasingly depends on software-defined features,
+                        telematics, OTA updates, diagnostics, data services and connected ecosystems.
+                    </p>
+                </article>
+
+                <article>
+                    <span>R&amp;D FOOTPRINT</span>
+                    <h3>25+ R&amp;D Centers</h3>
+                    <p>
+                        Product engineering, simulation, autonomous driving, EV,
+                        battery systems and software platforms consume significant technology capital.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">03</span>
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY CATEGORY</span>
+                    <h2 class="section-heading">
+                        Product engineering and factory technology dominate the technology portfolio
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table spend-table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>IT Spend Category</th>
+                        <th>FY2025 Spend</th>
+                        <th>Share</th>
+                        <th>Why It Matters</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><strong>Product Development &amp; Engineering</strong></td>
+                        <td>$2.01B</td>
+                        <td><span class="pill blue">23%</span></td>
+                        <td>Vehicle software, CAD/CAE, PLM, simulation, embedded systems and engineering platforms.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Manufacturing &amp; Operations (OT/IT)</strong></td>
+                        <td>$1.58B</td>
+                        <td><span class="pill green">18%</span></td>
+                        <td>MES, plant automation, robotics, OT security, quality, IoT and factory systems.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>IT Operations &amp; Cloud Services</strong></td>
+                        <td>$1.31B</td>
+                        <td><span class="pill teal">15%</span></td>
+                        <td>Cloud, data centers, platform engineering, network, observability and shared infrastructure.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data, Analytics &amp; AI</strong></td>
+                        <td>$1.05B</td>
+                        <td><span class="pill purple">12%</span></td>
+                        <td>AI/ML, autonomous driving data, analytics, digital twins and enterprise decision support.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Supply Chain &amp; Logistics Technology</strong></td>
+                        <td>$0.88B</td>
+                        <td><span class="pill amber">10%</span></td>
+                        <td>Supplier integration, parts planning, inbound logistics, inventory and resilience.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cybersecurity &amp; Risk</strong></td>
+                        <td>$0.70B</td>
+                        <td><span class="pill red">8%</span></td>
+                        <td>Product cybersecurity, Zero Trust, OT security, IAM, SOC operations and privacy.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Customer Experience &amp; Digital</strong></td>
+                        <td>$0.53B</td>
+                        <td><span class="pill gray">6%</span></td>
+                        <td>Customer portals, dealer applications, connected services and digital commerce.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Workplace &amp; Collaboration</strong></td>
+                        <td>$0.44B</td>
+                        <td><span class="pill gray">5%</span></td>
+                        <td>Employee productivity, engineering workstations, collaboration and endpoint services.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Innovation &amp; Emerging Technology</strong></td>
+                        <td>$0.26B</td>
+                        <td><span class="pill gray">3%</span></td>
+                        <td>Advanced mobility, experimentation, next-generation AI and future vehicle platforms.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">04</span>
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY BUSINESS DOMAIN</span>
+                    <h2 class="section-heading">
+                        R&amp;D and manufacturing together absorb nearly half the entire IT budget
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>27% · $2.36B</span>
+                    <h3>Research &amp; Development</h3>
+                    <p>
+                        Vehicle architecture, software, electronics, simulation,
+                        EV systems, autonomous driving and digital engineering.
+                    </p>
+                </article>
+
+                <article>
+                    <span>22% · $1.93B</span>
+                    <h3>Manufacturing &amp; Supply Chain</h3>
+                    <p>
+                        Plant systems, MES, robotics, supplier collaboration,
+                        quality, inventory and global logistics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>18% · $1.58B</span>
+                    <h3>Sales, Marketing &amp; Customer Experience</h3>
+                    <p>
+                        Customer portals, CRM, dealer systems, digital retail,
+                        connected customer experiences and loyalty.
+                    </p>
+                </article>
+
+                <article>
+                    <span>14% · $1.23B</span>
+                    <h3>Corporate Functions</h3>
+                    <p>
+                        Finance, HR, procurement, legal, compliance,
+                        enterprise data and shared-service platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $0.88B</span>
+                    <h3>Connected Services &amp; Mobility</h3>
+                    <p>
+                        Connected-car platforms, telematics, OTA updates,
+                        remote services and mobility ecosystems.
+                    </p>
+                </article>
+
+                <article>
+                    <span>9% · $0.79B</span>
+                    <h3>Dealer &amp; After-Sales Services</h3>
+                    <p>
+                        Dealer management, service, warranty, parts,
+                        maintenance and customer lifecycle systems.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">05</span>
+                <div>
+                    <span class="section-eyebrow">TOP IT-FUNDED CAPABILITIES</span>
+                    <h2 class="section-heading">
+                        Capability funding reveals the strategic shape of the automotive transformation
+                    </h2>
+                </div>
+            </div>
+
+            <div class="capability-grid mt-4">
+                <div><strong>Engineering &amp; R&amp;D Systems</strong><span>16%</span></div>
+                <div><strong>Manufacturing Systems (OT/IT)</strong><span>13%</span></div>
+                <div><strong>Cloud Operations &amp; Management</strong><span>11%</span></div>
+                <div><strong>Data Management &amp; Analytics</strong><span>9%</span></div>
+                <div><strong>Cybersecurity Operations</strong><span>8%</span></div>
+                <div><strong>Enterprise Resource Planning</strong><span>7%</span></div>
+                <div><strong>Supply Chain Systems</strong><span>6%</span></div>
+                <div><strong>Product Lifecycle Management</strong><span>5%</span></div>
+                <div><strong>Customer Experience Platforms</strong><span>4%</span></div>
+                <div><strong>Identity &amp; Access Management</strong><span>4%</span></div>
+            </div>
+
+            <div class="note mt-4">
+                This capability view is especially valuable for Enterprise Architecture because
+                it connects IT finance to business and engineering outcomes rather than only to
+                vendors, accounts, infrastructure or software contracts.
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">06</span>
+                <div>
+                    <span class="section-eyebrow">MAJOR INVESTMENTS</span>
+                    <h2 class="section-heading">
+                        The largest programs are centered on the software-defined vehicle and smart manufacturing
+                    </h2>
+                </div>
+            </div>
+
+            <div class="investment-grid mt-4">
+
+                <article>
+                    <span>$550M</span>
+                    <h3>Next-Generation Vehicle Architecture (SDV)</h3>
+                    <p>
+                        Build reusable software-defined vehicle platforms,
+                        compute architecture, OTA capability and digital services.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$520M</span>
+                    <h3>EV &amp; Battery Platform</h3>
+                    <p>
+                        Support battery engineering, telemetry, energy optimization,
+                        manufacturing and lifecycle analytics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$500M</span>
+                    <h3>Smart Factory &amp; Industry 4.0</h3>
+                    <p>
+                        Modernize plants using OT/IT integration, robotics,
+                        IoT, edge analytics and manufacturing intelligence.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$420M</span>
+                    <h3>Supply Chain Resilience</h3>
+                    <p>
+                        Strengthen supplier visibility, parts availability,
+                        risk sensing and global logistics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$380M</span>
+                    <h3>Global ERP Transformation</h3>
+                    <p>
+                        Standardize core finance, procurement, manufacturing
+                        and enterprise process foundations.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$360M</span>
+                    <h3>AI/ML &amp; Data Platform</h3>
+                    <p>
+                        Create reusable enterprise data and AI foundations for engineering,
+                        manufacturing, forecasting and customer use cases.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$300M</span>
+                    <h3>Cybersecurity &amp; Zero Trust</h3>
+                    <p>
+                        Strengthen product, enterprise, plant and cloud security,
+                        identity and privileged access.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$250M</span>
+                    <h3>Global Dealer Digital Platform</h3>
+                    <p>
+                        Modernize dealer integration, after-sales service,
+                        customer journeys and connected commerce.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">07</span>
+                <div>
+                    <span class="section-eyebrow">DEPLOYMENT MODEL</span>
+                    <h2 class="section-heading">
+                        Automotive remains deeply hybrid because factories, vehicles and enterprise platforms all have different runtime needs
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>45% · $3.94B</span>
+                    <h3>Cloud</h3>
+                    <p>
+                        Public, private and hybrid cloud for connected vehicles,
+                        engineering analytics, AI, digital channels and enterprise platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>25% · $2.19B</span>
+                    <h3>On-Premises / Data Centers</h3>
+                    <p>
+                        Engineering, manufacturing, retained ERP,
+                        specialized workloads and regulatory/latency-sensitive systems.
+                    </p>
+                </article>
+
+                <article>
+                    <span>20% · $1.75B</span>
+                    <h3>SaaS</h3>
+                    <p>
+                        HR, finance, procurement, CRM, collaboration,
+                        PLM-adjacent and productivity platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $0.88B</span>
+                    <h3>Edge / IoT</h3>
+                    <p>
+                        Plants, robotics, connected equipment, vehicles,
+                        sensors, telematics and local real-time processing.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="cloud-breakdown mt-4">
+                <div><span>IaaS</span><strong>55% · $2.17B</strong></div>
+                <div><span>PaaS</span><strong>30% · $1.18B</strong></div>
+                <div><span>SaaS within Cloud View</span><strong>15% · $0.59B</strong></div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">08</span>
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY VENDOR TYPE</span>
+                    <h2 class="section-heading">
+                        Strategic integrators and cloud providers account for the majority of external spend
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table spend-table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Vendor Type</th>
+                        <th>Spend</th>
+                        <th>Share</th>
+                        <th>Typical Value</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><strong>Strategic Partners &amp; Integrators</strong></td>
+                        <td>$3.06B</td>
+                        <td>35%</td>
+                        <td>Global transformation, engineering, managed services and systems integration.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloud Service Providers</strong></td>
+                        <td>$2.19B</td>
+                        <td>25%</td>
+                        <td>Compute, storage, AI, data, networking and connected-service platforms.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Software Vendors</strong></td>
+                        <td>$1.75B</td>
+                        <td>20%</td>
+                        <td>ERP, PLM, engineering, cybersecurity, productivity and business applications.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Consulting &amp; Professional Services</strong></td>
+                        <td>$1.05B</td>
+                        <td>12%</td>
+                        <td>Architecture, modernization, strategy, implementation and specialist engineering.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hardware &amp; Infrastructure</strong></td>
+                        <td>$0.70B</td>
+                        <td>8%</td>
+                        <td>Plant hardware, network, edge, engineering workstations, data-center and test systems.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">09</span>
+                <div>
+                    <span class="section-eyebrow">FIVE-YEAR IT SPEND TREND</span>
+                    <h2 class="section-heading">
+                        Software-defined vehicles and smart manufacturing push technology investment sharply upward
+                    </h2>
+                </div>
+            </div>
+
+            <div class="trend-grid mt-4">
+                <article><span>FY2021</span><strong>$5.40B</strong><small>9.2% YoY</small></article>
+                <article><span>FY2022</span><strong>$6.10B</strong><small>13.0% YoY</small></article>
+                <article><span>FY2023</span><strong>$6.95B</strong><small>13.9% YoY</small></article>
+                <article><span>FY2024</span><strong>$7.78B</strong><small>11.9% YoY</small></article>
+                <article><span>FY2025</span><strong>$8.75B</strong><small>12.5% YoY</small></article>
+            </div>
+
+            <p class="section-intro mt-4">
+                The pattern reflects an industry transition: software is no longer only supporting
+                finance and back-office operations. It is becoming part of the vehicle,
+                the factory, the supply chain, the dealer experience and the post-sale customer relationship.
+            </p>
+
+        </div>
+    </section>
+
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">10</span>
+                <div>
+                    <span class="section-eyebrow">TECHNOLOGY FOUNDATION</span>
+                    <h2 class="section-heading">
+                        The budget ultimately funds eight foundational automotive technology capabilities
+                    </h2>
+                </div>
+            </div>
+
+            <div class="foundation-grid mt-4">
+                <article><span>01</span><h3>Secure &amp; Resilient Infrastructure</h3></article>
+                <article><span>02</span><h3>Edge &amp; IoT Connectivity</h3></article>
+                <article><span>03</span><h3>Global Hybrid Cloud Platform</h3></article>
+                <article><span>04</span><h3>Enterprise Integration &amp; APIs</h3></article>
+                <article><span>05</span><h3>Data &amp; AI Foundation</h3></article>
+                <article><span>06</span><h3>Digital Workplace &amp; Collaboration</h3></article>
+                <article><span>07</span><h3>Automotive-Grade Cybersecurity</h3></article>
+                <article><span>08</span><h3>Automation &amp; DevOps</h3></article>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">11</span>
+                <div>
+                    <span class="section-eyebrow">ARCHITECTURE PRINCIPLES</span>
+                    <h2 class="section-heading">
+                        Automotive transformation requires disciplined technical standards
+                    </h2>
+                </div>
+            </div>
+
+            <div class="principle-grid mt-4">
+                <div>Customer Centric</div>
+                <div>Secure by Design</div>
+                <div>Cloud First, Where It Makes Sense</div>
+                <div>Data Driven &amp; AI Enabled</div>
+                <div>Modular &amp; Composable</div>
+                <div>Scalable, Resilient &amp; Performant</div>
+                <div>Standardized, Reusable, Governed</div>
+                <div>Sustainable &amp; Cost Efficient</div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">12</span>
+                <div>
+                    <span class="section-eyebrow">GOVERNANCE &amp; COMPLIANCE</span>
+                    <h2 class="section-heading">
+                        Automotive IT spending must satisfy enterprise, product and regulatory controls
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>ISO 27001</span>
+                    <h3>Enterprise Information Security</h3>
+                    <p>Security management, risk, control design and operational governance.</p>
+                </article>
+
+                <article>
+                    <span>ISO/SAE 21434</span>
+                    <h3>Automotive Cybersecurity</h3>
+                    <p>Vehicle cybersecurity engineering and lifecycle risk management.</p>
+                </article>
+
+                <article>
+                    <span>IATF 16949</span>
+                    <h3>Automotive Quality</h3>
+                    <p>Quality-management discipline across manufacturing and supplier ecosystems.</p>
+                </article>
+
+                <article>
+                    <span>PRIVACY</span>
+                    <h3>GDPR &amp; Privacy by Design</h3>
+                    <p>Connected-car and customer data require strong privacy architecture and governance.</p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">13</span>
+                <div>
+                    <span class="section-eyebrow">STRATEGIC OUTCOMES</span>
+                    <h2 class="section-heading">
+                        IT spending should translate into measurable automotive business outcomes
+                    </h2>
+                </div>
+            </div>
+
+            <div class="outcome-grid mt-4">
+                <div>Accelerate product innovation and time-to-market</div>
+                <div>Deliver safe, reliable and connected vehicles</div>
+                <div>Optimize manufacturing efficiency and quality</div>
+                <div>Enhance customer experience and loyalty</div>
+                <div>Drive data-driven decision making</div>
+                <div>Strengthen cybersecurity and compliance</div>
+                <div>Enable sustainability and carbon neutrality</div>
+                <div>Improve global supply-chain resilience</div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">14</span>
+                <div>
+                    <span class="section-eyebrow">ENTERPRISE ARCHITECTURE INTERPRETATION</span>
+                    <h2 class="section-heading">
+                        What an Enterprise Architect should learn from the automotive spending model
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>BUSINESS ARCHITECTURE</span>
+                    <h3>R&amp;D and manufacturing dominate because technology is part of the product</h3>
+                    <p>
+                        Unlike many industries, automotive technology spend is deeply embedded
+                        in both product creation and physical operations.
+                    </p>
+                </article>
+
+                <article>
+                    <span>APPLICATION ARCHITECTURE</span>
+                    <h3>PLM, ERP, MES, connected platforms and dealer systems form a large application BOM</h3>
+                    <p>
+                        Rationalization must account for specialized engineering and factory platforms,
+                        not just corporate applications.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DATA ARCHITECTURE</span>
+                    <h3>Vehicle, battery, manufacturing and customer data become strategic assets</h3>
+                    <p>
+                        AI and digital services depend on trustworthy data ownership,
+                        lineage, privacy and lifecycle governance.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TECHNOLOGY ARCHITECTURE</span>
+                    <h3>Hybrid architecture is structural, not temporary</h3>
+                    <p>
+                        Cloud coexists with plants, edge devices, vehicles,
+                        engineering systems and retained enterprise platforms.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">15</span>
+                <div>
+                    <span class="section-eyebrow">EXECUTIVE QUESTIONS</span>
+                    <h2 class="section-heading">
+                        Questions this model should help automotive leadership answer
+                    </h2>
+                </div>
+            </div>
+
+            <div class="question-list mt-4">
+                <div><strong>1.</strong> How much technology spending directly enables vehicle innovation versus corporate IT?</div>
+                <div><strong>2.</strong> What is the full run cost of software-defined vehicle platforms?</div>
+                <div><strong>3.</strong> Which PLM, ERP, MES and engineering systems overlap across brands and regions?</div>
+                <div><strong>4.</strong> How much spend is tied to factories and edge/OT versus cloud and enterprise platforms?</div>
+                <div><strong>5.</strong> Which major programs measurably reduce product-development cycle time?</div>
+                <div><strong>6.</strong> Where are supplier and manufacturing systems creating resilience or concentration risk?</div>
+                <div><strong>7.</strong> Which connected-vehicle capabilities generate recurring digital revenue?</div>
+                <div><strong>8.</strong> What proportion of cybersecurity spend protects enterprise IT versus vehicle and plant systems?</div>
+                <div><strong>9.</strong> Which consulting and outsourcing relationships create long-term dependency?</div>
+                <div><strong>10.</strong> Are cloud, AI and digital-twin investments reducing the long-term cost of engineering and operations?</div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="spend-section final-section">
+        <div class="container">
+
+            <div class="takeaway-card">
+
+                <span class="section-eyebrow">KEY TAKEAWAY</span>
+
+                <h2 class="section-heading mt-2">
+                    Automotive IT spend is increasingly product, manufacturing and mobility investment
+                </h2>
+
+                <p class="mt-3">
+                    In a modern automotive enterprise, IT is no longer a back-office function supporting the business.
+                    It is embedded in the <strong>vehicle, factory, engineering process, supply chain, dealer network,
+                    customer experience and post-sale digital service model.</strong>
+                    A useful financial architecture therefore connects technology dollars to the business
+                    and engineering capabilities they enable.
+                </p>
+
+                <div class="final-flow mt-4">
+                    <div>Vehicle / Business Capability</div>
+                    <b>→</b>
+                    <div>Applications &amp; Platforms</div>
+                    <b>→</b>
+                    <div>Data / Cloud / Edge</div>
+                    <b>→</b>
+                    <div>Vendors &amp; Cost</div>
+                    <b>→</b>
+                    <div>Business Outcome</div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Consumer Electronics Industry IT Spend | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/vertical-it-spend-consumer-electronics.css}">
+</head>
+
+<body class="spend-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <!-- ========================================================= -->
+    <!-- HERO                                                      -->
+    <!-- ========================================================= -->
+
+    <section class="spend-hero-wrap">
+        <div class="container py-5">
+            <div class="spend-hero">
+                <div class="row align-items-center g-5">
+
+                    <div class="col-lg-8">
+                        <div class="hero-eyebrow-row">
+                            <span class="hero-index">IT SPEND 04</span>
+                            <span class="hero-pill">CONSUMER ELECTRONICS</span>
+                        </div>
+
+                        <h1 class="hero-title mt-4">
+                            How a Global Consumer Electronics Company
+                            Allocates a $2.45B Technology Budget
+                        </h1>
+
+                        <p class="hero-copy mt-4 mb-0">
+                            A global consumer-electronics company operates at the intersection of
+                            hardware engineering, embedded software, cloud services, manufacturing,
+                            digital commerce, customer experience, supply chain, cybersecurity and AI.
+                            This page uses the accompanying <strong>$2.45B illustrative FY2025 IT budget</strong>
+                            to explain where technology investment goes and how Enterprise Architecture
+                            can connect that spending to capabilities, platforms, vendors and measurable outcomes.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="hero-metric-card">
+
+                            <span class="metric-label">
+                                ILLUSTRATIVE FY2025 IT BUDGET
+                            </span>
+
+                            <div class="metric-value mt-3">
+                                $2.45B
+                            </div>
+
+                            <div class="metric-grid mt-4">
+                                <div><span>Revenue</span><strong>$32.8B</strong></div>
+                                <div><span>Employees</span><strong>35,500+</strong></div>
+                                <div><span>Countries</span><strong>100+</strong></div>
+                                <div><span>Manufacturing Sites</span><strong>45</strong></div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ROADMAP                                                   -->
+    <!-- ========================================================= -->
+
+    <section class="container pb-5">
+
+        <span class="section-eyebrow">
+            YOUTUBE SESSION ROADMAP
+        </span>
+
+        <h2 class="section-heading mt-2">
+            Read the consumer-electronics IT-spend model from product engineering to global digital operations
+        </h2>
+
+        <div class="roadmap mt-4">
+
+            <article>
+                <span>1</span>
+                <h3>Understand the Business</h3>
+                <p>Products, R&amp;D, plants, channels and customers</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>2</span>
+                <h3>Follow the Spend</h3>
+                <p>Engineering, cloud, data, support and cybersecurity</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>3</span>
+                <h3>Inspect the Platform Mix</h3>
+                <p>Cloud, SaaS, on-premises and edge/IoT</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>4</span>
+                <h3>Identify Strategic Bets</h3>
+                <p>AI, PLM, smart factory, customer experience and sustainability</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>5</span>
+                <h3>Connect Spend to Outcomes</h3>
+                <p>Innovation, efficiency, trust and time-to-market</p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SOURCE VISUAL                                             -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">01</span>
+
+                <div>
+                    <span class="section-eyebrow">SOURCE VISUAL</span>
+
+                    <h2 class="section-heading">
+                        Global Consumer Electronics Company IT Spending Overview
+                    </h2>
+                </div>
+            </div>
+
+            <p class="section-intro mt-4">
+                The infographic below is the reference model used throughout this page.
+                It represents an illustrative multinational consumer-electronics business with
+                23 R&amp;D centers, 45 manufacturing sites, global distribution,
+                digital commerce and a broad portfolio of connected products.
+            </p>
+
+            <div class="image-panel mt-4">
+
+                <a th:href="@{/images/it-spend/consumer-electronics.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/it-spend/consumer-electronics.png}"
+                         class="img-fluid spend-image"
+                         alt="Global consumer electronics company IT spending overview">
+
+                </a>
+
+            </div>
+
+            <div class="note mt-4">
+                <strong>Important:</strong>
+                this is an illustrative enterprise-spend model rather than the audited financial
+                disclosure of a specific real-world electronics company.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BUSINESS SCALE                                            -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">02</span>
+
+                <div>
+                    <span class="section-eyebrow">BUSINESS SCALE</span>
+
+                    <h2 class="section-heading">
+                        Why a global electronics company needs a broad technology portfolio
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>PRODUCT PORTFOLIO</span>
+                    <h3>Smartphones, PCs, Wearables, Audio, TV &amp; Home</h3>
+                    <p>
+                        Multiple product families require shared platforms for engineering,
+                        embedded software, cloud integration, telemetry and product lifecycle management.
+                    </p>
+                </article>
+
+                <article>
+                    <span>GLOBAL REACH</span>
+                    <h3>100+ Countries</h3>
+                    <p>
+                        Global sales create localization, tax, privacy, logistics,
+                        support, payments and regional infrastructure requirements.
+                    </p>
+                </article>
+
+                <article>
+                    <span>R&amp;D</span>
+                    <h3>23 R&amp;D Centers</h3>
+                    <p>
+                        Product innovation depends on engineering systems,
+                        simulation, PLM, AI, software development and data platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>MANUFACTURING</span>
+                    <h3>45 Manufacturing Sites</h3>
+                    <p>
+                        Factories rely on MES, IoT, quality systems, automation,
+                        supply-chain integration and plant cybersecurity.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CATEGORY SPEND                                            -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">03</span>
+
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY CATEGORY</span>
+
+                    <h2 class="section-heading">
+                        Product engineering and cloud infrastructure account for nearly half of technology spend
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+
+                <table class="table spend-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>IT Spend Category</th>
+                        <th>FY2025 Spend</th>
+                        <th>Share</th>
+                        <th>Why It Matters</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Product Development &amp; Engineering</strong></td>
+                        <td>$588M</td>
+                        <td><span class="pill blue">24%</span></td>
+                        <td>PLM, software engineering, embedded development, simulation and product platforms.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Infrastructure &amp; Cloud Services</strong></td>
+                        <td>$490M</td>
+                        <td><span class="pill green">20%</span></td>
+                        <td>Cloud, compute, storage, networking, platform engineering and globally distributed services.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Data, Analytics &amp; AI</strong></td>
+                        <td>$368M</td>
+                        <td><span class="pill teal">15%</span></td>
+                        <td>AI-enabled products, analytics, telemetry, forecasting and enterprise decision support.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>IT Operations &amp; Support</strong></td>
+                        <td>$306M</td>
+                        <td><span class="pill purple">12%</span></td>
+                        <td>ITSM, service operations, observability, support and reliability engineering.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cybersecurity &amp; Risk</strong></td>
+                        <td>$245M</td>
+                        <td><span class="pill red">10%</span></td>
+                        <td>Product security, IAM, Zero Trust, privacy, cloud security and SOC operations.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Digital Workplace &amp; Collaboration</strong></td>
+                        <td>$184M</td>
+                        <td><span class="pill amber">8%</span></td>
+                        <td>Employee devices, engineering productivity, collaboration and endpoint management.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Business Applications</strong></td>
+                        <td>$147M</td>
+                        <td><span class="pill gray">6%</span></td>
+                        <td>ERP, CRM, SCM, HR, finance and enterprise process applications.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Vendor &amp; Third-Party Management</strong></td>
+                        <td>$74M</td>
+                        <td><span class="pill gray">3%</span></td>
+                        <td>Technology supplier governance, external platform oversight and contract management.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Innovation &amp; Emerging Technology</strong></td>
+                        <td>$37M</td>
+                        <td><span class="pill gray">2%</span></td>
+                        <td>Experiments in new product experiences, AI, smart-home capabilities and next-generation services.</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BUSINESS DOMAIN                                           -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">04</span>
+
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY BUSINESS DOMAIN</span>
+
+                    <h2 class="section-heading">
+                        Product lifecycle and manufacturing consume half the enterprise technology budget
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>28% · $686M</span>
+                    <h3>Product Lifecycle &amp; Engineering</h3>
+                    <p>
+                        Product design, engineering collaboration, software development,
+                        PLM, testing and digital product platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>22% · $539M</span>
+                    <h3>Supply Chain &amp; Manufacturing</h3>
+                    <p>
+                        Planning, procurement, manufacturing, quality,
+                        supplier collaboration and global logistics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>18% · $441M</span>
+                    <h3>Customer Experience &amp; Sales</h3>
+                    <p>
+                        E-commerce, retail stores, CRM, subscriptions,
+                        customer support and digital services.
+                    </p>
+                </article>
+
+                <article>
+                    <span>15% · $368M</span>
+                    <h3>Enterprise Services</h3>
+                    <p>
+                        Core infrastructure, identity, collaboration,
+                        integration and enterprise-wide shared platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $245M</span>
+                    <h3>Corporate Functions</h3>
+                    <p>
+                        Finance, HR, legal, procurement, internal audit
+                        and enterprise administration.
+                    </p>
+                </article>
+
+                <article>
+                    <span>7% · $172M</span>
+                    <h3>Research &amp; Innovation</h3>
+                    <p>
+                        Advanced R&amp;D, new product concepts,
+                        AI research and emerging technology.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CAPABILITY SPEND                                          -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">05</span>
+
+                <div>
+                    <span class="section-eyebrow">TOP IT-FUNDED CAPABILITIES</span>
+
+                    <h2 class="section-heading">
+                        The capability view explains what the enterprise is truly funding
+                    </h2>
+                </div>
+            </div>
+
+            <div class="capability-grid mt-4">
+
+                <div><strong>Engineering &amp; R&amp;D Systems</strong><span>16%</span></div>
+                <div><strong>Cloud Operations &amp; Management</strong><span>13%</span></div>
+                <div><strong>Customer Experience Platforms</strong><span>11%</span></div>
+                <div><strong>Data Management &amp; Analytics</strong><span>9%</span></div>
+                <div><strong>Cybersecurity Operations</strong><span>8%</span></div>
+                <div><strong>ERP &amp; Core Business Systems</strong><span>7%</span></div>
+                <div><strong>Workplace Productivity</strong><span>6%</span></div>
+                <div><strong>IT Service Management</strong><span>5%</span></div>
+                <div><strong>Supply Chain Systems</strong><span>4%</span></div>
+                <div><strong>Identity &amp; Access Management</strong><span>3%</span></div>
+
+            </div>
+
+            <div class="note mt-4">
+                Capability-based spend is more useful than vendor-based spend alone because it shows
+                <strong>what the business is paying technology to accomplish.</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MAJOR INVESTMENTS                                         -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">06</span>
+
+                <div>
+                    <span class="section-eyebrow">MAJOR INVESTMENTS</span>
+
+                    <h2 class="section-heading">
+                        FY2025 transformation capital focuses on cloud, AI, engineering and smart manufacturing
+                    </h2>
+                </div>
+            </div>
+
+            <div class="investment-grid mt-4">
+
+                <article>
+                    <span>$260M</span>
+                    <h3>Cloud Migration &amp; Modernization</h3>
+                    <p>
+                        Modernize workloads, improve global scale,
+                        automate operations and retire expensive legacy hosting.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$240M</span>
+                    <h3>AI/ML Platform &amp; Data Fabric</h3>
+                    <p>
+                        Create reusable data and AI capabilities for products,
+                        analytics, personalization and operations.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$220M</span>
+                    <h3>Product Engineering Platform (PLM)</h3>
+                    <p>
+                        Improve product lifecycle management, engineering collaboration,
+                        software integration and design traceability.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$180M</span>
+                    <h3>Cybersecurity &amp; Zero Trust</h3>
+                    <p>
+                        Strengthen IAM, product security, cloud protection,
+                        privacy and enterprise monitoring.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$170M</span>
+                    <h3>Smart Factory &amp; IoT Platform</h3>
+                    <p>
+                        Connect manufacturing assets, quality,
+                        automation and plant telemetry.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$150M</span>
+                    <h3>Customer Experience Transformation</h3>
+                    <p>
+                        Improve commerce, support, personalization
+                        and subscription experiences.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$120M</span>
+                    <h3>ESG &amp; Sustainability Technology</h3>
+                    <p>
+                        Improve energy, materials, product lifecycle
+                        and responsible-technology reporting.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DEPLOYMENT MODEL                                          -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">07</span>
+
+                <div>
+                    <span class="section-eyebrow">DEPLOYMENT MODEL</span>
+
+                    <h2 class="section-heading">
+                        Consumer electronics remains hybrid because product engineering and manufacturing have distinct runtime needs
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>40% · $980M</span>
+                    <h3>Cloud</h3>
+                    <p>
+                        Public, private and hybrid cloud for digital services,
+                        data, AI, customer platforms and enterprise workloads.
+                    </p>
+                </article>
+
+                <article>
+                    <span>25% · $613M</span>
+                    <h3>On-Premises / Data Centers</h3>
+                    <p>
+                        Engineering, manufacturing, retained ERP,
+                        specialized test systems and local infrastructure.
+                    </p>
+                </article>
+
+                <article>
+                    <span>20% · $490M</span>
+                    <h3>SaaS</h3>
+                    <p>
+                        Collaboration, HR, CRM, finance,
+                        service management and specialist business platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $245M</span>
+                    <h3>Edge / IoT</h3>
+                    <p>
+                        Factories, connected devices, local analytics,
+                        testing systems and industrial endpoints.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="cloud-breakdown mt-4">
+                <div><span>IaaS</span><strong>45% · $441M</strong></div>
+                <div><span>PaaS</span><strong>35% · $343M</strong></div>
+                <div><span>SaaS within Cloud View</span><strong>20% · $196M</strong></div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VENDOR MIX                                                -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">08</span>
+
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY VENDOR TYPE</span>
+
+                    <h2 class="section-heading">
+                        Strategic partners and cloud providers account for 60% of external technology spend
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+
+                <table class="table spend-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>Vendor Type</th>
+                        <th>Spend</th>
+                        <th>Share</th>
+                        <th>Typical Value</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Strategic Partners &amp; Outsourcing</strong></td>
+                        <td>$858M</td>
+                        <td>35%</td>
+                        <td>Managed services, systems integration, transformation delivery and global support.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cloud Service Providers</strong></td>
+                        <td>$613M</td>
+                        <td>25%</td>
+                        <td>Compute, storage, data, AI, integration and globally scalable digital platforms.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Software Vendors</strong></td>
+                        <td>$490M</td>
+                        <td>20%</td>
+                        <td>PLM, ERP, security, productivity, customer and engineering software.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Consulting &amp; Professional Services</strong></td>
+                        <td>$294M</td>
+                        <td>12%</td>
+                        <td>Architecture, implementation, modernization and specialist engineering.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Hardware &amp; Others</strong></td>
+                        <td>$196M</td>
+                        <td>8%</td>
+                        <td>Engineering hardware, plant technology, network, devices and specialist infrastructure.</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TREND                                                     -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">09</span>
+
+                <div>
+                    <span class="section-eyebrow">FIVE-YEAR IT SPEND TREND</span>
+
+                    <h2 class="section-heading">
+                        Technology investment continues to rise as products become more software- and cloud-dependent
+                    </h2>
+                </div>
+            </div>
+
+            <div class="trend-grid mt-4">
+
+                <article><span>FY2021</span><strong>$1.62B</strong><small>9.4% YoY</small></article>
+                <article><span>FY2022</span><strong>$1.82B</strong><small>12.3% YoY</small></article>
+                <article><span>FY2023</span><strong>$2.06B</strong><small>13.2% YoY</small></article>
+                <article><span>FY2024</span><strong>$2.28B</strong><small>10.7% YoY</small></article>
+                <article><span>FY2025</span><strong>$2.45B</strong><small>7.5% YoY</small></article>
+
+            </div>
+
+            <p class="section-intro mt-4">
+                The trend reflects a transition from traditional corporate IT toward
+                software-enabled products, cloud services, AI-powered experiences,
+                smart factories and connected ecosystems.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TECHNOLOGY FOUNDATION                                     -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">10</span>
+
+                <div>
+                    <span class="section-eyebrow">TECHNOLOGY FOUNDATION</span>
+
+                    <h2 class="section-heading">
+                        The spend ultimately supports six core technology foundations
+                    </h2>
+                </div>
+            </div>
+
+            <div class="foundation-grid mt-4">
+
+                <article><span>01</span><h3>Secure &amp; Resilient Infrastructure</h3></article>
+                <article><span>02</span><h3>Application Ecosystem</h3></article>
+                <article><span>03</span><h3>Data &amp; AI Foundation</h3></article>
+                <article><span>04</span><h3>Connectivity Everywhere</h3></article>
+                <article><span>05</span><h3>Digital Engineering</h3></article>
+                <article><span>06</span><h3>Cybersecurity by Design</h3></article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PRINCIPLES                                                -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">11</span>
+
+                <div>
+                    <span class="section-eyebrow">ARCHITECTURE PRINCIPLES</span>
+
+                    <h2 class="section-heading">
+                        Spending discipline requires clear architecture principles
+                    </h2>
+                </div>
+            </div>
+
+            <div class="principle-grid mt-4">
+
+                <div>Customer-Centric &amp; Outcome Driven</div>
+                <div>Secure by Design, Privacy by Default</div>
+                <div>Cloud First, Cloud Smart</div>
+                <div>API-First &amp; Composable</div>
+                <div>Scalable, Reliable &amp; Performant</div>
+                <div>Data-Driven &amp; AI-Powered</div>
+                <div>Sustainable &amp; Efficient</div>
+                <div>Reusable &amp; Governed</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- OUTCOMES                                                  -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">12</span>
+
+                <div>
+                    <span class="section-eyebrow">STRATEGIC OUTCOMES</span>
+
+                    <h2 class="section-heading">
+                        Technology investment should translate into measurable product and business outcomes
+                    </h2>
+                </div>
+            </div>
+
+            <div class="outcome-grid mt-4">
+
+                <div>Accelerate product innovation and time-to-market</div>
+                <div>Deliver seamless, personalized customer experiences</div>
+                <div>Optimize operations and supply-chain efficiency</div>
+                <div>Strengthen security, privacy and compliance</div>
+                <div>Drive data and AI-led business transformation</div>
+                <div>Improve cost efficiency and operational resilience</div>
+                <div>Advance sustainability and responsible technology</div>
+                <div>Improve global platform reuse</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- EA INTERPRETATION                                         -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section alt-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">13</span>
+
+                <div>
+                    <span class="section-eyebrow">ENTERPRISE ARCHITECTURE INTERPRETATION</span>
+
+                    <h2 class="section-heading">
+                        What an Enterprise Architect should learn from the consumer-electronics model
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>BUSINESS ARCHITECTURE</span>
+                    <h3>Product innovation drives the largest share of spending</h3>
+                    <p>
+                        Engineering and product-lifecycle capabilities dominate because technology
+                        is directly embedded in product design and customer experience.
+                    </p>
+                </article>
+
+                <article>
+                    <span>APPLICATION ARCHITECTURE</span>
+                    <h3>PLM, ERP, CRM, supply chain and connected services form the application BOM</h3>
+                    <p>
+                        The architecture portfolio must span engineering,
+                        manufacturing, enterprise and customer-facing systems.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DATA ARCHITECTURE</span>
+                    <h3>Product telemetry and customer data become strategic</h3>
+                    <p>
+                        AI-enabled products and personalization depend on governed,
+                        trusted, privacy-aware data.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TECHNOLOGY ARCHITECTURE</span>
+                    <h3>Cloud and edge coexist by design</h3>
+                    <p>
+                        Digital services scale in cloud while manufacturing,
+                        connected devices and engineering environments retain edge and local requirements.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- EXECUTIVE QUESTIONS                                       -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section">
+
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">14</span>
+
+                <div>
+                    <span class="section-eyebrow">EXECUTIVE QUESTIONS</span>
+
+                    <h2 class="section-heading">
+                        Questions this model should help electronics leadership answer
+                    </h2>
+                </div>
+            </div>
+
+            <div class="question-list mt-4">
+
+                <div><strong>1.</strong> How much IT spend directly enables product innovation versus corporate operations?</div>
+                <div><strong>2.</strong> Which PLM, engineering and test platforms overlap across product lines?</div>
+                <div><strong>3.</strong> Which cloud services directly support product experiences and recurring digital revenue?</div>
+                <div><strong>4.</strong> How much technology spend is tied to manufacturing sites and edge/IoT?</div>
+                <div><strong>5.</strong> Which data and AI investments are improving product design, forecasting or customer personalization?</div>
+                <div><strong>6.</strong> Which vendor relationships create strategic platform dependency?</div>
+                <div><strong>7.</strong> What portion of cybersecurity spend protects products versus corporate IT?</div>
+                <div><strong>8.</strong> Where can common platforms be reused across smartphones, PCs, wearables and smart-home products?</div>
+                <div><strong>9.</strong> Are cloud modernization initiatives actually reducing unit operating cost?</div>
+                <div><strong>10.</strong> Which investments measurably reduce product time-to-market?</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAKEAWAY                                                  -->
+    <!-- ========================================================= -->
+
+    <section class="spend-section final-section">
+
+        <div class="container">
+
+            <div class="takeaway-card">
+
+                <span class="section-eyebrow">
+                    KEY TAKEAWAY
+                </span>
+
+                <h2 class="section-heading mt-2">
+                    Consumer-electronics IT spending is increasingly product-platform investment
+                </h2>
+
+                <p class="mt-3">
+                    In a modern electronics company, IT spending is not limited to enterprise applications
+                    and infrastructure. It is embedded in <strong>product engineering, cloud-connected experiences,
+                    manufacturing, AI, supply chain, cybersecurity and digital customer journeys.</strong>
+                    A useful IT-spend architecture therefore connects every major technology dollar
+                    to the product or business capability it enables.
+                </p>
+
+                <div class="final-flow mt-4">
+
+                    <div>Product / Business Capability</div>
+                    <b>→</b>
+                    <div>Applications &amp; PLM</div>
+                    <b>→</b>
+                    <div>Data / Cloud / Edge</div>
+                    <b>→</b>
+                    <div>Vendors &amp; Cost</div>
+                    <b>→</b>
+                    <div>Business Outcome</div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

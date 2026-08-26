@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Crude Oil Exploration &amp; Production IT Spend | Spring Security Lab</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/vertical-it-spend-crude-oil.css}">
+</head>
+
+<body class="spend-page d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+
+    <!-- HERO -->
+    <section class="spend-hero-wrap">
+        <div class="container py-5">
+            <div class="spend-hero">
+                <div class="row align-items-center g-5">
+
+                    <div class="col-lg-8">
+
+                        <div class="hero-eyebrow-row">
+                            <span class="hero-index">IT SPEND 05</span>
+                            <span class="hero-pill">CRUDE OIL EXPLORATION &amp; PRODUCTION</span>
+                        </div>
+
+                        <h1 class="hero-title mt-4">
+                            How a Global Crude Exploration &amp; Production Company
+                            Allocates a $2.35B Technology Budget
+                        </h1>
+
+                        <p class="hero-copy mt-4 mb-0">
+                            A large upstream energy company operates a complex technology estate spanning
+                            exploration, drilling, production, pipelines, logistics, trading, safety,
+                            industrial control systems, cloud platforms, data and AI, cybersecurity,
+                            enterprise applications and environmental management.
+                            This page uses the accompanying <strong>$2.35B illustrative FY2025 IT budget</strong>
+                            to explain how technology spend supports the full upstream value chain.
+                        </p>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="hero-metric-card">
+
+                            <span class="metric-label">
+                                ILLUSTRATIVE FY2025 IT BUDGET
+                            </span>
+
+                            <div class="metric-value mt-3">$2.35B</div>
+
+                            <div class="metric-grid mt-4">
+                                <div><span>Revenue</span><strong>$46.8B</strong></div>
+                                <div><span>Employees</span><strong>24,800+</strong></div>
+                                <div><span>Countries</span><strong>70+</strong></div>
+                                <div><span>Daily Production</span><strong>2.1M+ BOE/D</strong></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="container pb-5">
+
+        <span class="section-eyebrow">YOUTUBE SESSION ROADMAP</span>
+
+        <h2 class="section-heading mt-2">
+            Read the upstream-energy IT-spend model from exploration to production and trading
+        </h2>
+
+        <div class="roadmap mt-4">
+
+            <article>
+                <span>1</span>
+                <h3>Understand the Value Chain</h3>
+                <p>Exploration, development, production, transport and marketing</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>2</span>
+                <h3>Follow the Spend</h3>
+                <p>OT, cloud, data, business apps and cyber</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>3</span>
+                <h3>Inspect the Platform Mix</h3>
+                <p>Cloud, on-premises, SaaS and field edge</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>4</span>
+                <h3>Identify Transformation Bets</h3>
+                <p>AI, digital twins, field mobility and low-carbon tech</p>
+            </article>
+
+            <b>→</b>
+
+            <article>
+                <span>5</span>
+                <h3>Connect Spend to Outcomes</h3>
+                <p>Production, reliability, HSE, resilience and cost</p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- SOURCE VISUAL -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">01</span>
+                <div>
+                    <span class="section-eyebrow">SOURCE VISUAL</span>
+                    <h2 class="section-heading">
+                        Global Crude Exploration &amp; Production IT Spending Overview
+                    </h2>
+                </div>
+            </div>
+
+            <p class="section-intro mt-4">
+                The infographic below is the reference model used throughout this page.
+                It represents an illustrative global upstream energy company with
+                more than 150 operating assets across 70+ countries and a broad
+                exploration, production, logistics and marketing footprint.
+            </p>
+
+            <div class="image-panel mt-4">
+
+                <a th:href="@{/images/it-spend/crude-oil.png}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img th:src="@{/images/it-spend/crude-oil.png}"
+                         class="img-fluid spend-image"
+                         alt="Global crude exploration and production company IT spending overview">
+
+                </a>
+
+            </div>
+
+            <div class="note mt-4">
+                <strong>Important:</strong>
+                this is an illustrative enterprise-spend model rather than the audited financial
+                disclosure of a specific oil and gas company.
+            </div>
+
+        </div>
+    </section>
+
+    <!-- BUSINESS SCALE -->
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">02</span>
+                <div>
+                    <span class="section-eyebrow">BUSINESS SCALE</span>
+                    <h2 class="section-heading">
+                        Why upstream energy requires a large, distributed technology estate
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>OPERATING FOOTPRINT</span>
+                    <h3>150+ Fields &amp; Facilities</h3>
+                    <p>
+                        Offshore platforms, onshore fields, processing facilities and remote assets
+                        create significant OT, network, telemetry and resilience requirements.
+                    </p>
+                </article>
+
+                <article>
+                    <span>GLOBAL REACH</span>
+                    <h3>70+ Countries</h3>
+                    <p>
+                        Global operations create regulatory, tax, sovereign-data,
+                        logistics, connectivity and partner-integration complexity.
+                    </p>
+                </article>
+
+                <article>
+                    <span>PRODUCTION SCALE</span>
+                    <h3>2.1M+ BOE/D</h3>
+                    <p>
+                        Production optimization, reservoir management, maintenance,
+                        pipeline operations and commercial systems depend on continuous data.
+                    </p>
+                </article>
+
+                <article>
+                    <span>WORKFORCE</span>
+                    <h3>24,800+ Employees</h3>
+                    <p>
+                        Identity, field mobility, engineering collaboration,
+                        safety, remote access and workforce systems are enterprise-wide capabilities.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SPEND BY CATEGORY -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">03</span>
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY CATEGORY</span>
+                    <h2 class="section-heading">
+                        Operations technology and infrastructure dominate upstream-energy IT spend
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table spend-table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>IT Spend Category</th>
+                        <th>FY2025 Spend</th>
+                        <th>Share</th>
+                        <th>Why It Matters</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Operations Technology (OT) &amp; ICS</strong></td>
+                        <td>$541M</td>
+                        <td><span class="pill blue">23%</span></td>
+                        <td>SCADA, DCS, PLCs, sensors, historians, field controls and asset monitoring.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Infrastructure &amp; Cloud Services</strong></td>
+                        <td>$423M</td>
+                        <td><span class="pill green">18%</span></td>
+                        <td>Hybrid cloud, compute, storage, network, edge platforms and shared infrastructure.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Data, Analytics &amp; AI</strong></td>
+                        <td>$329M</td>
+                        <td><span class="pill teal">14%</span></td>
+                        <td>Reservoir analytics, seismic data, production optimization, AI and advanced analytics.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Business &amp; Enterprise Applications</strong></td>
+                        <td>$282M</td>
+                        <td><span class="pill purple">12%</span></td>
+                        <td>ERP, EAM, CRM, HCM, finance, procurement and shared enterprise services.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cybersecurity &amp; Risk</strong></td>
+                        <td>$212M</td>
+                        <td><span class="pill red">9%</span></td>
+                        <td>OT security, IAM, Zero Trust, SOC, GRC, threat detection and resilience.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>IT Operations &amp; Support</strong></td>
+                        <td>$165M</td>
+                        <td><span class="pill amber">7%</span></td>
+                        <td>ITSM, observability, support, platform operations and service reliability.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Digital Transformation &amp; Innovation</strong></td>
+                        <td>$141M</td>
+                        <td><span class="pill gray">6%</span></td>
+                        <td>Digital twins, field mobility, automation, AI pilots and process modernization.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Vendor &amp; Third-Party Management</strong></td>
+                        <td>$118M</td>
+                        <td><span class="pill gray">5%</span></td>
+                        <td>Technology supplier governance, outsourcing oversight and strategic vendor management.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Regulatory, Compliance &amp; Audit</strong></td>
+                        <td>$94M</td>
+                        <td><span class="pill gray">4%</span></td>
+                        <td>HSE, regulatory reporting, audit, evidence and compliance platforms.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Research &amp; Exploration Technology</strong></td>
+                        <td>$47M</td>
+                        <td><span class="pill gray">2%</span></td>
+                        <td>Subsurface modeling, seismic interpretation, drilling research and exploration tools.</td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- BUSINESS DOMAIN -->
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">04</span>
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY BUSINESS DOMAIN</span>
+                    <h2 class="section-heading">
+                        Upstream operations and logistics absorb half the total technology budget
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>28% · $658M</span>
+                    <h3>Upstream Operations (E&amp;P)</h3>
+                    <p>
+                        Drilling, completions, production,
+                        reservoir management, field systems and asset optimization.
+                    </p>
+                </article>
+
+                <article>
+                    <span>22% · $517M</span>
+                    <h3>Supply Chain &amp; Logistics</h3>
+                    <p>
+                        Materials, vendors, pipelines, marine logistics,
+                        shipping, inventory and transport coordination.
+                    </p>
+                </article>
+
+                <article>
+                    <span>18% · $423M</span>
+                    <h3>Corporate &amp; Shared Services</h3>
+                    <p>
+                        Finance, HR, legal, procurement,
+                        enterprise platforms, infrastructure and shared operations.
+                    </p>
+                </article>
+
+                <article>
+                    <span>14% · $329M</span>
+                    <h3>Downstream &amp; Marketing</h3>
+                    <p>
+                        Trading, marketing, sales,
+                        commercial optimization and customer-facing systems.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $235M</span>
+                    <h3>Health, Safety &amp; Environment</h3>
+                    <p>
+                        HSE, worker safety, environmental monitoring,
+                        emissions, incident management and compliance.
+                    </p>
+                </article>
+
+                <article>
+                    <span>8% · $188M</span>
+                    <h3>Research &amp; Technology</h3>
+                    <p>
+                        Subsurface science, seismic technology,
+                        low-carbon innovation and advanced engineering.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CAPABILITY -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">05</span>
+                <div>
+                    <span class="section-eyebrow">TOP IT-FUNDED BUSINESS CAPABILITIES</span>
+                    <h2 class="section-heading">
+                        Capability spend reveals where digital technology has the strongest economic leverage
+                    </h2>
+                </div>
+            </div>
+
+            <div class="capability-grid mt-4">
+
+                <div><strong>Drilling &amp; Completions Systems</strong><span>15%</span></div>
+                <div><strong>Reservoir &amp; Production Management</strong><span>13%</span></div>
+                <div><strong>Asset Performance &amp; Reliability</strong><span>11%</span></div>
+                <div><strong>Enterprise Resource Planning (ERP)</strong><span>9%</span></div>
+                <div><strong>Supply Chain &amp; Inventory Management</strong><span>8%</span></div>
+                <div><strong>HSE &amp; Environmental Management</strong><span>7%</span></div>
+                <div><strong>Finance &amp; Accounting Systems</strong><span>6%</span></div>
+                <div><strong>Data Management &amp; Analytics</strong><span>6%</span></div>
+                <div><strong>Collaboration &amp; Productivity</strong><span>5%</span></div>
+                <div><strong>Document &amp; Knowledge Management</strong><span>4%</span></div>
+
+            </div>
+
+            <div class="note mt-4">
+                This view is particularly useful for Enterprise Architecture because it connects
+                IT financial data to the operating capabilities that produce barrels, protect assets,
+                manage risk and create commercial value.
+            </div>
+
+        </div>
+    </section>
+
+    <!-- MAJOR INVESTMENTS -->
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">06</span>
+                <div>
+                    <span class="section-eyebrow">MAJOR INVESTMENTS</span>
+                    <h2 class="section-heading">
+                        Strategic capital is focused on modernization, security, data and operational intelligence
+                    </h2>
+                </div>
+            </div>
+
+            <div class="investment-grid mt-4">
+
+                <article>
+                    <span>$120M</span>
+                    <h3>Cloud &amp; Edge Platform Modernization</h3>
+                    <p>
+                        Modernize hybrid platforms while preserving
+                        low-latency field and offshore computing.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$105M</span>
+                    <h3>Cybersecurity &amp; Zero Trust</h3>
+                    <p>
+                        Protect enterprise, field and industrial-control environments
+                        using stronger identity, segmentation and monitoring.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$100M</span>
+                    <h3>OT / ICS Modernization &amp; Security</h3>
+                    <p>
+                        Upgrade industrial systems, improve resilience
+                        and reduce operational cyber exposure.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$95M</span>
+                    <h3>Subsurface &amp; Seismic Technology</h3>
+                    <p>
+                        Improve seismic interpretation, geological modeling
+                        and exploration decision quality.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$90M</span>
+                    <h3>Data Platform &amp; Analytics Lakehouse</h3>
+                    <p>
+                        Integrate operational, engineering and enterprise data
+                        into reusable analytical products.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$85M</span>
+                    <h3>Field Mobility &amp; Connected Worker</h3>
+                    <p>
+                        Give field teams secure mobile access to work orders,
+                        maintenance, safety and asset data.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$80M</span>
+                    <h3>AI/ML for Reservoir &amp; Production</h3>
+                    <p>
+                        Apply AI to production optimization,
+                        reservoir performance and predictive decisions.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$75M</span>
+                    <h3>Sustainability &amp; Emissions Technology</h3>
+                    <p>
+                        Improve emissions measurement,
+                        reporting, efficiency and low-carbon operations.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$70M</span>
+                    <h3>Digital Twin &amp; Predictive Operations</h3>
+                    <p>
+                        Model critical assets and operating conditions
+                        to improve uptime and intervention planning.
+                    </p>
+                </article>
+
+                <article>
+                    <span>$65M</span>
+                    <h3>Application Portfolio Rationalization</h3>
+                    <p>
+                        Retire duplicate and obsolete applications,
+                        reduce technical debt and simplify the estate.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- DEPLOYMENT MODEL -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">07</span>
+                <div>
+                    <span class="section-eyebrow">DEPLOYMENT MODEL</span>
+                    <h2 class="section-heading">
+                        Upstream energy is structurally hybrid because field and industrial workloads cannot all live in cloud
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>45% · $1.058B</span>
+                    <h3>Cloud</h3>
+                    <p>
+                        Public and hybrid cloud for data, AI,
+                        enterprise apps, digital platforms and cross-asset analytics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>30% · $705M</span>
+                    <h3>On-Premises / Data Centers</h3>
+                    <p>
+                        Engineering, retained ERP,
+                        specialized workloads and operational systems.
+                    </p>
+                </article>
+
+                <article>
+                    <span>15% · $353M</span>
+                    <h3>SaaS</h3>
+                    <p>
+                        HCM, finance, procurement, collaboration,
+                        ITSM and specialist enterprise platforms.
+                    </p>
+                </article>
+
+                <article>
+                    <span>10% · $235M</span>
+                    <h3>Edge / Field / Other</h3>
+                    <p>
+                        Rigs, offshore assets, field sensors,
+                        industrial endpoints and disconnected/low-latency operations.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="cloud-breakdown mt-4">
+                <div><span>IaaS</span><strong>40% · $423M</strong></div>
+                <div><span>PaaS</span><strong>35% · $370M</strong></div>
+                <div><span>SaaS within Cloud View</span><strong>25% · $265M</strong></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- VENDOR TYPE -->
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">08</span>
+                <div>
+                    <span class="section-eyebrow">IT SPEND BY VENDOR TYPE</span>
+                    <h2 class="section-heading">
+                        Strategic partners and cloud providers dominate external technology spend
+                    </h2>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-4">
+
+                <table class="table spend-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>Vendor Type</th>
+                        <th>Spend</th>
+                        <th>Share</th>
+                        <th>Typical Value</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td><strong>Strategic Partners &amp; Outsourcing</strong></td>
+                        <td>$823M</td>
+                        <td>35%</td>
+                        <td>Managed operations, systems integration, field support and transformation delivery.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Cloud Providers</strong></td>
+                        <td>$588M</td>
+                        <td>25%</td>
+                        <td>Compute, storage, data, AI, security and hybrid-cloud platforms.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Software Vendors</strong></td>
+                        <td>$470M</td>
+                        <td>20%</td>
+                        <td>ERP, EAM, geology, production, HSE, cybersecurity and enterprise applications.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Consulting &amp; Professional Services</strong></td>
+                        <td>$282M</td>
+                        <td>12%</td>
+                        <td>Architecture, engineering, modernization, data, AI and cybersecurity expertise.</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Hardware &amp; Others</strong></td>
+                        <td>$188M</td>
+                        <td>8%</td>
+                        <td>Field hardware, networking, edge systems, storage and industrial infrastructure.</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- TREND -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">09</span>
+                <div>
+                    <span class="section-eyebrow">FIVE-YEAR IT SPEND TREND</span>
+                    <h2 class="section-heading">
+                        Technology spend continues to grow, but growth moderates as modernization matures
+                    </h2>
+                </div>
+            </div>
+
+            <div class="trend-grid mt-4">
+                <article><span>FY2021</span><strong>$1.68B</strong><small>7.2% YoY</small></article>
+                <article><span>FY2022</span><strong>$1.86B</strong><small>10.7% YoY</small></article>
+                <article><span>FY2023</span><strong>$2.06B</strong><small>10.8% YoY</small></article>
+                <article><span>FY2024</span><strong>$2.22B</strong><small>7.8% YoY</small></article>
+                <article><span>FY2025</span><strong>$2.35B</strong><small>5.9% YoY</small></article>
+            </div>
+
+            <p class="section-intro mt-4">
+                The five-year trajectory reflects increasing investment in
+                operational intelligence, hybrid cloud, cybersecurity, field digitization,
+                analytics and production optimization.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- TECHNOLOGY FOUNDATION -->
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">10</span>
+                <div>
+                    <span class="section-eyebrow">TECHNOLOGY FOUNDATION</span>
+                    <h2 class="section-heading">
+                        Upstream energy requires tightly integrated IT and OT foundations
+                    </h2>
+                </div>
+            </div>
+
+            <div class="foundation-grid mt-4">
+                <article><span>01</span><h3>Operational Technology</h3><p>SCADA, DCS, PLCs, IoT sensors, historians and asset monitoring.</p></article>
+                <article><span>02</span><h3>Enterprise Applications</h3><p>ERP, EAM, CRM, HCM, finance and procurement.</p></article>
+                <article><span>03</span><h3>Data &amp; Analytics</h3><p>Lakehouse, real-time streaming, AI/ML and advanced analytics.</p></article>
+                <article><span>04</span><h3>Cloud &amp; Infrastructure</h3><p>Multi-cloud, private cloud, edge, containers and Kubernetes.</p></article>
+                <article><span>05</span><h3>Connectivity</h3><p>WAN, SD-WAN, satellite, 5G/LTE and OT networks.</p></article>
+                <article><span>06</span><h3>Cybersecurity</h3><p>Zero Trust, IAM, SOC, GRC, threat detection and resilience.</p></article>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">11</span>
+                <div>
+                    <span class="section-eyebrow">ARCHITECTURE PRINCIPLES</span>
+                    <h2 class="section-heading">
+                        Energy architecture must prioritize safety, resilience and interoperability
+                    </h2>
+                </div>
+            </div>
+
+            <div class="principle-grid mt-4">
+                <div>Safety &amp; Reliability by Design</div>
+                <div>Secure by Default / Zero Trust</div>
+                <div>Data-Driven Decision Making</div>
+                <div>Scalable, Resilient &amp; Available</div>
+                <div>Interoperable &amp; Standards-Based</div>
+                <div>Sustainable &amp; Future Ready</div>
+                <div>Edge Where Latency Requires It</div>
+                <div>Cloud Where Scale Creates Value</div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HSE / LOW CARBON -->
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">12</span>
+                <div>
+                    <span class="section-eyebrow">HSE, SUSTAINABILITY &amp; OPERATIONAL RISK</span>
+                    <h2 class="section-heading">
+                        Technology spend also protects people, assets and environmental obligations
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>HSE</span>
+                    <h3>Worker Safety &amp; Incident Management</h3>
+                    <p>
+                        Field access, training, permits, incident workflows,
+                        emergency response and safety analytics.
+                    </p>
+                </article>
+
+                <article>
+                    <span>ENVIRONMENT</span>
+                    <h3>Emissions &amp; Environmental Monitoring</h3>
+                    <p>
+                        Measure emissions, water, energy use,
+                        environmental performance and regulatory obligations.
+                    </p>
+                </article>
+
+                <article>
+                    <span>ASSET INTEGRITY</span>
+                    <h3>Reliability &amp; Predictive Operations</h3>
+                    <p>
+                        Detect degradation, predict failure and prioritize
+                        maintenance before critical equipment is lost.
+                    </p>
+                </article>
+
+                <article>
+                    <span>LOW CARBON</span>
+                    <h3>Transition &amp; Sustainability Technology</h3>
+                    <p>
+                        Support emissions reduction, efficiency,
+                        reporting and lower-carbon operating models.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- OUTCOMES -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">13</span>
+                <div>
+                    <span class="section-eyebrow">STRATEGIC OUTCOMES</span>
+                    <h2 class="section-heading">
+                        IT spending should translate into measurable operational and economic outcomes
+                    </h2>
+                </div>
+            </div>
+
+            <div class="outcome-grid mt-4">
+                <div>Maximize reservoir value and production efficiency</div>
+                <div>Improve asset uptime and reduce unplanned downtime</div>
+                <div>Enhance HSE performance and protect the environment</div>
+                <div>Strengthen cybersecurity and operational resilience</div>
+                <div>Optimize costs and improve capital efficiency</div>
+                <div>Drive innovation for lower-carbon energy transition</div>
+                <div>Enable data-driven culture and faster decisions</div>
+                <div>Improve cross-asset platform standardization</div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- EA INTERPRETATION -->
+    <section class="spend-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">14</span>
+                <div>
+                    <span class="section-eyebrow">ENTERPRISE ARCHITECTURE INTERPRETATION</span>
+                    <h2 class="section-heading">
+                        What an Enterprise Architect should learn from the upstream-energy spending model
+                    </h2>
+                </div>
+            </div>
+
+            <div class="four-grid mt-4">
+
+                <article>
+                    <span>BUSINESS ARCHITECTURE</span>
+                    <h3>Production and asset reliability are primary technology capabilities</h3>
+                    <p>
+                        Upstream IT is heavily tied to physical production,
+                        drilling, maintenance and field execution.
+                    </p>
+                </article>
+
+                <article>
+                    <span>APPLICATION ARCHITECTURE</span>
+                    <h3>The application BOM spans geology, drilling, EAM, ERP, HSE and commercial systems</h3>
+                    <p>
+                        Specialist engineering platforms coexist with
+                        broad enterprise applications and SaaS.
+                    </p>
+                </article>
+
+                <article>
+                    <span>DATA ARCHITECTURE</span>
+                    <h3>Seismic, reservoir and operational telemetry are strategic assets</h3>
+                    <p>
+                        AI and predictive operations depend on governed,
+                        high-quality engineering and time-series data.
+                    </p>
+                </article>
+
+                <article>
+                    <span>TECHNOLOGY ARCHITECTURE</span>
+                    <h3>Field edge and hybrid cloud are structural requirements</h3>
+                    <p>
+                        Offshore and remote operations require low-latency,
+                        resilient local capability alongside enterprise cloud platforms.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- EXECUTIVE QUESTIONS -->
+    <section class="spend-section alt-section">
+        <div class="container">
+
+            <div class="section-title-row">
+                <span class="section-number">15</span>
+                <div>
+                    <span class="section-eyebrow">EXECUTIVE QUESTIONS</span>
+                    <h2 class="section-heading">
+                        Questions this model should help energy leadership answer
+                    </h2>
+                </div>
+            </div>
+
+            <div class="question-list mt-4">
+
+                <div><strong>1.</strong> What is the total annual technology cost per producing asset and per barrel of oil equivalent?</div>
+                <div><strong>2.</strong> Which drilling, production, EAM and reservoir platforms overlap across regions?</div>
+                <div><strong>3.</strong> How much spend is tied to OT and field systems versus corporate IT?</div>
+                <div><strong>4.</strong> Which AI and predictive-maintenance investments improve production or reduce downtime?</div>
+                <div><strong>5.</strong> Where do industrial and software vendors create long-term lock-in?</div>
+                <div><strong>6.</strong> Which operating assets carry the greatest cybersecurity and resilience risk?</div>
+                <div><strong>7.</strong> Can seismic, reservoir and production data be governed through common enterprise standards?</div>
+                <div><strong>8.</strong> Which cloud services truly require hyperscale versus field-edge execution?</div>
+                <div><strong>9.</strong> Which applications can be rationalized without weakening production or HSE?</div>
+                <div><strong>10.</strong> Are sustainability and emissions investments producing measurable operational improvement?</div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- TAKEAWAY -->
+    <section class="spend-section final-section">
+        <div class="container">
+
+            <div class="takeaway-card">
+
+                <span class="section-eyebrow">KEY TAKEAWAY</span>
+
+                <h2 class="section-heading mt-2">
+                    In upstream energy, technology spending is inseparable from production and asset operations
+                </h2>
+
+                <p class="mt-3">
+                    The largest technology investments in a crude exploration and production company are often tied
+                    directly to <strong>drilling, reservoir performance, field assets, industrial control systems,
+                    production reliability, HSE, cybersecurity and data-driven operations.</strong>
+                    A useful IT-spend model therefore connects financial spend to the physical value chain,
+                    not just to software and cloud invoices.
+                </p>
+
+                <div class="final-flow mt-4">
+                    <div>Energy Capability</div>
+                    <b>→</b>
+                    <div>Applications / OT</div>
+                    <b>→</b>
+                    <div>Data / Edge / Cloud</div>
+                    <b>→</b>
+                    <div>Vendors &amp; Cost</div>
+                    <b>→</b>
+                    <div>Operational Outcome</div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

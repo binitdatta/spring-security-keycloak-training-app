@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+<nav th:fragment="navbar"
+     class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+
+    <div class="container-fluid px-lg-4">
+
+        <!-- ========================================================= -->
+        <!-- BRAND                                                     -->
+        <!-- ========================================================= -->
+
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold"
+           th:href="@{/}">
+
+            <span class="brand-mark">
+                S
+            </span>
+
+            <span>
+                Spring Security Lab
+            </span>
+
+        </a>
+
+        <!-- ========================================================= -->
+        <!-- MOBILE TOGGLER                                            -->
+        <!-- ========================================================= -->
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <!-- ========================================================= -->
+        <!-- COLLAPSIBLE NAVBAR                                        -->
+        <!-- ========================================================= -->
+
+        <div class="collapse navbar-collapse"
+             id="mainNavbar">
+
+            <!-- ===================================================== -->
+            <!-- MAIN NAVIGATION LIST                                  -->
+            <!-- ===================================================== -->
+
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                <!-- ================================================= -->
+                <!-- HOME                                              -->
+                <!-- ================================================= -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       th:href="@{/}">
+                        Home
+                    </a>
+
+                </li>
+
+                <!-- ================================================= -->
+                <!-- CUSTOMERS                                         -->
+                <!-- ================================================= -->
+
+                <li class="nav-item"
+                    sec:authorize="isAuthenticated()">
+
+                    <a class="nav-link"
+                       th:href="@{/customers}">
+                        Customers
+                    </a>
+
+                </li>
+
+                <!-- ================================================= -->
+                <!-- TRAINING                                          -->
+                <!-- ================================================= -->
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       id="trainingDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+
+                        Training
+                    </a>
+
+                    <ul class="dropdown-menu shadow border-0"
+                        aria-labelledby="trainingDropdown">
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training}">
+                                Training Center
+                            </a>
+
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/career-capital}">
+                                Career Capital &amp; Reusable Skills
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/cryptography-pki-tls}">
+                                Cryptography, PKI &amp; TLS
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/tokens-claims}">
+                                JWT Tokens &amp; Claims
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/authentication}">
+                                Authentication &amp; Authorization
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/filter-chain}">
+                                Security Filter Chains
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/application-yml}">
+                                application.yml
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/oauth2-oidc}">
+                                OAuth2, OIDC &amp; PKCE
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/security-configuration-code}">
+                                Security Configuration Internals
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/http-login-logout}">
+                                Login &amp; Logout HTTP Calls
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/global-dns}">
+                                Global DNS Resolution
+                            </a>
+
+                        </li>
+
+                        <li sec:authorize="isAuthenticated()">
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/client-credentials}">
+                                Client Credentials Demo
+                            </a>
+
+                        </li>
+
+                        <li sec:authorize="isAuthenticated()">
+
+                            <a class="dropdown-item"
+                               th:href="@{/training/security-context}">
+                                SecurityContext Inspector
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                <!-- ================================================= -->
+                <!-- KEYCLOAK                                          -->
+                <!-- ================================================= -->
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       id="keycloakDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside"
+                       aria-expanded="false">
+
+                        Keycloak
+                    </a>
+
+                    <ul class="dropdown-menu shadow border-0 keycloak-main-menu"
+                        aria-labelledby="keycloakDropdown">
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/keycloak/product-overview}">
+                                Keycloak Product Overview
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/keycloak/custom-themes}">
+                                Custom Themes
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/keycloak/kubernetes-theme-deployment}">
+                                Kubernetes Deployment
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/keycloak/multi-customer-theme-lab}">
+                                Multi-Customer Theme Lab
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- SPRING BOOT REST API / KEYCLOAK SERIES    -->
+                        <!-- ========================================= -->
+
+                        <li class="dropdown-submenu">
+
+                            <span class="dropdown-item dropdown-submenu-toggle"
+                                  role="button"
+                                  tabindex="0"
+                                  aria-haspopup="true">
+
+                                <span>
+                                    Spring Boot REST API Series
+                                </span>
+
+                                <span class="submenu-arrow"
+                                      aria-hidden="true">
+                                    &#8250;
+                                </span>
+
+                            </span>
+
+                            <ul class="dropdown-menu shadow border-0 keycloak-series-menu">
+
+                                <li class="px-3 pt-2 pb-1">
+
+                                    <span class="dropdown-header p-0 text-uppercase small fw-bold text-primary">
+                                        Keycloak 26 + Spring Security 6
+                                    </span>
+
+                                    <small class="text-muted d-block mt-1">
+                                        Securing Enterprise REST APIs
+                                    </small>
+
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item fw-semibold"
+                                       th:href="@{/keycloak/rest-api-series}">
+                                        Series Overview
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/01-architecture}">
+                                        <span class="episode-number">01</span>
+                                        Architecture &amp; Security Flow
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/run-locally}">
+                                        <span class="episode-number">02</span>
+                                        Run Locally
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/03-keycloak-realm-client}">
+                                        <span class="episode-number">03</span>
+                                        Keycloak Realm &amp; Client
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/04-resource-server}">
+                                        <span class="episode-number">04</span>
+                                        OAuth2 Resource Server
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/05-security-filter-chain}">
+                                        <span class="episode-number">05</span>
+                                        SecurityFilterChain
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/06-jwt-validation-jwks}">
+                                        <span class="episode-number">06</span>
+                                        JWT Validation &amp; JWKS
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/07-roles-authorities}">
+                                        <span class="episode-number">07</span>
+                                        Roles &amp; GrantedAuthorities
+                                    </a>
+                                </li>
+
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/08-method-security}">
+                                        <span class="episode-number">08</span>
+                                        Method Security &amp; @PreAuthorize
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/09-postman-testing}">
+                                        <span class="episode-number">09</span>
+                                        Postman &amp; Token Testing
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/postman-collection-walkthrough}">
+                                        <span class="episode-number">9A</span>
+                                        Postman Collection Walkthrough
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/postman-public-customer-api}">
+                                        <span class="episode-number">9B</span>
+                                        Postman Public &amp; Customer APIs
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/postman-customer-admin-operations}">
+                                        <span class="episode-number">9C</span>
+                                        Postman Customer &amp; Admin Operations
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/10-401-403}">
+                                        <span class="episode-number">10</span>
+                                        HTTP 401 vs 403
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/11-client-credentials}">
+                                        <span class="episode-number">11</span>
+                                        Client Credentials Flow
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/rest-api-series/12-production-hardening}">
+                                        <span class="episode-number">12</span>
+                                        Production Hardening
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- PYTHON FLASK REST API + UI SERIES          -->
+                        <!-- ========================================= -->
+
+                        <li class="dropdown-submenu">
+
+                            <span class="dropdown-item dropdown-submenu-toggle"
+                                  role="button"
+                                  tabindex="0"
+                                  aria-haspopup="true">
+
+                                <span>
+                                    Python Flask REST API + UI Series
+                                </span>
+
+                                <span class="submenu-arrow"
+                                      aria-hidden="true">
+                                    &#8250;
+                                </span>
+
+                            </span>
+
+                            <ul class="dropdown-menu shadow border-0 keycloak-series-menu">
+
+                                <!-- ================================= -->
+                                <!-- SERIES HEADER                     -->
+                                <!-- ================================= -->
+
+                                <li class="px-3 pt-2 pb-1">
+
+                                    <span class="dropdown-header p-0
+                                                 text-uppercase
+                                                 small
+                                                 fw-bold
+                                                 text-primary">
+                                        Keycloak 26 + Python 3.x + Flask
+                                    </span>
+
+                                    <small class="text-muted d-block mt-1">
+                                        Securing REST APIs and Browser UI
+                                    </small>
+
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <!-- ================================= -->
+                                <!-- SERIES OVERVIEW                   -->
+                                <!-- ================================= -->
+
+                                <li>
+                                    <a class="dropdown-item fw-semibold"
+                                       th:href="@{/keycloak/flask-series}">
+                                        Series Overview
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <!-- ================================= -->
+                                <!-- EPISODE 01                        -->
+                                <!-- ================================= -->
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/01-architecture}">
+                                        <span class="episode-number">01</span>
+                                        Architecture &amp; Security Flow
+                                    </a>
+                                </li>
+
+                                <!-- ================================= -->
+                                <!-- EPISODE 02                        -->
+                                <!-- ================================= -->
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/run-locally}">
+                                        <span class="episode-number">RUN</span>
+                                        Run VendorGate Locally
+                                    </a>
+                                </li>
+
+                                <!-- ================================= -->
+                                <!-- EPISODE 03                        -->
+                                <!-- ================================= -->
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/03-python-dependencies}">
+                                        <span class="episode-number">03</span>
+                                        Python Dependencies
+                                    </a>
+                                </li>
+
+                                <!-- ================================= -->
+                                <!-- EPISODE 04                        -->
+                                <!-- ================================= -->
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/04-environment-configuration}">
+                                        <span class="episode-number">04</span>
+                                        Environment Configuration
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/05-sqlalchemy-models}">
+                                        <span class="episode-number">05</span>
+                                        SQLAlchemy Models
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/06-config-py}">
+                                        <span class="episode-number">06</span>
+                                        Application Configuration
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/07-route-protection-decorators}">
+                                        <span class="episode-number">07</span>
+                                        Route Protection Decorators
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/08-jwt-secured-rest-api}">
+                                        <span class="episode-number">08</span>
+                                        JWT-Secured REST API
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/09-oidc-authentication-flow}">
+                                        <span class="episode-number">09</span>
+                                        OIDC Authentication Flow
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/10-main-ui-routes}">
+                                        <span class="episode-number">10</span>
+                                        Main UI Routes
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/11-keycloak-realm}">
+                                        <span class="episode-number">11</span>
+                                        Keycloak Realm Configuration
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/12-application-factory}">
+                                        <span class="episode-number">12</span>
+                                        Flask Application Factory
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/13-runtime-entrypoints}">
+                                        <span class="episode-number">13</span>
+                                        Runtime Entry Points
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/14-jinja-bootstrap-ui}">
+                                        <span class="episode-number">14</span>
+                                        Jinja + Bootstrap 5 UI
+                                    </a>
+                                </li>
+                                <!-- ================================= -->
+                                <!-- EPISODE 04                        -->
+                                <!-- ================================= -->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/04-keycloak-clients}">-->
+                                <!--                                        <span class="episode-number">04</span>-->
+                                <!--                                        Keycloak Realm &amp; Clients-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 05                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/05-oidc-pkce-login}">-->
+                                <!--                                        <span class="episode-number">05</span>-->
+                                <!--                                        OIDC Login &amp; PKCE-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 06                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/06-session-token-lifecycle}">-->
+                                <!--                                        <span class="episode-number">06</span>-->
+                                <!--                                        Session &amp; Token Lifecycle-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 07                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/07-rest-api-jwt}">-->
+                                <!--                                        <span class="episode-number">07</span>-->
+                                <!--                                        Protect REST APIs with JWT-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 08                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/08-jwt-validation-jwks}">-->
+                                <!--                                        <span class="episode-number">08</span>-->
+                                <!--                                        JWT Validation &amp; JWKS-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 09                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/09-roles-authorization}">-->
+                                <!--                                        <span class="episode-number">09</span>-->
+                                <!--                                        Roles &amp; Authorization-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 10                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/10-jinja-bootstrap-ui}">-->
+                                <!--                                        <span class="episode-number">10</span>-->
+                                <!--                                        Jinja + Bootstrap UI-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 11                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/11-ui-api-integration}">-->
+                                <!--                                        <span class="episode-number">11</span>-->
+                                <!--                                        UI to REST API Integration-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 12                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/12-postman-testing}">-->
+                                <!--                                        <span class="episode-number">12</span>-->
+                                <!--                                        Postman &amp; API Testing-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 13                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/13-logout-refresh}">-->
+                                <!--                                        <span class="episode-number">13</span>-->
+                                <!--                                        Logout, Refresh &amp; Sessions-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; EPISODE 14                        &ndash;&gt;-->
+                                <!--                                &lt;!&ndash; ================================= &ndash;&gt;-->
+
+                                <!--                                <li>-->
+                                <!--                                    <a class="dropdown-item"-->
+                                <!--                                       th:href="@{/keycloak/flask-series/14-production-hardening}">-->
+                                <!--                                        <span class="episode-number">14</span>-->
+                                <!--                                        Production Hardening-->
+                                <!--                                    </a>-->
+                                <!--                                </li>-->
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/15-ui-api-integration}">
+                                        <span class="episode-number">15</span>
+                                        UI to REST API Integration
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/16-postman-api-testing}">
+                                        <span class="episode-number">16</span>
+                                        Postman &amp; API Testing
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/17-session-token-refresh-lifecycle}">
+                                        <span class="episode-number">17</span>
+                                        Session, Token &amp; Refresh Lifecycle
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/keycloak/flask-series/18-production-hardening}">
+                                        <span class="episode-number">18</span>
+                                        Production Hardening
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                <!-- ================================================= -->
+                <!-- ENTERPRISE ARCHITECTURE                           -->
+                <!-- ================================================= -->
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       id="enterpriseArchitectureDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside"
+                       aria-expanded="false">
+
+                        Enterprise Architecture
+                    </a>
+
+                    <div class="dropdown-menu mega-dropdown-menu enterprise-architecture-menu"
+                         aria-labelledby="enterpriseArchitectureDropdown">
+
+                        <!-- ========================================= -->
+                        <!-- MENU HEADER                               -->
+                        <!-- ========================================= -->
+
+                        <div class="mega-menu-heading">
+
+                            <div>
+
+                                <span class="mega-menu-eyebrow">
+                                    Enterprise Technology Strategy
+                                </span>
+
+                                <strong>
+                                    Enterprise Architecture
+                                </strong>
+
+                            </div>
+
+                            <a class="btn btn-sm btn-primary"
+                               th:href="@{/enterprise-architecture}">
+                                Architecture Center
+                            </a>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- MENU CONTENT                              -->
+                        <!-- ========================================= -->
+
+                        <div class="mega-menu-content">
+
+                            <div class="row g-4">
+
+                                <!-- ================================= -->
+                                <!-- ARCHITECTURE FOUNDATIONS           -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Architecture Foundations
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/overview}">
+                                        Enterprise Architecture Overview
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/principles-governance}">
+                                        Architecture Principles &amp; Governance
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/business-application-data-technology}">
+                                        Business, Application, Data &amp;
+                                        Technology Architecture
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/reference-architectures}">
+                                        Reference Architectures
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/capability-mapping}">
+                                        Business Capability Mapping
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/technology-standards}">
+                                        Technology Standards &amp; Roadmaps
+                                    </a>
+
+                                </div>
+
+                                <!-- ================================= -->
+                                <!-- PLATFORMS AND DISTRIBUTED SYSTEMS  -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Platforms &amp; Distributed Systems
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/distributed-computing}">
+                                        Distributed Computing
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/cloud-computing}">
+                                        Cloud Computing
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/saas-platforms}">
+                                        SaaS Platforms
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/microservices-apis}">
+                                        Microservices &amp; REST APIs
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/event-driven-integration}">
+                                        Event-Driven Architecture &amp;
+                                        Messaging
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/data-architecture}">
+                                        Data Architecture &amp; Governance
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/high-availability-disaster-recovery}">
+                                        High Availability &amp; Disaster
+                                        Recovery
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/observability-sre}">
+                                        Observability, Operations &amp; SRE
+                                    </a>
+
+                                </div>
+
+                                <!-- ================================= -->
+                                <!-- SECURITY AND COMPLIANCE            -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Security, Risk &amp; Compliance
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/identity-access-management}">
+                                        Identity &amp; Access Management
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/cybersecurity}">
+                                        Cybersecurity Architecture
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/zero-trust}">
+                                        Zero Trust Architecture
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/hipaa}">
+                                        HIPAA
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/soc-1-soc-2}">
+                                        SOC 1 &amp; SOC 2
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/fedramp}">
+                                        FedRAMP
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/gdpr}">
+                                        GDPR
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/pci-dss}">
+                                        PCI DSS
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/enterprise-architecture/ccpa}">
+                                        CCPA and Privacy Regulations
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- MENU FOOTER                               -->
+                        <!-- ========================================= -->
+
+                        <div class="mega-menu-footer">
+
+                            <span>
+                                Connect business strategy, platforms,
+                                security, compliance and operating models.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </li>
+
+                <!-- ================================================= -->
+                <!-- PRODUCT MANAGEMENT / BUSINESS ANALYSIS            -->
+                <!-- ================================================= -->
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       id="productBusinessAnalysisDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside"
+                       aria-expanded="false">
+
+                        Product Management / Business Analysis
+                    </a>
+
+                    <div class="dropdown-menu mega-dropdown-menu product-analysis-menu"
+                         aria-labelledby="productBusinessAnalysisDropdown">
+
+                        <!-- ========================================= -->
+                        <!-- MENU HEADER                               -->
+                        <!-- ========================================= -->
+
+                        <div class="mega-menu-heading">
+
+                            <div>
+
+                                <span class="mega-menu-eyebrow">
+                                    Business and Product Knowledge
+                                </span>
+
+                                <strong>
+                                    Product Management / Business Analysis
+                                </strong>
+
+                            </div>
+
+                            <a class="btn btn-sm btn-primary"
+                               th:href="@{/product-management-business-analysis}">
+                                Business Learning Center
+                            </a>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- MENU CONTENT                              -->
+                        <!-- ========================================= -->
+
+                        <div class="mega-menu-content">
+
+                            <div class="row g-4">
+
+                                <!-- ================================= -->
+                                <!-- PRODUCT MANAGEMENT                -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Product Management
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/product-management}">
+                                        Product Management Foundations
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/product-vision-strategy}">
+                                        Product Vision &amp; Strategy
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/roadmaps-prioritization}">
+                                        Roadmaps &amp; Prioritization
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/backlog-management}">
+                                        Product Backlog Management
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/customer-discovery}">
+                                        Customer and Market Discovery
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/product-metrics}">
+                                        Product Metrics, KPIs &amp; Outcomes
+                                    </a>
+
+                                </div>
+
+                                <!-- ================================= -->
+                                <!-- BUSINESS ANALYSIS                 -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Business Analysis
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/business-analysis}">
+                                        Business Analysis Foundations
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/requirements-elicitation}">
+                                        Requirements Elicitation
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/process-modeling-bpmn}">
+                                        Process Modeling &amp; BPMN
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/user-stories-acceptance-criteria}">
+                                        User Stories &amp; Acceptance Criteria
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/stakeholder-analysis}">
+                                        Stakeholder Analysis
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/current-future-state}">
+                                        Current-State &amp; Future-State Analysis
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/business-case}">
+                                        Business Cases, Cost and Benefits
+                                    </a>
+
+                                </div>
+
+                                <!-- ================================= -->
+                                <!-- FINANCE AND BANKING               -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Finance &amp; Banking Domains
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/finance-accounting}">
+                                        Finance &amp; Accounting
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/corporate-finance}">
+                                        Corporate Finance
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/investment-banking}">
+                                        Investment Banking
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/retail-banking}">
+                                        Retail Banking
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/mortgage-banking}">
+                                        Mortgage Banking
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/payments}">
+                                        Payments and Financial Transactions
+                                    </a>
+
+                                </div>
+
+                                <!-- ================================= -->
+                                <!-- COMMERCE, RETAIL AND TELECOM       -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Commerce, Retail &amp; Telecom
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/ecommerce-omnichannel}">
+                                        E-Commerce &amp; Omnichannel Commerce
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/food-retail}">
+                                        Food Retail
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/grocery-chain}">
+                                        Grocery Chain Operations
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/telecommunications}">
+                                        Telecommunications
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/order-management}">
+                                        Order Management &amp; Fulfillment
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/supply-chain-procurement}">
+                                        Supply Chain, Sourcing &amp; Procurement
+                                    </a>
+
+                                </div>
+
+                                <!-- ================================= -->
+                                <!-- HEALTHCARE                        -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Healthcare Domains
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/healthcare-provider-network}">
+                                        Healthcare Provider &amp; Facility
+                                        Network
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/health-insurance}">
+                                        Health Insurance
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/pharmacy-retail}">
+                                        Pharmacy Retail
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/patient-care-workflows}">
+                                        Patient Care Workflows
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/claims-billing}">
+                                        Healthcare Claims &amp; Billing
+                                    </a>
+
+                                </div>
+
+                                <!-- ================================= -->
+                                <!-- CROSS-DOMAIN CAPABILITIES          -->
+                                <!-- ================================= -->
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <h6 class="mega-menu-section-title">
+                                        Cross-Domain Capabilities
+                                    </h6>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/customer-journey}">
+                                        Customer Journey Mapping
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/data-analysis}">
+                                        Business Data Analysis
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/regulatory-requirements}">
+                                        Regulatory Requirements Analysis
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/vendor-saas-evaluation}">
+                                        Vendor and SaaS Platform Evaluation
+                                    </a>
+
+                                    <a class="dropdown-item mega-dropdown-item"
+                                       th:href="@{/product-management-business-analysis/ai-use-case-intake}">
+                                        AI Use-Case Intake &amp; Governance
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- MENU FOOTER                               -->
+                        <!-- ========================================= -->
+
+                        <div class="mega-menu-footer">
+
+                            <span>
+                                Learn the business processes that enterprise
+                                software and AI-enabled systems must support.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </li>
+
+                <!-- ================================================= -->
+                <!-- VERTICAL WISE IT SPEND                            -->
+                <!-- ================================================= -->
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       id="verticalWiseItSpendDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+
+                        Vertical Wise IT Spend
+                    </a>
+
+                    <ul class="dropdown-menu shadow border-0 vertical-it-spend-menu"
+                        aria-labelledby="verticalWiseItSpendDropdown">
+
+                        <!-- ========================================= -->
+                        <!-- MENU HEADER                               -->
+                        <!-- ========================================= -->
+
+                        <li class="px-3 pt-2 pb-1">
+
+                            <span class="dropdown-header p-0
+                                         text-uppercase
+                                         small
+                                         fw-bold
+                                         text-primary">
+                                Industry IT Spending
+                            </span>
+
+                            <small class="text-muted d-block mt-1">
+                                Illustrative enterprise technology investment models
+                            </small>
+
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- RETAIL &amp; COMMERCE                         -->
+                        <!-- ========================================= -->
+
+                        <li class="px-3 pt-1 pb-1">
+                            <span class="dropdown-header p-0
+                                         text-uppercase
+                                         small
+                                         fw-bold
+                                         text-primary">
+                                Retail &amp; Commerce
+                            </span>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/ecommerce}">
+                                <span class="me-2">🛒</span>
+                                Large E-Commerce Corporation
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/grocery-supermarket}">
+                                <span class="me-2">🛍️</span>
+                                Grocery &amp; Supermarket Chain
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/apparel}">
+                                <span class="me-2">👕</span>
+                                Global Apparel &amp; Fashion Retail
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/pharmaceutical-retail}">
+                                <span class="me-2">💊</span>
+                                Pharmaceutical &amp; General Retail
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- FINANCIAL SERVICES                        -->
+                        <!-- ========================================= -->
+
+                        <li class="px-3 pt-1 pb-1">
+                            <span class="dropdown-header p-0
+                                         text-uppercase
+                                         small
+                                         fw-bold
+                                         text-primary">
+                                Financial Services
+                            </span>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/nationwide-bank}">
+                                <span class="me-2">🏦</span>
+                                Large Nationwide Bank
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/insurance}">
+                                <span class="me-2">🛡️</span>
+                                Nationwide Insurance Company
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/health-insurance}">
+                                <span class="me-2">🩺</span>
+                                Nationwide Health Insurance
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- HEALTHCARE                                -->
+                        <!-- ========================================= -->
+
+                        <li class="px-3 pt-1 pb-1">
+                            <span class="dropdown-header p-0
+                                         text-uppercase
+                                         small
+                                         fw-bold
+                                         text-primary">
+                                Healthcare
+                            </span>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/hospital-chain}">
+                                <span class="me-2">🏥</span>
+                                Large Hospital Chain
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- INDUSTRIAL, ENERGY &amp; MANUFACTURING        -->
+                        <!-- ========================================= -->
+
+                        <li class="px-3 pt-1 pb-1">
+                            <span class="dropdown-header p-0
+                                         text-uppercase
+                                         small
+                                         fw-bold
+                                         text-primary">
+                                Industrial, Energy &amp; Manufacturing
+                            </span>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/automotive}">
+                                <span class="me-2">🚗</span>
+                                Global Automotive &amp; Mobility
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/consumer-electronics}">
+                                <span class="me-2">💻</span>
+                                Consumer Electronics
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/coal-mining}">
+                                <span class="me-2">⛏️</span>
+                                Coal Mining &amp; Natural Resources
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/crude-oil}">
+                                <span class="me-2">🛢️</span>
+                                Crude Oil Exploration &amp; Production
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- DIGITAL, TELECOM &amp; EDUCATION              -->
+                        <!-- ========================================= -->
+
+                        <li class="px-3 pt-1 pb-1">
+                            <span class="dropdown-header p-0
+                                         text-uppercase
+                                         small
+                                         fw-bold
+                                         text-primary">
+                                Digital, Telecom &amp; Education
+                            </span>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/streaming-platform}">
+                                <span class="me-2">▶️</span>
+                                Global Streaming Platform
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/telecom-carrier}">
+                                <span class="me-2">📡</span>
+                                National Telecom Carrier
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/test-taking-organization}">
+                                <span class="me-2">🎓</span>
+                                National Test-Taking Organization
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <!-- ========================================= -->
+                        <!-- GOVERNMENT                                -->
+                        <!-- ========================================= -->
+
+                        <li class="px-3 pt-1 pb-1">
+                            <span class="dropdown-header p-0
+                                         text-uppercase
+                                         small
+                                         fw-bold
+                                         text-primary">
+                                Government
+                            </span>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               th:href="@{/vertical-it-spend/federal-government}">
+                                <span class="me-2">🏛️</span>
+                                Federal Government Organization
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </li>
+
+            </ul>
+
+
+            <!-- ===================================================== -->
+            <!-- AUTHENTICATION AREA                                   -->
+            <!-- Must remain outside ul.navbar-nav                     -->
+            <!-- ===================================================== -->
+
+            <div class="d-flex align-items-center gap-3 text-white flex-shrink-0 ms-lg-3">
+
+                <div sec:authorize="isAuthenticated()"
+                     class="text-end d-none d-md-block">
+
+                    <div class="small opacity-75">
+                        Signed in as
+                    </div>
+
+                    <div class="fw-semibold"
+                         th:text="${displayUsername}">
+                        username
+                    </div>
+
+                </div>
+
+                <span sec:authorize="isAuthenticated()"
+                      class="user-avatar"
+                      th:text="${#strings.toUpperCase(
+                          #strings.substring(displayUsername, 0, 1))}">
+                    U
+                </span>
+
+                <a sec:authorize="isAnonymous()"
+                   class="btn btn-light text-primary fw-semibold"
+                   th:href="@{/oauth2/authorization/keycloak}">
+                    Login
+                </a>
+
+                <form sec:authorize="isAuthenticated()"
+                      th:action="@{/logout}"
+                      method="post"
+                      class="m-0">
+
+                    <button class="btn btn-outline-light fw-semibold"
+                            type="submit">
+                        Logout
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+</body>
+</html>
